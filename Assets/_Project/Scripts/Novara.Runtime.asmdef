@@ -1,0 +1,25 @@
+{
+    "name": "Novara.Runtime",
+    "rootNamespace": "Novara",
+    "references": [
+        "Novara.Simulation",
+        "Unity.InputSystem",
+        "Unity.Cinemachine",
+        "Unity.Splines",
+        "Unity.AI.Navigation",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "glTFast",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,29 @@
+# ATTRIBUTION & CREDITS — Shadows of Novara Unity Prototype
+
+This prototype uses strictly free, openly licensed assets (`CC0 1.0`, `MIT`, `CC BY 4.0`, `OFL 1.1`, `CC0/CC-BY 3.0`). No paid assets or proprietary code are included. Upstream license texts are preserved in `Assets/ThirdParty/Licenses/`.
+
+## 3D Models & Characters
+- **Vinish.dev** (`https://vinish.dev/free-3d-models`) — **CC BY 4.0**
+  - **Buildings (`Assets/_Project/Models/Buildings/`):** `tower_supertall.glb`, `tower_twisting.glb`, `tower_crescent_dubai.glb`, `tower_marina_glass.glb`, `bldg_glass_dome.glb`, `bldg_office.glb`, `bldg_boulevard_row.glb`, `bldg_souk_lane.glb`, `bldg_riad_house.glb`, `bldg_medina_house.glb`, `bldg_courtyard_apt.glb`, `bldg_pastel_coast.glb`
+  - **Vehicles (`Assets/_Project/Models/Vehicles/`):** `hero_roadster.glb` (`modern-sports-roadster.glb`), `sedan-01.glb`, `suv-01.glb`, `taxi-01.glb`, `hatchback-01.glb`, `sports-car-01.glb`
+  - **Trees (`Assets/_Project/Models/Trees/`):** `date_palm.glb`, `elm_tree.glb`, `oak_tree.glb`
+  - **Pedestrians (`Assets/_Project/Models/Characters/`):** `casual-man.glb`, `casual-woman.glb`, `business-man.glb`, `business-woman.glb`, `runner-woman.glb`
+- **Quaternius — Universal Animation Library 1** (`https://quaternius.com`) — **CC0 1.0**
+  - `Assets/_Project/Models/Characters/player_ual1.glb` (46 humanoid animation clips including `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`, `Jump_Start`, `Jump_Loop`, `Jump_Land`, `Driving_Loop`)
+  - License copy: `Assets/ThirdParty/Licenses/Quaternius-UAL-ATTRIBUTION.md`, `Quaternius-CC0.txt`
+- **Gridfall Street Props** — **MIT License**
+  - `Assets/_Project/Models/Props/`: `fountain.glb`, `bench_modern.glb`, `bench_park.glb`, `lamp_street.glb`, `lamp_classic.glb`, `traffic_light.glb`, `stop_sign.glb`, `bollard.glb`, `bus_shelter.glb`, `planter_box.glb`, `planter_round.glb`, `trash_bin.glb`, `hydrant.glb`
+
+## Textures & Skybox
+- **Poly Haven** (`https://polyhaven.com`) — **CC0 1.0**
+  - PBR texture sets (`Assets/_Project/Art/Textures/PBR/`): `asphalt_02`, `hexagonal_concrete_paving`, `concrete_floor_02`, `painted_plaster_wall`, `beige_wall_001`, `floor_tiles_06`, `leafy_grass`, `metal_plate`
+  - HDR skybox (`Assets/_Project/Art/Skybox/sky_1k.hdr`)
+  - License copy: `Assets/ThirdParty/Licenses/PolyHaven-HDRI-ATTRIBUTION.md`
+
+## Audio & Typography
+- **OpenGameArt Audio** (`Assets/_Project/Audio/`) — **CC0 / CC-BY 3.0**
+  - Engine loops, starter crank, tire squeal, and footstep recordings (`boot_0..5.ogg`, `engine_start.wav`, `loop_0..5.wav`, `tire_squeal.wav`).
+- **IBM Plex Sans Arabic** (`Assets/_Project/Art/Fonts/IBMPlexSansArabic-SemiBold.ttf`) — **SIL Open Font License 1.1** (`Assets/ThirdParty/Licenses/IBMPlexSansArabic-OFL.txt`).
+
+## Engine & Packages
+- **Unity 6.7 LTS (`6000.7.0f1`)** with URP `17.7.0`, Input System `6.7.0`, Cinemachine `6.7.0`, uGUI `2.7.0`, AI Navigation `2.0.17`, Splines `2.9.2`, glTFast `6.21.0`, Test Framework `1.6.0`, Performance Testing `6.7.0`.

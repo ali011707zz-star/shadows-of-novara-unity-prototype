@@ -1,0 +1,26 @@
+{
+    "name": "Novara.Tests.EditMode",
+    "rootNamespace": "Novara.Tests.EditMode",
+    "references": [
+        "Novara.Simulation",
+        "Novara.Runtime",
+        "Novara.Editor",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

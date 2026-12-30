@@ -1,0 +1,94 @@
+name: Novara Unity Verification & Android Build
+
+on:
+  push:
+    branches: [ main, feat/*, fix/* ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  dotnet-verify:
+    name: Pure C# Compile & Simulation Tests (No Unity License Required)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run standalone simulation unit tests
+        run: dotnet test Tools/DotNetCheck/Novara.SimTests/Novara.SimTests.csproj --verbosity normal
+
+      - name: Verify ALL Unity runtime/editor C# files compile against Unity 6.7 API stubs
+        run: dotnet build Tools/DotNetCheck/Novara.UnityCompileCheck/Novara.UnityCompileCheck.csproj --verbosity minimal
+
+      - name: Validate Packages/manifest.json and GLB self-containment
+        run: |
+          python3 -c '
+          import json, pathlib, struct
+          m = json.loads(pathlib.Path("Packages/manifest.json").read_text())
+          assert m["dependencies"]["com.unity.render-pipelines.universal"] == "17.7.0"
+          assert m["dependencies"]["com.unity.inputsystem"] == "6.7.0"
+          for p in pathlib.Path("Assets/_Project/Models").rglob("*.glb"):
+              d = p.read_bytes()
+              cl, _ = struct.unpack("<II", d[12:20])
+              g = json.loads(d[20:20+cl].decode())
+              assert not any("uri" in img for img in g.get("images", [])), f"External image URI in {p}"
+          print("Manifest and GLB self-containment OK.")
+          '
+
+  unity-android-build:
+    name: Unity 6.7 LTS Tests & Android APK (Requires Unity License Secrets)
+    runs-on: ubuntu-latest
+    needs: dotnet-verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Unity license secrets
+        id: check_secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] || ([ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]); then
+            echo "has_license=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_license=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity license secrets (UNITY_LICENSE or UNITY_EMAIL/UNITY_PASSWORD) are not configured yet. Add them in GitHub repo Settings -> Secrets and variables -> Actions to enable automated Unity 6000.7.0f1 APK builds."
+          fi
+
+      - name: Run Unity EditMode Tests
+        if: steps.check_secrets.outputs.has_license == 'true'
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.7.0f1
+          testMode: editmode
+
+      - name: Build Android APK (IL2CPP ARM64)
+        if: steps.check_secrets.outputs.has_license == 'true'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.7.0f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildMethod: Novara.EditorTools.ProjectValidatorAndBuild.BuildAndroidApk
+          buildsPath: Builds
+
+      - name: Upload Android APK artifact
+        if: steps.check_secrets.outputs.has_license == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShadowsOfNovaraUnity-APK
+          path: Builds/Android/*.apk

@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="Novara.Simulation" preserve="all" />
+  <assembly fullname="Novara.Runtime" preserve="all" />
+  <assembly fullname="glTFast" preserve="all" />
+</linker>
