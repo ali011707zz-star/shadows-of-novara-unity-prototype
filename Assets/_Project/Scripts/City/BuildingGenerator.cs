@@ -111,7 +111,7 @@ namespace Novara.City
                     BuildSteppedArchitecturalFallback(root.transform, spec, baseY, podiumMat, canopyGlassMat, trimMat, bldgLayer);
                 }
 
-                if (spec.HasRooftopEquipment)
+                if (prefab == null && spec.HasRooftopEquipment)
                     AddRooftopDetails(root.transform, spec.TargetWidth, spec.TargetDepth, roofY, trimMat, beaconMat);
 
                 var col = root.AddComponent<BoxCollider>();

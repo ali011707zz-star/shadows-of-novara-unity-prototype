@@ -160,45 +160,47 @@ namespace Novara.UI
             var lookPad = CreatePanel("TouchLookPad", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0));
             lookPad.gameObject.AddComponent<TouchLookDragZone>().Bind(_input);
 
-            // Top-left: Minimap (132x132)
-            var mapFrame = CreatePanel("MinimapFrame", root, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -28), new Vector2(148, 148), new Color(0.06f, 0.09f, 0.14f, 0.82f));
+            // Top-left: Minimap (148x148)
+            var mapFrame = CreatePanel("MinimapFrame", root, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -24), new Vector2(148, 148), new Color(0.06f, 0.09f, 0.14f, 0.82f));
             mapFrame.pivot = new Vector2(0, 1);
-            // Road cross hint
-            CreatePanel("MapRoadEW", mapFrame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(130, 8), new Color(0.32f, 0.36f, 0.42f, 0.9f));
-            CreatePanel("MapRoadNS", mapFrame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(8, 120), new Color(0.32f, 0.36f, 0.42f, 0.9f));
-            _minimapCarDot = CreatePanel("CarDot", mapFrame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12, 12), new Color(0.98f, 0.78f, 0.22f, 1f));
-            _minimapPlayerDot = CreatePanel("PlayerDot", mapFrame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10), new Color(0.24f, 0.88f, 1.0f, 1f));
+            // Road cross + outer loop hint
+            CreatePanel("MapRoadEW", mapFrame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(104, 6), new Color(0.36f, 0.40f, 0.46f, 0.9f));
+            CreatePanel("MapRoadNS", mapFrame, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6, 98), new Color(0.36f, 0.40f, 0.46f, 0.9f));
+            _minimapCarDot = CreateCirclePanel("CarDot", mapFrame, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12, 12), new Color(0.98f, 0.78f, 0.22f, 1f));
+            _minimapPlayerDot = CreateCirclePanel("PlayerDot", mapFrame, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10), new Color(0.24f, 0.88f, 1.0f, 1f));
 
-            // Top-right: Clock, Money, Wanted Stars, Settings Button
-            var status = CreatePanel("StatusBar", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-28, -28), new Vector2(360, 118), new Color(0.06f, 0.09f, 0.14f, 0.76f));
+            // Top-right: Clock, Money, Wanted Stars, Settings Button (cleanly separated pivots)
+            var status = CreatePanel("StatusBar", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), new Vector2(310, 134), new Color(0.06f, 0.09f, 0.14f, 0.80f));
             status.pivot = new Vector2(1, 1);
-            _clockText = CreateText("ClockText", status, "12:30", 30, new Vector2(0.5f, 0.72f), new Vector2(320, 38), Color.white, TextAnchor.MiddleRight);
-            _cashText = CreateText("CashText", status, "$25,000", 28, new Vector2(0.5f, 0.42f), new Vector2(320, 34), new Color(0.45f, 0.95f, 0.58f), TextAnchor.MiddleRight);
-            _wantedText = CreateText("WantedText", status, "☆☆☆☆☆", 24, new Vector2(0.5f, 0.15f), new Vector2(320, 28), new Color(0.98f, 0.82f, 0.28f), TextAnchor.MiddleRight);
+            _clockText = CreateText("ClockText", status, "12:30", 26, new Vector2(0.5f, 0.78f), new Vector2(276, 40), Color.white, TextAnchor.MiddleRight);
+            _cashText = CreateText("CashText", status, "$25,000", 25, new Vector2(0.5f, 0.48f), new Vector2(276, 38), new Color(0.45f, 0.95f, 0.58f), TextAnchor.MiddleRight);
+            _wantedText = CreateText("WantedText", status, "☆☆☆☆☆", 22, new Vector2(0.5f, 0.18f), new Vector2(276, 34), new Color(0.98f, 0.82f, 0.28f), TextAnchor.MiddleRight);
 
-            CreateActionButton("SettingsBtn", root, "إعدادات", new Vector2(1, 1), new Vector2(-404, -28), new Vector2(140, 62),
+            var settingsBtn = CreateActionButton("SettingsBtn", root, "إعدادات", new Vector2(1, 1), new Vector2(-352, -24), new Vector2(148, 66),
                 () => { if (_settingsPanel != null) _settingsPanel.SetActive(!_settingsPanel.activeSelf); });
+            settingsBtn.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);
 
-            // Top-center: Performance Overlay
-            _perfPanel = CreatePanel("PerfOverlay", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(540, 88), new Color(0.03f, 0.05f, 0.08f, 0.70f)).gameObject;
+            // Top-center: Performance Overlay (taller so all 3 lines show cleanly)
+            _perfPanel = CreatePanel("PerfOverlay", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(560, 108), new Color(0.03f, 0.05f, 0.08f, 0.74f)).gameObject;
             _perfPanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1);
-            _perfText = CreateText("PerfText", _perfPanel.GetComponent<RectTransform>(), "FPS: --", 20, new Vector2(0.5f, 0.5f), new Vector2(516, 76), new Color(0.86f, 0.96f, 0.88f), TextAnchor.MiddleCenter);
+            _perfText = CreateText("PerfText", _perfPanel.GetComponent<RectTransform>(), "FPS: --", 18, new Vector2(0.5f, 0.5f), new Vector2(540, 96), new Color(0.86f, 0.96f, 0.88f), TextAnchor.MiddleCenter);
 
-            // Enter / Exit Vehicle button (right middle)
-            var enterBtn = CreateActionButton("EnterExitBtn", root, "ركوب", new Vector2(1, 0.36f), new Vector2(-36, 0), new Vector2(150, 72),
+            // Enter / Exit Vehicle button (right middle, right-aligned pivot so never clipped)
+            var enterBtn = CreateActionButton("EnterExitBtn", root, "ركوب", new Vector2(1, 0.36f), new Vector2(-24, 0), new Vector2(150, 72),
                 () => _input?.TriggerVirtualInteract());
+            enterBtn.GetComponent<RectTransform>().pivot = new Vector2(1f, 0.5f);
             _enterExitLabel = enterBtn.GetComponentInChildren<Text>();
 
-            // On-Foot Controls (Left virtual joystick + Right Sprint & Jump)
+            // On-Foot Controls (Circular left virtual joystick + Right Sprint & Jump)
             _onFootPanel = CreatePanel("OnFootPanel", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0)).gameObject;
             var onFootRect = _onFootPanel.GetComponent<RectTransform>();
-            var joyBg = CreatePanel("VirtualJoystick", onFootRect, new Vector2(0, 0), new Vector2(0, 0), new Vector2(165, 165), new Vector2(210, 210), new Color(1, 1, 1, 0.14f));
-            var joyKnob = CreatePanel("JoystickKnob", joyBg, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(88, 88), new Color(0.24f, 0.78f, 0.98f, 0.58f));
+            var joyBg = CreateCirclePanel("VirtualJoystick", onFootRect, new Vector2(0, 0), new Vector2(165, 165), new Vector2(210, 210), new Color(1, 1, 1, 0.16f));
+            var joyKnob = CreateCirclePanel("JoystickKnob", joyBg, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(88, 88), new Color(0.24f, 0.78f, 0.98f, 0.68f));
             joyBg.gameObject.AddComponent<VirtualJoystickWidget>().Bind(_input, joyKnob, 76f);
 
-            CreateHoldButton("JumpBtn", onFootRect, "قفز", new Vector2(1, 0), new Vector2(-120, 155), new Vector2(138, 92),
+            CreateHoldButton("JumpBtn", onFootRect, "قفز", new Vector2(1, 0), new Vector2(-115, 150), new Vector2(138, 92),
                 down => { if (down) _input?.TriggerVirtualJump(); });
-            CreateHoldButton("SprintBtn", onFootRect, "جري", new Vector2(1, 0), new Vector2(-280, 125), new Vector2(138, 92),
+            CreateHoldButton("SprintBtn", onFootRect, "جري", new Vector2(1, 0), new Vector2(-275, 120), new Vector2(138, 92),
                 down => _input?.SetVirtualSprint(down));
 
             // Driving Controls (Left Steer Arrows + Right Gas/Brake/Handbrake + Speedometer + Camera Mode)
@@ -209,38 +211,41 @@ namespace Novara.UI
             CreateHoldButton("SteerRight", drvRect, "▶", new Vector2(0, 0), new Vector2(285, 125), new Vector2(135, 115),
                 down => _input?.SetVirtualSteer(down ? 1f : 0f));
 
-            CreateHoldButton("GasPedal", drvRect, "وقود", new Vector2(1, 0), new Vector2(-115, 145), new Vector2(130, 145),
+            CreateHoldButton("GasPedal", drvRect, "وقود", new Vector2(1, 0), new Vector2(-110, 145), new Vector2(130, 145),
                 down => _input?.SetVirtualGas(down ? 1f : 0f));
-            CreateHoldButton("BrakePedal", drvRect, "فرامل", new Vector2(1, 0), new Vector2(-265, 120), new Vector2(130, 110),
+            CreateHoldButton("BrakePedal", drvRect, "فرامل", new Vector2(1, 0), new Vector2(-260, 120), new Vector2(130, 110),
                 down => _input?.SetVirtualBrake(down ? 1f : 0f));
-            CreateHoldButton("HandbrakeBtn", drvRect, "يدوي", new Vector2(1, 0), new Vector2(-410, 105), new Vector2(115, 82),
+            CreateHoldButton("HandbrakeBtn", drvRect, "يدوي", new Vector2(1, 0), new Vector2(-405, 105), new Vector2(115, 82),
                 down => _input?.SetVirtualHandbrake(down));
-            CreateActionButton("CamModeBtn", drvRect, "كاميرا", new Vector2(1, 0.50f), new Vector2(-36, 0), new Vector2(140, 62),
+            var camBtn = CreateActionButton("CamModeBtn", drvRect, "كاميرا", new Vector2(1, 0.50f), new Vector2(-24, 0), new Vector2(146, 66),
                 () => _vehicleCam?.CycleMode());
+            camBtn.GetComponent<RectTransform>().pivot = new Vector2(1f, 0.5f);
 
-            var speedBox = CreatePanel("Speedometer", drvRect, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 82), new Vector2(180, 102), new Color(0.06f, 0.09f, 0.14f, 0.80f));
-            _speedText = CreateText("SpeedText", speedBox, "0", 46, new Vector2(0.5f, 0.62f), new Vector2(160, 56), new Color(0.95f, 0.98f, 1f), TextAnchor.MiddleCenter);
-            _gearText = CreateText("GearText", speedBox, "D1", 22, new Vector2(0.5f, 0.22f), new Vector2(160, 26), new Color(0.32f, 0.86f, 1f), TextAnchor.MiddleCenter);
+            var speedBox = CreatePanel("Speedometer", drvRect, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(196, 116), new Color(0.06f, 0.09f, 0.14f, 0.84f));
+            speedBox.pivot = new Vector2(0.5f, 0f);
+            _speedText = CreateText("SpeedText", speedBox, "0", 42, new Vector2(0.5f, 0.64f), new Vector2(170, 56), new Color(0.95f, 0.98f, 1f), TextAnchor.MiddleCenter);
+            _gearText = CreateText("GearText", speedBox, "D1", 22, new Vector2(0.5f, 0.24f), new Vector2(170, 34), new Color(0.32f, 0.86f, 1f), TextAnchor.MiddleCenter);
             _drivingPanel.SetActive(false);
 
             // Settings Drawer (hidden by default)
             _settingsPanel = CreatePanel("SettingsPanel", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560, 460), new Color(0.05f, 0.08f, 0.13f, 0.94f)).gameObject;
             var sRect = _settingsPanel.GetComponent<RectTransform>();
-            CreateText("SettingsTitle", sRect, "إعدادات الأداء والوقت", 30, new Vector2(0.5f, 0.90f), new Vector2(500, 46), Color.white, TextAnchor.MiddleCenter);
-            CreateActionButton("QPerf", sRect, "أداء (Performance)", new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(400, 56), () => _quality?.ApplyTier(QualityTier.Performance));
-            CreateActionButton("QBal", sRect, "متوازن (Balanced)", new Vector2(0.5f, 0.58f), Vector2.zero, new Vector2(400, 56), () => _quality?.ApplyTier(QualityTier.Balanced));
-            CreateActionButton("QHigh", sRect, "جودة عالية (Quality)", new Vector2(0.5f, 0.44f), Vector2.zero, new Vector2(400, 56), () => _quality?.ApplyTier(QualityTier.Quality));
+            CreateText("SettingsTitle", sRect, "إعدادات الأداء والوقت", 28, new Vector2(0.5f, 0.90f), new Vector2(500, 48), Color.white, TextAnchor.MiddleCenter);
+            CreateActionButton("QPerf", sRect, "أداء (Performance)", new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(400, 58), () => _quality?.ApplyTier(QualityTier.Performance));
+            CreateActionButton("QBal", sRect, "متوازن (Balanced)", new Vector2(0.5f, 0.58f), Vector2.zero, new Vector2(400, 58), () => _quality?.ApplyTier(QualityTier.Balanced));
+            CreateActionButton("QHigh", sRect, "جودة عالية (Quality)", new Vector2(0.5f, 0.44f), Vector2.zero, new Vector2(400, 58), () => _quality?.ApplyTier(QualityTier.Quality));
 
-            CreateActionButton("TDay", sRect, "نهار", new Vector2(0.22f, 0.27f), Vector2.zero, new Vector2(140, 52), () => _lighting?.SetTimePreset(TimeOfDayPreset.Day));
-            CreateActionButton("TSun", sRect, "غروب", new Vector2(0.50f, 0.27f), Vector2.zero, new Vector2(140, 52), () => _lighting?.SetTimePreset(TimeOfDayPreset.Sunset));
-            CreateActionButton("TNight", sRect, "ليل", new Vector2(0.78f, 0.27f), Vector2.zero, new Vector2(140, 52), () => _lighting?.SetTimePreset(TimeOfDayPreset.Night));
+            CreateActionButton("TDay", sRect, "نهار", new Vector2(0.22f, 0.27f), Vector2.zero, new Vector2(140, 54), () => _lighting?.SetTimePreset(TimeOfDayPreset.Day));
+            CreateActionButton("TSun", sRect, "غروب", new Vector2(0.50f, 0.27f), Vector2.zero, new Vector2(140, 54), () => _lighting?.SetTimePreset(TimeOfDayPreset.Sunset));
+            CreateActionButton("TNight", sRect, "ليل", new Vector2(0.78f, 0.27f), Vector2.zero, new Vector2(140, 54), () => _lighting?.SetTimePreset(TimeOfDayPreset.Night));
 
-            CreateActionButton("TogglePerf", sRect, "إخفاء / إظهار عداد الأداء", new Vector2(0.5f, 0.12f), Vector2.zero, new Vector2(400, 52),
+            CreateActionButton("TogglePerf", sRect, "إخفاء / إظهار عداد الأداء", new Vector2(0.5f, 0.12f), Vector2.zero, new Vector2(400, 54),
                 () => { _showPerf = !_showPerf; if (_perfPanel != null) _perfPanel.SetActive(_showPerf); });
             _settingsPanel.SetActive(false);
         }
 
         private Material _uiSafeMaterial;
+        private Sprite _circleSprite;
 
         private Material GetSafeUiMaterial()
         {
@@ -250,6 +255,39 @@ namespace Novara.UI
             if (s == null) s = Shader.Find("Universal Render Pipeline/Unlit");
             if (s != null) _uiSafeMaterial = new Material(s) { name = "Mat_Novara_UISafe" };
             return _uiSafeMaterial;
+        }
+
+        private Sprite GetCircleSprite()
+        {
+            if (_circleSprite != null) return _circleSprite;
+            const int size = 64;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color32[size * size];
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    byte a = (byte)(Mathf.Clamp01((1f - d) * 14f) * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            _circleSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+            return _circleSprite;
+        }
+
+        private RectTransform CreateCirclePanel(string name, RectTransform parent, Vector2 anchor,
+            Vector2 anchoredPos, Vector2 size, Color bgColor)
+        {
+            var rt = CreatePanel(name, parent, anchor, anchor, anchoredPos, size, bgColor);
+            var img = rt.GetComponent<Image>();
+            if (img != null) img.sprite = GetCircleSprite();
+            return rt;
         }
 
         private RectTransform CreatePanel(string name, RectTransform parent, Vector2 anchorMin, Vector2 anchorMax,
@@ -285,6 +323,9 @@ namespace Novara.UI
             txt.fontSize = fontSize;
             txt.color = color;
             txt.alignment = align;
+            // Prevent tall Arabic font line-height (IBMPlexSansArabic ~1.75x) from hiding whole lines via Truncate
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
             txt.raycastTarget = false;
             Material safeMat = GetSafeUiMaterial();
             if (safeMat != null) txt.material = safeMat;
@@ -305,9 +346,9 @@ namespace Novara.UI
         private void CreateHoldButton(string name, RectTransform parent, string labelAr, Vector2 anchor,
             Vector2 offset, Vector2 size, System.Action<bool> onHoldChanged)
         {
-            var rt = CreatePanel(name, parent, anchor, anchor, offset, size, new Color(0.14f, 0.24f, 0.36f, 0.78f));
+            var rt = CreatePanel(name, parent, anchor, anchor, offset, size, new Color(0.14f, 0.24f, 0.36f, 0.80f));
             rt.gameObject.AddComponent<HoldButtonTrigger>().Bind(onHoldChanged);
-            CreateText("Label", rt, labelAr, 26, new Vector2(0.5f, 0.5f), size, Color.white, TextAnchor.MiddleCenter);
+            CreateText("Label", rt, labelAr, 25, new Vector2(0.5f, 0.5f), size, Color.white, TextAnchor.MiddleCenter);
         }
     }
 

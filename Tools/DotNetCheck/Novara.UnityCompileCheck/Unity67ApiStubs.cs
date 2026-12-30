@@ -16,6 +16,8 @@ namespace UnityEngine
     public enum CameraClearFlags { Skybox = 1, Color = 2 }
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
     public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }
+    public enum VerticalWrapMode { Truncate, Overflow }
+    public enum HorizontalWrapMode { Wrap, Overflow }
     public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad, AfterAssembliesLoaded, BeforeSplashScreen, SubsystemRegistration }
     public enum TextureFormat { RGB24, RGBA32 }
 
@@ -102,6 +104,7 @@ namespace UnityEngine
         public override bool Equals(object o) => o is Color c && this == c;
         public override int GetHashCode() => HashCode.Combine(r, g, b, a);
     }
+    public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
 
     public struct Rect { public Rect(float x, float y, float w, float h) { } }
     public struct Bounds { public Vector3 center, size, min, max; public Bounds(Vector3 c, Vector3 s) { center = c; size = s; min = c; max = c; } public void Encapsulate(Bounds b) { } }
@@ -203,7 +206,8 @@ namespace UnityEngine
 
     public class Shader : Object { public static Shader Find(string n) => new Shader(); }
     public class Texture : Object { }
-    public class Texture2D : Texture { public Texture2D(int w, int h, TextureFormat f, bool m) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public byte[] EncodeToPNG() => Array.Empty<byte>(); }
+    public class Texture2D : Texture { public Texture2D(int w, int h, TextureFormat f, bool m) { } public void SetPixels32(Color32[] p) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public byte[] EncodeToPNG() => Array.Empty<byte>(); }
+    public class Sprite : Object { public static Sprite Create(Texture2D t, Rect r, Vector2 p) => new Sprite(); }
     public class RenderTexture : Texture { public RenderTexture(int w, int h, int d) { } public static RenderTexture active { get; set; } }
     public class Font : Object { }
     public class AudioClip : Object { }
@@ -279,8 +283,8 @@ namespace UnityEngine
     namespace UI
     {
         public class Graphic : Behaviour { public Color color { get; set; } public bool raycastTarget { get; set; } public Material material { get; set; } }
-        public class Image : Graphic { }
-        public class Text : Graphic { public Font font { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; } public string text { get; set; } }
+        public class Image : Graphic { public Sprite sprite { get; set; } }
+        public class Text : Graphic { public Font font { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; } public VerticalWrapMode verticalOverflow { get; set; } public HorizontalWrapMode horizontalOverflow { get; set; } public string text { get; set; } }
         public class Button : Behaviour { public Events.UnityEvent onClick { get; } = new Events.UnityEvent(); }
         public class CanvasScaler : Behaviour { public enum ScaleMode { ConstantPixelSize, ScaleWithScreenSize } public ScaleMode uiScaleMode { get; set; } public Vector2 referenceResolution { get; set; } public float matchWidthOrHeight { get; set; } }
         public class GraphicRaycaster : Behaviour { }

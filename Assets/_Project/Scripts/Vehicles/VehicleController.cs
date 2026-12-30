@@ -204,7 +204,7 @@ namespace Novara.Vehicles
             {
                 var seat = new GameObject("DriverSeatAnchor").transform;
                 seat.SetParent(transform, false);
-                seat.localPosition = new Vector3(-0.36f, 0.58f, -0.05f);
+                seat.localPosition = new Vector3(-0.34f, 0.36f, -0.08f);
                 driverSeatAnchor = seat;
             }
             if (exitAnchorLeft == null)

@@ -37,7 +37,8 @@ jobs:
               cl, _ = struct.unpack("<II", d[12:20])
               g = json.loads(d[20:20+cl].decode())
               assert not any("uri" in img for img in g.get("images", [])), f"External image URI in {p}"
-              assert "EXT_texture_webp" not in g.get("extensionsRequired", []), f"Unsupported EXT_texture_webp in {p}"
+              assert "EXT_texture_webp" not in json.dumps(g), f"Unsupported EXT_texture_webp in {p}"
+              assert all("source" in t for t in g.get("textures", [])), f"Texture missing source in {p}"
           for meta in pathlib.Path("Assets").rglob("*.meta"):
               base = str(meta)[:-5]
               txt = meta.read_text()

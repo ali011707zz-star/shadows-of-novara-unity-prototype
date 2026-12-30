@@ -116,9 +116,14 @@ namespace Novara.EditorTools
             distMgr.Generate(layout, sharedMatCache);
             EditorUtility.SetDirty(distMgr);
 
-            // Load actor prefabs with explicit logging
+            // Load actor prefabs with explicit logging and 3D sports-car fallback
             var playerPrefab = RequireModel("Assets/_Project/Models/Characters/player_ual1.glb");
             var heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/hero_roadster.glb");
+            if (heroCarPrefab == null)
+            {
+                Debug.LogError("[NovaraBuilder] Falling back from hero_roadster.glb to sports-car-01.glb for HeroVehicle_Roadster.");
+                heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/sports-car-01.glb");
+            }
 
             // Pre-instantiate Player & Hero Vehicle directly inside the scene with converted URP/Lit materials
             var playerCtrl = CreatePreBakedPlayer(layout, playerPrefab, animCtrl, sharedMatCache);
@@ -379,9 +384,13 @@ namespace Novara.EditorTools
         private static GameObject RequireModel(string path)
         {
             var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (go == null)
-                Debug.LogError($"[NovaraBuilder] Failed to load GLB as GameObject: {path}");
-            return go;
+            if (go != null) return go;
+            foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (obj is GameObject subGo) return subGo;
+            }
+            Debug.LogError($"[NovaraBuilder] Failed to load GLB as GameObject: {path}");
+            return null;
         }
 
         private static void SetupUrpAssets()

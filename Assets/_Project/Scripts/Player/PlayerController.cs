@@ -74,7 +74,7 @@ namespace Novara.Player
             _verticalVelocity = 0f;
             CurrentHorizontalSpeed = 0f;
             transform.SetParent(seatAnchor, false);
-            transform.localPosition = new Vector3(0f, -0.35f, 0f);
+            transform.localPosition = new Vector3(0f, -0.60f, 0f);
             transform.localRotation = Quaternion.identity;
             if (animator != null)
             {

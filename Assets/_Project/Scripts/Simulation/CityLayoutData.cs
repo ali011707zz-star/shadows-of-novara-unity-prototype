@@ -141,7 +141,7 @@ namespace Novara.Simulation
         {
             var roads = new List<RoadDefinition>
             {
-                // Straight 4-lane Dubai-inspired boulevard E-W (Z = 0)
+                // Straight 4-lane Dubai-inspired boulevard E-W (Z = 0), terminating cleanly at CrescentLoopRoad
                 new RoadDefinition(
                     "AlNovaraBoulevard",
                     RoadClass.Arterial,
@@ -149,9 +149,9 @@ namespace Novara.Simulation
                     3.2f,
                     0.025f,
                     false,
-                    new[] { new Vec2(-70f, 0f), new Vec2(0f, 0f), new Vec2(70f, 0f) }),
+                    new[] { new Vec2(-54f, 0f), new Vec2(0f, 0f), new Vec2(54f, 0f) }),
 
-                // Central N-S Avenue creating a 4-way signalized intersection at (0, 0)
+                // Central N-S Avenue creating a 4-way signalized intersection at (0, 0), terminating cleanly at CrescentLoopRoad
                 new RoadDefinition(
                     "MarinaAvenue",
                     RoadClass.Avenue,
@@ -159,7 +159,7 @@ namespace Novara.Simulation
                     3.0f,
                     0.022f,
                     false,
-                    new[] { new Vec2(0f, -54f), new Vec2(0f, 0f), new Vec2(0f, 54f) }),
+                    new[] { new Vec2(0f, -50f), new Vec2(0f, 0f), new Vec2(0f, 50f) }),
 
                 // Smooth closed stadium/rounded-rectangle loop around all 4 districts
                 new RoadDefinition(
@@ -237,31 +237,30 @@ namespace Novara.Simulation
             return pts;
         }
 
-        public bool IsPointOnAnyRoad(float x, float z, float extraMargin = 0f)
+        public float GetLoopSignedDistance(float x, float z)
         {
-            // Straight Al-Novara Boulevard (Z=0, X:-70..70)
-            if (MathF.Abs(x) <= 70f + extraMargin && MathF.Abs(z) <= MainBoulevardWidth * 0.5f + extraMargin)
-                return true;
-
-            // Straight Marina Avenue (X=0, Z:-54..54)
-            if (MathF.Abs(z) <= 54f + extraMargin && MathF.Abs(x) <= CrossAvenueWidth * 0.5f + extraMargin)
-                return true;
-
-            // Rounded loop approximate signed distance to stadium boundary
             float hx = 54f;
             float hz = 50f;
             float r = 18f;
             float qx = MathF.Max(MathF.Abs(x) - (hx - r), 0f);
             float qz = MathF.Max(MathF.Abs(z) - (hz - r), 0f);
             float distOutside = MathF.Sqrt(qx * qx + qz * qz) - r;
-            float distInside = MathF.Min(MathF.Max(MathF.Abs(x) - (hx - r), MathF.Abs(z) - (hz - r)), 0f) - r;
-            float sdf = (qx > 0f && qz > 0f) ? distOutside : MathF.Max(MathF.Abs(x) - hx, MathF.Abs(z) - hz);
             if (MathF.Abs(x) > hx - r && MathF.Abs(z) > hz - r)
-                sdf = distOutside;
-            else
-                sdf = MathF.Max(MathF.Abs(x) - hx, MathF.Abs(z) - hz);
-            _ = distInside;
-            return MathF.Abs(sdf) <= LoopWidth * 0.5f + extraMargin;
+                return distOutside;
+            return MathF.Max(MathF.Abs(x) - hx, MathF.Abs(z) - hz);
+        }
+
+        public bool IsPointOnAnyRoad(float x, float z, float extraMargin = 0f)
+        {
+            // Straight Al-Novara Boulevard (Z=0, X:-54..54)
+            if (MathF.Abs(x) <= 54f + extraMargin && MathF.Abs(z) <= MainBoulevardWidth * 0.5f + extraMargin)
+                return true;
+
+            // Straight Marina Avenue (X=0, Z:-50..50)
+            if (MathF.Abs(z) <= 50f + extraMargin && MathF.Abs(x) <= CrossAvenueWidth * 0.5f + extraMargin)
+                return true;
+
+            return MathF.Abs(GetLoopSignedDistance(x, z)) <= LoopWidth * 0.5f + extraMargin;
         }
 
         public bool IsPointInIntersection(float x, float z, float radius)

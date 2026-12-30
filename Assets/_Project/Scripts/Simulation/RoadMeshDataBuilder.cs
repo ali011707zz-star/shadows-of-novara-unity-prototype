@@ -124,9 +124,9 @@ namespace Novara.Simulation
             foreach (var center in layout.IntersectionCenters)
             {
                 bool isMain = MathF.Abs(center.X) < 1f && MathF.Abs(center.Y) < 1f;
-                float r = isMain ? 7.6f : 6.4f;
+                float r = isMain ? 8.2f : 7.0f;
                 float y = isMain ? 0.032f : 0.029f;
-                AppendDisc(bundle.Asphalt, center, r, y, 16);
+                AppendDisc(bundle.Asphalt, center, r, y, 20);
                 if (isMain)
                     AppendCrosswalks(bundle.Markings, center, 6.9f, 10.0f, 0.038f);
             }
@@ -179,9 +179,9 @@ namespace Novara.Simulation
                     new Vec3(0f, 1f, 0f),
                     new Vec2(0f, v0), new Vec2(0f, v1), new Vec2(1f, v1), new Vec2(1f, v0));
 
-                // Sidewalks & raised curbs (skip segments centered inside another road or intersection)
+                // Sidewalks & raised curbs (skip segments inside any intersection so curbs never slice across lanes)
                 Vec2 mid = (pA + pB) * 0.5f;
-                if (!layout.IsPointInIntersection(mid.X, mid.Y, 6.2f))
+                if (!layout.IsPointInIntersection(mid.X, mid.Y, 8.2f))
                 {
                     AppendSidewalkAndCurb(bundle.Sidewalks, aL, bL, rA, rB, -1f, sw, y, curbH, v0, v1, road, layout);
                     AppendSidewalkAndCurb(bundle.Sidewalks, aR, bR, rA, rB, 1f, sw, y, curbH, v0, v1, road, layout);
@@ -214,10 +214,14 @@ namespace Novara.Simulation
             Vec2 outB = edgeB + rB * (sideSign * sw);
             Vec2 testMid = (edgeA + edgeB + outA + outB) * 0.25f;
 
-            // Avoid placing raised sidewalks over other perpendicular roads
-            if (road.RoadClass != RoadClass.Arterial && MathF.Abs(testMid.Y) < CityLayoutData.MainBoulevardWidth * 0.5f + 0.5f && MathF.Abs(testMid.X) <= 70f)
+            // Avoid placing raised sidewalks over ANY perpendicular or loop road surface
+            if (road.RoadClass != RoadClass.Arterial && MathF.Abs(testMid.Y) < CityLayoutData.MainBoulevardWidth * 0.5f + 0.8f && MathF.Abs(testMid.X) <= 55f)
                 return;
-            if (road.RoadClass != RoadClass.Avenue && MathF.Abs(testMid.X) < CityLayoutData.CrossAvenueWidth * 0.5f + 0.5f && MathF.Abs(testMid.Y) <= 54f)
+            if (road.RoadClass != RoadClass.Avenue && MathF.Abs(testMid.X) < CityLayoutData.CrossAvenueWidth * 0.5f + 0.8f && MathF.Abs(testMid.Y) <= 51f)
+                return;
+            if (road.RoadClass != RoadClass.CurvedLoop && MathF.Abs(layout.GetLoopSignedDistance(testMid.X, testMid.Y)) < CityLayoutData.LoopWidth * 0.5f + 1.0f)
+                return;
+            if (layout.IsPointInIntersection(testMid.X, testMid.Y, 7.6f))
                 return;
 
             // Beveled curb lip (0.04m inset for smooth wheel transitions)
