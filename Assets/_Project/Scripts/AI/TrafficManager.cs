@@ -9,10 +9,10 @@ namespace Novara.AI
     {
         [SerializeField] private GameObject[] trafficCarPrefabs;
 
-        private readonly TrafficSignalController _signalController = new TrafficSignalController(10f, 2.5f, 1.0f);
+        private readonly TrafficSignalController _signalController = new TrafficSignalController(11f, 2.5f, 1.0f);
         private readonly List<PooledCar> _pool = new List<PooledCar>();
-        private readonly List<Vec2> _loopWaypoints = new List<Vec2>();
-        private int _activeCount = 4;
+        private readonly List<List<Vec2>> _routes = new List<List<Vec2>>();
+        private int _activeCount = 8;
 
         public int ActiveVehicleCount { get; private set; }
         public SignalColor NorthSouthSignal => _signalController.GetSignal(TrafficSignalAxis.NorthSouth);
@@ -22,69 +22,113 @@ namespace Novara.AI
         {
             public GameObject Go;
             public WaypointLoopAgent Agent;
+            public int RouteIndex;
         }
 
         public void SetCarPrefabs(GameObject[] prefabs) => trafficCarPrefabs = prefabs;
 
         public void Initialize(IReadOnlyList<Vector2> loopCenterline, int maxActive, Dictionary<Material, Material> materialCache = null)
         {
-            ClearPool();
-            _loopWaypoints.Clear();
-            var sharedCache = materialCache ?? new Dictionary<Material, Material>();
-
+            var single = new List<List<Vector2>>();
             if (loopCenterline != null && loopCenterline.Count >= 4)
             {
-                // Offset right-hand outer lane by +2.25m
-                int n = loopCenterline.Count;
-                for (int i = 0; i < n; i++)
+                var copy = new List<Vector2>(loopCenterline.Count);
+                for (int i = 0; i < loopCenterline.Count; i++) copy.Add(loopCenterline[i]);
+                single.Add(copy);
+            }
+            Initialize(single, maxActive, materialCache);
+        }
+
+        public void Initialize(IReadOnlyList<List<Vector2>> trafficRoutes, int maxActive, Dictionary<Material, Material> materialCache = null)
+        {
+            ClearPool();
+            _routes.Clear();
+            var sharedCache = materialCache ?? new Dictionary<Material, Material>();
+
+            if (trafficRoutes != null)
+            {
+                for (int r = 0; r < trafficRoutes.Count; r++)
                 {
-                    Vector2 p = loopCenterline[i];
-                    Vector2 next = loopCenterline[(i + 1) % n];
-                    Vector2 dir = (next - p).normalized;
-                    Vector2 right = new Vector2(dir.y, -dir.x);
-                    Vector2 lane = p + right * 2.2f;
-                    _loopWaypoints.Add(new Vec2(lane.x, lane.y));
+                    var src = trafficRoutes[r];
+                    if (src == null || src.Count < 4) continue;
+                    var lanePts = new List<Vec2>(src.Count);
+                    float laneOffset = r == 1 ? 3.2f : 2.35f; // Wider outer ring highway lane
+                    int n = src.Count;
+                    for (int i = 0; i < n; i++)
+                    {
+                        Vector2 p = src[i];
+                        Vector2 next = src[(i + 1) % n];
+                        Vector2 delta = next - p;
+                        if (delta.sqrMagnitude < 0.0001f) continue;
+                        Vector2 dir = delta.normalized;
+                        Vector2 right = new Vector2(dir.y, -dir.x);
+                        Vector2 lane = p + right * laneOffset;
+                        lanePts.Add(new Vec2(lane.x, lane.y));
+                    }
+                    if (lanePts.Count >= 4)
+                        _routes.Add(lanePts);
                 }
             }
-            else
+
+            if (_routes.Count == 0)
             {
-                var raw = CityLayoutData.BuildRoundedLoopControlPoints(54f, 50f, 18f, 4);
-                _loopWaypoints.AddRange(raw);
+                var fallback = new List<Vec2>(CityLayoutData.BuildRoundedLoopControlPoints(145f, 145f, 26f, 6));
+                _routes.Add(fallback);
             }
 
-            // Pre-allocate object pool of 5 lightweight vehicles
-            int poolSize = 5;
-            int step = Mathf.Max(1, _loopWaypoints.Count / poolSize);
-            Color[] colors = {
-                new Color(0.88f, 0.90f, 0.92f),
-                new Color(0.18f, 0.24f, 0.34f),
-                new Color(0.95f, 0.78f, 0.18f), // Dubai taxi accent
-                new Color(0.62f, 0.16f, 0.18f),
-                new Color(0.75f, 0.78f, 0.80f)
+            // Pre-allocate object pool of 16 lightweight vehicles distributed across all city loops
+            const int poolSize = 16;
+            Color[] colors =
+            {
+                new Color(0.90f, 0.92f, 0.94f), // Pearl white
+                new Color(0.16f, 0.22f, 0.34f), // Midnight navy
+                new Color(0.96f, 0.78f, 0.16f), // Novara taxi gold
+                new Color(0.64f, 0.16f, 0.18f), // Crimson metallic
+                new Color(0.72f, 0.75f, 0.78f), // Silver
+                new Color(0.18f, 0.42f, 0.36f), // Emerald
+                new Color(0.24f, 0.26f, 0.30f), // Graphite
+                new Color(0.84f, 0.50f, 0.20f)  // Sunset copper
             };
 
             for (int i = 0; i < poolSize; i++)
             {
+                int routeIdx = i % _routes.Count;
+                var route = _routes[routeIdx];
+                int carsOnRoute = Mathf.Max(1, (poolSize + _routes.Count - 1) / _routes.Count);
+                int slotOnRoute = i / _routes.Count;
+                int startWp = (slotOnRoute * Mathf.Max(1, route.Count / carsOnRoute)) % route.Count;
+
+                // Faster highway cruise on outer ring (route 1), smoother urban pace inside city
+                float baseSpeed = routeIdx == 1
+                    ? 14.5f + (i % 4) * 1.4f
+                    : 8.6f + (i % 4) * 0.95f;
+
+                Color tint = colors[i % colors.Length];
                 GameObject go;
                 if (trafficCarPrefabs != null && trafficCarPrefabs.Length > 0 && trafficCarPrefabs[i % trafficCarPrefabs.Length] != null)
                 {
                     go = Instantiate(trafficCarPrefabs[i % trafficCarPrefabs.Length], transform);
-                    AssetGroundingUtility.FitHeightAndGround(go, 1.55f, 0.02f);
-                    AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, colors[i], 0f, true, sharedCache);
+                    AssetGroundingUtility.FitHeightAndGround(go, 1.56f, 0.02f);
+                    AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, tint, 0f, true, sharedCache);
                 }
                 else
                 {
                     go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     go.transform.SetParent(transform, false);
-                    go.transform.localScale = new Vector3(1.85f, 1.35f, 4.3f);
+                    go.transform.localScale = new Vector3(1.88f, 1.38f, 4.35f);
                     go.GetComponent<Renderer>().sharedMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                        $"Mat_Traffic_{i}", colors[i], 0.65f, 0.45f);
+                        $"Mat_TrafficCar_{i}", tint, 0.72f, 0.45f);
                 }
-                go.name = $"TrafficCar_{i}";
-                go.tag = "Traffic";
-                var agent = new WaypointLoopAgent(_loopWaypoints, i * step, 7.2f + (i % 2) * 1.4f);
+
+                go.name = $"TrafficCar_{i:00}_R{routeIdx}";
+                go.tag = "TrafficVehicle";
+
+                var agent = new WaypointLoopAgent(route, startWp, baseSpeed);
                 go.transform.position = new Vector3(agent.Position.X, 0.02f, agent.Position.Y);
-                _pool.Add(new PooledCar { Go = go, Agent = agent });
+                if (agent.Forward.LengthSquared > 0.01f)
+                    go.transform.rotation = Quaternion.LookRotation(new Vector3(agent.Forward.X, 0f, agent.Forward.Y), Vector3.up);
+
+                _pool.Add(new PooledCar { Go = go, Agent = agent, RouteIndex = routeIdx });
             }
 
             ApplyActiveCap(maxActive);
@@ -121,22 +165,27 @@ namespace Novara.AI
                 var car = _pool[i];
                 bool yield = false;
 
-                // Stop at central intersection stop lines when signal is Red/Yellow
-                if (TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, 50f), EastWestSignal, 7f)
-                    || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, -50f), EastWestSignal, 7f)
-                    || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(54f, 0f), NorthSouthSignal, 7f)
-                    || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(-54f, 0f), NorthSouthSignal, 7f))
+                // Stop at major urban intersections when signal is Red/Yellow (skip outer highway express loop)
+                if (car.RouteIndex != 1)
                 {
-                    yield = true;
+                    if (TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, 145f), EastWestSignal, 8f)
+                        || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, -145f), EastWestSignal, 8f)
+                        || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(145f, 0f), NorthSouthSignal, 8f)
+                        || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(-145f, 0f), NorthSouthSignal, 8f)
+                        || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, 0f), NorthSouthSignal, 9f))
+                    {
+                        yield = true;
+                    }
                 }
 
-                // Simple headway collision avoidance against other active traffic cars
+                // Headway collision avoidance against other active vehicles
                 if (!yield)
                 {
+                    float minHeadway = car.RouteIndex == 1 ? 11.5f : 8.8f;
                     for (int j = 0; j < _activeCount; j++)
                     {
                         if (i == j) continue;
-                        if (TrafficRules.ShouldYieldForObstacle(car.Agent.Position, car.Agent.Forward, _pool[j].Agent.Position, 8.2f))
+                        if (TrafficRules.ShouldYieldForObstacle(car.Agent.Position, car.Agent.Forward, _pool[j].Agent.Position, minHeadway))
                         {
                             yield = true;
                             break;

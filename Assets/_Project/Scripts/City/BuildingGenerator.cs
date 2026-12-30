@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Novara.Core;
@@ -7,7 +8,7 @@ namespace Novara.City
 {
     public sealed class BuildingGenerator : MonoBehaviour
     {
-        [System.Serializable]
+        [Serializable]
         public sealed class ArchetypePrefabEntry
         {
             public BuildingArchetype archetype;
@@ -16,45 +17,13 @@ namespace Novara.City
 
         [SerializeField] private List<ArchetypePrefabEntry> archetypePrefabs = new List<ArchetypePrefabEntry>();
 
-        [SerializeField] private List<Material> _nightWindowMaterials = new List<Material>();
+        private readonly List<Material> _nightWindowMaterials = new List<Material>();
         private readonly List<GameObject> _spawnedBuildings = new List<GameObject>();
 
-        public IReadOnlyList<Material> NightWindowMaterials
-        {
-            get
-            {
-                if (_nightWindowMaterials.Count == 0 && transform.childCount > 0)
-                    RehydrateMaterialsFromChildren();
-                return _nightWindowMaterials;
-            }
-        }
+        public IReadOnlyList<Material> NightWindowMaterials => _nightWindowMaterials;
         public IReadOnlyList<GameObject> SpawnedBuildings => _spawnedBuildings;
 
-        public void SetPrefabEntries(List<ArchetypePrefabEntry> entries)
-        {
-            archetypePrefabs = entries ?? new List<ArchetypePrefabEntry>();
-        }
-
-        private void RehydrateMaterialsFromChildren()
-        {
-            _nightWindowMaterials.Clear();
-            var renderers = GetComponentsInChildren<Renderer>(true);
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                var mats = renderers[i].sharedMaterials;
-                for (int m = 0; m < mats.Length; m++)
-                {
-                    var mat = mats[m];
-                    if (mat == null) continue;
-                    string lower = mat.name.ToLowerInvariant();
-                    if ((lower.Contains("glass") || lower.Contains("window") || lower.Contains("emit") || lower.Contains("lamp") || lower.Contains("beacon"))
-                        && !_nightWindowMaterials.Contains(mat))
-                    {
-                        _nightWindowMaterials.Add(mat);
-                    }
-                }
-            }
-        }
+        public void SetPrefabEntries(List<ArchetypePrefabEntry> entries) => archetypePrefabs = entries;
 
         public void Generate(CityLayoutData layout, Dictionary<Material, Material> materialCache = null)
         {
@@ -64,19 +33,41 @@ namespace Novara.City
             if (bldgLayer < 0) bldgLayer = 0;
 
             Material podiumMat = AssetGroundingUtility.CreateUrpLitMaterial(
-                "Mat_Novara_PodiumStone", new Color(0.84f, 0.80f, 0.72f), 0.25f, 0.05f);
+                "Mat_Novara_PodiumStone", new Color(0.76f, 0.72f, 0.65f), 0.25f, 0.05f);
             Material trimMat = AssetGroundingUtility.CreateUrpLitMaterial(
                 "Mat_Novara_RoofMetal", new Color(0.28f, 0.31f, 0.35f), 0.45f, 0.70f);
             Material canopyGlassMat = AssetGroundingUtility.CreateUrpLitMaterial(
-                "Mat_Novara_CanopyGlass", new Color(0.32f, 0.52f, 0.68f), 0.88f, 0.15f);
+                "Mat_Novara_CanopyGlass", new Color(0.24f, 0.44f, 0.62f), 0.88f, 0.20f);
             Material beaconMat = AssetGroundingUtility.CreateUrpLitMaterial(
                 "Mat_Novara_Beacon", new Color(0.98f, 0.82f, 0.52f), 0.6f, 0f);
             _nightWindowMaterials.Add(beaconMat);
 
+            // Hero landmarks always stay visible as distant city skyline; mid/low buildings group by 200m sector
+            var skylineRoot = new GameObject("SkylineLandmarks").transform;
+            skylineRoot.SetParent(transform, false);
+            var sectorRoots = new Dictionary<SectorCoord, Transform>();
+
             foreach (var spec in layout.Buildings)
             {
+                Transform parentGroup;
+                if (spec.IsHeroLandmark)
+                {
+                    parentGroup = skylineRoot;
+                }
+                else
+                {
+                    SectorCoord sc = CityLayoutData.WorldToSector(spec.Position.X, spec.Position.Z);
+                    if (!sectorRoots.TryGetValue(sc, out parentGroup))
+                    {
+                        var secGo = new GameObject($"Sector_{sc.X}_{sc.Z}");
+                        secGo.transform.SetParent(transform, false);
+                        parentGroup = secGo.transform;
+                        sectorRoots[sc] = parentGroup;
+                    }
+                }
+
                 var root = new GameObject(spec.Id);
-                root.transform.SetParent(transform, false);
+                root.transform.SetParent(parentGroup, false);
                 root.transform.position = new Vector3(spec.Position.X, spec.Position.Y, spec.Position.Z);
                 root.transform.rotation = Quaternion.Euler(0f, spec.RotationYDeg, 0f);
                 root.layer = bldgLayer;
@@ -84,6 +75,7 @@ namespace Novara.City
 
                 GameObject prefab = FindPrefab(spec.Archetype);
                 float baseY = 0f;
+
                 if (spec.HasPodium)
                 {
                     AddPodiumAndCanopy(root.transform, spec.TargetWidth + 1.4f, spec.TargetDepth + 1.4f, 3.6f,
@@ -98,6 +90,7 @@ namespace Novara.City
                     model.name = spec.Archetype.ToString();
                     model.transform.localPosition = Vector3.zero;
                     model.transform.localRotation = Quaternion.identity;
+
                     Bounds fitBounds = AssetGroundingUtility.FitFootprintHeightAndGround(
                         model, spec.TargetWidth, spec.TargetHeight - baseY, spec.TargetDepth, baseY);
                     roofY = Mathf.Max(baseY + 2f, fitBounds.max.y - root.transform.position.y);
@@ -117,6 +110,7 @@ namespace Novara.City
                 var col = root.AddComponent<BoxCollider>();
                 col.center = new Vector3(0f, roofY * 0.5f, 0f);
                 col.size = new Vector3(spec.TargetWidth * 0.94f, roofY, spec.TargetDepth * 0.94f);
+
                 _spawnedBuildings.Add(root);
             }
         }
@@ -153,7 +147,7 @@ namespace Novara.City
             podium.transform.localScale = new Vector3(w, h, d);
             podium.GetComponent<Renderer>().sharedMaterial = stoneMat;
             podium.layer = layer;
-            Object.DestroyImmediate(podium.GetComponent<Collider>());
+            UnityEngine.Object.DestroyImmediate(podium.GetComponent<Collider>());
 
             var canopy = GameObject.CreatePrimitive(PrimitiveType.Cube);
             canopy.name = "EntranceCanopy";
@@ -162,7 +156,7 @@ namespace Novara.City
             canopy.transform.localScale = new Vector3(w * 0.45f, 0.22f, 2.5f);
             canopy.GetComponent<Renderer>().sharedMaterial = glassMat;
             canopy.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Object.DestroyImmediate(canopy.GetComponent<Collider>());
+            UnityEngine.Object.DestroyImmediate(canopy.GetComponent<Collider>());
         }
 
         private static void AddRooftopDetails(Transform parent, float w, float d, float roofY,
@@ -174,7 +168,7 @@ namespace Novara.City
             hvac.transform.localPosition = new Vector3(0f, roofY + 1.0f, 0f);
             hvac.transform.localScale = new Vector3(w * 0.34f, 2.0f, d * 0.34f);
             hvac.GetComponent<Renderer>().sharedMaterial = metalMat;
-            Object.DestroyImmediate(hvac.GetComponent<Collider>());
+            UnityEngine.Object.DestroyImmediate(hvac.GetComponent<Collider>());
 
             var beacon = GameObject.CreatePrimitive(PrimitiveType.Cube);
             beacon.name = "CrownLightBand";
@@ -183,7 +177,7 @@ namespace Novara.City
             beacon.transform.localScale = new Vector3(w * 0.72f, 0.42f, d * 0.72f);
             beacon.GetComponent<Renderer>().sharedMaterial = beaconMat;
             beacon.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Object.DestroyImmediate(beacon.GetComponent<Collider>());
+            UnityEngine.Object.DestroyImmediate(beacon.GetComponent<Collider>());
         }
 
         private void BuildSteppedArchitecturalFallback(Transform parent, BuildingPlacement spec,
@@ -206,7 +200,7 @@ namespace Novara.City
                 tier.transform.localScale = new Vector3(spec.TargetWidth * shrink, th, spec.TargetDepth * shrink);
                 tier.GetComponent<Renderer>().sharedMaterial = (t % 2 == 0) ? glassMat : stoneMat;
                 tier.layer = layer;
-                Object.DestroyImmediate(tier.GetComponent<Collider>());
+                UnityEngine.Object.DestroyImmediate(tier.GetComponent<Collider>());
 
                 var ledge = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 ledge.name = $"Cornice_{t}";
@@ -214,8 +208,7 @@ namespace Novara.City
                 ledge.transform.localPosition = new Vector3(0f, y + th, 0f);
                 ledge.transform.localScale = new Vector3(spec.TargetWidth * shrink + 0.5f, 0.35f, spec.TargetDepth * shrink + 0.5f);
                 ledge.GetComponent<Renderer>().sharedMaterial = trimMat;
-                Object.DestroyImmediate(ledge.GetComponent<Collider>());
-
+                UnityEngine.Object.DestroyImmediate(ledge.GetComponent<Collider>());
                 y += th;
             }
         }

@@ -12,15 +12,19 @@ namespace Novara.City
         [SerializeField] private Material sidewalkMaterial;
         [SerializeField] private Material markingsMaterial;
 
-        [Header("Textures (Optional Poly Haven CC0 PBR)")]
+        [Header("Textures (Poly Haven CC0 PBR)")]
         [SerializeField] private Texture2D asphaltAlbedo;
         [SerializeField] private Texture2D asphaltNormal;
         [SerializeField] private Texture2D pavingAlbedo;
         [SerializeField] private Texture2D pavingNormal;
 
         [SerializeField] private List<Vector2> _sampledLoopCenterline = new List<Vector2>();
+        private readonly List<Vector2> _sampledOuterRing = new List<Vector2>();
+        private readonly List<List<Vector2>> _sampledTrafficRoutes = new List<List<Vector2>>();
 
         public IReadOnlyList<Vector2> SampledLoopCenterline => _sampledLoopCenterline;
+        public IReadOnlyList<Vector2> SampledOuterRingCenterline => _sampledOuterRing;
+        public IReadOnlyList<List<Vector2>> SampledTrafficRoutes => _sampledTrafficRoutes;
         public Mesh AsphaltMesh { get; private set; }
         public Mesh SidewalkMesh { get; private set; }
         public Mesh MarkingsMesh { get; private set; }
@@ -34,6 +38,19 @@ namespace Novara.City
             _sampledLoopCenterline.Clear();
             foreach (var pt in bundle.SampledLoopCenterline)
                 _sampledLoopCenterline.Add(new Vector2(pt.X, pt.Y));
+
+            _sampledOuterRing.Clear();
+            foreach (var pt in bundle.SampledOuterRingCenterline)
+                _sampledOuterRing.Add(new Vector2(pt.X, pt.Y));
+
+            _sampledTrafficRoutes.Clear();
+            foreach (var route in bundle.SampledTrafficRoutes)
+            {
+                var list = new List<Vector2>(route.Count);
+                for (int i = 0; i < route.Count; i++)
+                    list.Add(new Vector2(route[i].X, route[i].Y));
+                _sampledTrafficRoutes.Add(list);
+            }
 
             int roadLayer = LayerMask.NameToLayer("Road");
             if (roadLayer < 0) roadLayer = 0;
@@ -59,17 +76,17 @@ namespace Novara.City
         {
             if (asphaltMaterial == null)
                 asphaltMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                    "Mat_Novara_Asphalt", new Color(0.18f, 0.19f, 0.21f), 0.22f, 0f,
-                    asphaltAlbedo, asphaltNormal, new Vector2(1f, 1f));
+                    "Mat_Novara_Asphalt", new Color(0.24f, 0.25f, 0.27f), 0.26f, 0.02f,
+                    asphaltAlbedo, asphaltNormal, new Vector2(1.5f, 1.0f));
 
             if (sidewalkMaterial == null)
                 sidewalkMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                    "Mat_Novara_Sidewalk", new Color(0.76f, 0.72f, 0.65f), 0.18f, 0f,
+                    "Mat_Novara_Sidewalk", new Color(0.72f, 0.68f, 0.61f), 0.18f, 0f,
                     pavingAlbedo, pavingNormal, new Vector2(2f, 1f));
 
             if (markingsMaterial == null)
                 markingsMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                    "Mat_Novara_RoadMarkings", new Color(0.95f, 0.93f, 0.84f), 0.12f, 0f);
+                    "Mat_Novara_RoadMarkings", new Color(0.95f, 0.93f, 0.84f), 0.14f, 0f);
         }
 
         private Mesh BuildChildMeshObject(string objName, GeneratedMeshData data, Material mat,
@@ -93,6 +110,7 @@ namespace Novara.City
                 norms[i] = new Vector3(data.Normals[i].X, data.Normals[i].Y, data.Normals[i].Z);
                 uvs[i] = new Vector2(data.UVs[i].X, data.UVs[i].Y);
             }
+
             mesh.vertices = verts;
             mesh.normals = norms;
             mesh.uv = uvs;
@@ -114,6 +132,7 @@ namespace Novara.City
                 mc.sharedMesh = mesh;
                 mc.convex = false;
             }
+
             return mesh;
         }
     }

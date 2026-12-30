@@ -112,7 +112,7 @@ namespace Novara.EditorTools
             var camGo = new GameObject("ShowcaseTempCam");
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 260f;
+            cam.farClipPlane = 580f;
             Light sun = null;
             foreach (var l in Object.FindObjectsByType<Light>())
             {

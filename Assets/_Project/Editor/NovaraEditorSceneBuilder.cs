@@ -22,8 +22,9 @@ namespace Novara.EditorTools
         private const string GenMatDir = "Assets/_Project/Materials/Generated";
         private const string ConfigPath = "Assets/_Project/Settings/ScriptableObjects/NovaraConfig.asset";
         private const string AnimControllerPath = "Assets/_Project/Models/Characters/PlayerAnimator.controller";
+        private const string PostProcessProfilePath = "Assets/_Project/Settings/URP/Novara_PostProcessProfile.asset";
 
-        [MenuItem("Novara/1. Setup URP & Build Vertical Slice (150x150m)")]
+        [MenuItem("Novara/1. Setup URP & Build Modular City (1.2x1.2 km)")]
         public static void BuildCompleteVerticalSlice()
         {
             // Force Unity & glTFast / TrueTypeFontImporter / AudioImporter to finish importing all assets before loading
@@ -69,24 +70,30 @@ namespace Novara.EditorTools
                 Debug.LogError("[NovaraBuilder] Missing skybox HDR at Assets/_Project/Art/Skybox/sky_1k.hdr");
             }
 
-            // Main Camera
+            // Main Camera with URP Post-Processing enabled and 580m skyline clip plane
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.Skybox;
-            cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 240f;
+            cam.nearClipPlane = 0.25f;
+            cam.farClipPlane = 580f;
+            cam.fieldOfView = 58f;
             camGo.AddComponent<AudioListener>();
-            camGo.transform.position = new Vector3(-22f, 3.2f, 4.5f);
-            camGo.transform.LookAt(new Vector3(12f, 5f, 12f));
+            var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+            camGo.transform.position = new Vector3(-28f, 4.2f, 6f);
+            camGo.transform.LookAt(new Vector3(45f, 18f, 45f));
 
-            // Main Directional Light
+            // Main Directional Light tuned to crisp Golden Afternoon (38° pitch, zero overexposure)
             var sunGo = new GameObject("Directional Light");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 2.1f;
-            sun.color = new Color(1.0f, 0.96f, 0.89f);
+            sun.intensity = 1.68f;
+            sun.color = new Color(1.0f, 0.93f, 0.80f);
             sun.shadows = LightShadows.Soft;
-            sunGo.transform.rotation = Quaternion.Euler(54f, -38f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(38f, -42f, 0f);
+
+            // Global Skybox Reflection Probe + URP ACES Post-Processing Volume
+            SetupGlobalReflectionProbe();
+            SetupGlobalPostProcessing();
 
             // Bootstrap root + shared GLB->URP material cache
             var bootGo = new GameObject("NovaraBootstrap");
@@ -116,6 +123,11 @@ namespace Novara.EditorTools
             distMgr.Generate(layout, sharedMatCache);
             EditorUtility.SetDirty(distMgr);
 
+            var streamerGo = new GameObject("City_SectorStreamer");
+            streamerGo.transform.SetParent(bootGo.transform, false);
+            var sectorStreamer = streamerGo.AddComponent<CitySectorStreamer>();
+            EditorUtility.SetDirty(sectorStreamer);
+
             // Load actor prefabs with explicit logging and 3D sports-car fallback
             var playerPrefab = RequireModel("Assets/_Project/Models/Characters/player_ual1.glb");
             var heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/hero_roadster.glb");
@@ -125,7 +137,7 @@ namespace Novara.EditorTools
                 heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/sports-car-01.glb");
             }
 
-            // Pre-instantiate Player & Hero Vehicle directly inside the scene with converted URP/Lit materials
+            // Pre-instantiate Player & Hero Vehicle directly inside the scene with styled URP/Lit materials
             var playerCtrl = CreatePreBakedPlayer(layout, playerPrefab, animCtrl, sharedMatCache);
             var heroVehicleCtrl = CreatePreBakedHeroVehicle(layout, heroCarPrefab, sharedMatCache);
 
@@ -184,6 +196,7 @@ namespace Novara.EditorTools
             so.FindProperty("roadGenerator").objectReferenceValue = roadGen;
             so.FindProperty("buildingGenerator").objectReferenceValue = bldgGen;
             so.FindProperty("districtManager").objectReferenceValue = distMgr;
+            so.FindProperty("sectorStreamer").objectReferenceValue = sectorStreamer;
             so.FindProperty("player").objectReferenceValue = playerCtrl;
             so.FindProperty("heroVehicle").objectReferenceValue = heroVehicleCtrl;
             so.FindProperty("mainCamera").objectReferenceValue = cam;
@@ -203,14 +216,80 @@ namespace Novara.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[NovaraBuilder] Vertical Slice 150x150m scene built and saved successfully.");
+            Debug.Log($"[NovaraBuilder] Modular City 1.2x1.2 km ({layout.Buildings.Count} buildings, {layout.Roads.Count} roads) built and saved successfully.");
+        }
+
+        private static void SetupGlobalReflectionProbe()
+        {
+            var probeGo = new GameObject("NovaraReflectionProbe");
+            probeGo.transform.position = new Vector3(0f, 48f, 0f);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+            probe.size = new Vector3(1600f, 420f, 1600f);
+            probe.intensity = 0.88f;
+            probe.resolution = 256;
+            probe.boxProjection = false;
+        }
+
+        private static void SetupGlobalPostProcessing()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PostProcessProfilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, PostProcessProfilePath);
+            }
+
+            if (!profile.TryGet(out Tonemapping tone))
+            {
+                tone = profile.Add<Tonemapping>(true);
+                AssetDatabase.AddObjectToAsset(tone, profile);
+            }
+            tone.active = true;
+            tone.mode.overrideState = true;
+            tone.mode.value = TonemappingMode.ACES;
+
+            if (!profile.TryGet(out ColorAdjustments colorAdj))
+            {
+                colorAdj = profile.Add<ColorAdjustments>(true);
+                AssetDatabase.AddObjectToAsset(colorAdj, profile);
+            }
+            colorAdj.active = true;
+            colorAdj.postExposure.overrideState = true;
+            colorAdj.postExposure.value = 0.06f;
+            colorAdj.contrast.overrideState = true;
+            colorAdj.contrast.value = 12f;
+            colorAdj.saturation.overrideState = true;
+            colorAdj.saturation.value = 10f;
+
+            if (!profile.TryGet(out Bloom bloom))
+            {
+                bloom = profile.Add<Bloom>(true);
+                AssetDatabase.AddObjectToAsset(bloom, profile);
+            }
+            bloom.active = true;
+            bloom.threshold.overrideState = true;
+            bloom.threshold.value = 1.15f;
+            bloom.intensity.overrideState = true;
+            bloom.intensity.value = 0.28f;
+            bloom.scatter.overrideState = true;
+            bloom.scatter.value = 0.62f;
+
+            EditorUtility.SetDirty(profile);
+
+            var volGo = new GameObject("GlobalPostProcess");
+            var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.priority = 1f;
+            vol.sharedProfile = profile;
         }
 
         public static void EnsureAlwaysIncludedShaders()
         {
             var graphicsSettingsObj = GraphicsSettings.GetGraphicsSettings();
             if (graphicsSettingsObj == null) return;
-
             var so = new SerializedObject(graphicsSettingsObj);
             var arr = so.FindProperty("m_AlwaysIncludedShaders");
             if (arr == null || !arr.isArray) return;
@@ -233,7 +312,6 @@ namespace Novara.EditorTools
                     Debug.LogError($"[NovaraBuilder] Required shader not found: {shaderName}");
                     continue;
                 }
-
                 bool exists = false;
                 for (int i = 0; i < arr.arraySize; i++)
                 {
@@ -277,6 +355,7 @@ namespace Novara.EditorTools
                 vis.name = "CharacterModel";
                 AssetGroundingUtility.FitHeightAndGround(vis, 1.80f, go.transform.position.y);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, false, matCache);
+                AssetGroundingUtility.ApplyStyledPlayerOutfit(vis);
                 var anim = vis.GetComponentInChildren<Animator>();
                 if (anim != null && animCtrl != null)
                     anim.runtimeAnimatorController = animCtrl;
@@ -308,6 +387,7 @@ namespace Novara.EditorTools
                 vis.name = "RoadsterVisual";
                 AssetGroundingUtility.FitHeightAndGround(vis, 1.48f, go.transform.position.y - 0.02f);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, true, matCache);
+                AssetGroundingUtility.EnhanceHeroVehicleMaterials(vis);
             }
             else
             {
@@ -316,7 +396,7 @@ namespace Novara.EditorTools
                 body.transform.localPosition = new Vector3(0f, 0.48f, 0f);
                 body.transform.localScale = new Vector3(1.88f, 0.85f, 4.25f);
                 body.GetComponent<Renderer>().sharedMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                    "Mat_HeroCar", new Color(0.10f, 0.24f, 0.44f), 0.82f, 0.72f);
+                    "Mat_HeroCar", new Color(0.10f, 0.24f, 0.44f), 0.86f, 0.75f);
                 Object.DestroyImmediate(body.GetComponent<Collider>());
             }
 
@@ -327,16 +407,16 @@ namespace Novara.EditorTools
 
         private static void PersistAllSceneMaterials()
         {
-            Directory.CreateDirectory(GenMatDir);
             var saved = new HashSet<Material>();
             var renderers = Object.FindObjectsByType<Renderer>();
             int count = 0;
-            for (int i = 0; i < renderers.Length; i++)
+            for (int r = 0; r < renderers.Length; r++)
             {
-                var mats = renderers[i].sharedMaterials;
+                Material[] mats = renderers[r].sharedMaterials;
+                if (mats == null) continue;
                 for (int m = 0; m < mats.Length; m++)
                 {
-                    var mat = mats[m];
+                    Material mat = mats[m];
                     if (mat == null || saved.Contains(mat)) continue;
                     string existingPath = AssetDatabase.GetAssetPath(mat);
                     if (!string.IsNullOrEmpty(existingPath))
@@ -424,13 +504,12 @@ namespace Novara.EditorTools
                 asset.name = name;
                 AssetDatabase.CreateAsset(asset, path);
             }
-
             QualityProfileSpec spec = LightingAndQualityProfiles.GetQualityProfile(tier);
             asset.renderScale = spec.RenderScale;
             asset.shadowDistance = spec.ShadowDistance;
             asset.shadowCascadeCount = spec.ShadowCascades;
             asset.maxAdditionalLightsCount = spec.MaxRealtimePointLights;
-            asset.supportsHDR = tier != QualityTier.Performance;
+            asset.supportsHDR = true;
             asset.msaaSampleCount = tier == QualityTier.Performance ? 1 : (tier == QualityTier.Balanced ? 2 : 4);
             asset.useSRPBatcher = true;
             EditorUtility.SetDirty(asset);
@@ -444,6 +523,15 @@ namespace Novara.EditorTools
             {
                 cfg = ScriptableObject.CreateInstance<NovaraConfigAsset>();
                 AssetDatabase.CreateAsset(cfg, ConfigPath);
+            }
+            else if (cfg.maxMotorTorqueNm < 1200f)
+            {
+                cfg.vehicleMassKg = 1440f;
+                cfg.maxMotorTorqueNm = 2100f;
+                cfg.maxBrakeTorqueNm = 3600f;
+                cfg.maxSpeedKmh = 165f;
+                cfg.antiRollStiffness = 6200f;
+                EditorUtility.SetDirty(cfg);
             }
             return cfg;
         }
@@ -521,30 +609,40 @@ namespace Novara.EditorTools
         private static void AssignRoadTextures(RoadGenerator gen)
         {
             var so = new SerializedObject(gen);
-            so.FindProperty("asphaltAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "diff");
-            so.FindProperty("asphaltNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "nor");
-            so.FindProperty("pavingAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff");
-            so.FindProperty("pavingNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "nor");
+            so.FindProperty("asphaltAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "color", "diff", "albedo");
+            so.FindProperty("asphaltNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "normal", "nor");
+            so.FindProperty("pavingAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color", "diff", "albedo");
+            so.FindProperty("pavingNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "normal", "nor");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void AssignDistrictTextures(CityDistrictManager mgr)
         {
             var so = new SerializedObject(mgr);
-            so.FindProperty("groundAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "diff");
-            so.FindProperty("plazaAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff");
-            so.FindProperty("grassAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "diff");
+            so.FindProperty("groundAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "color", "diff", "albedo");
+            so.FindProperty("groundNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "normal", "nor");
+            so.FindProperty("plazaAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color", "diff", "albedo");
+            so.FindProperty("plazaNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "normal", "nor");
+            so.FindProperty("grassAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "color", "diff", "albedo");
+            so.FindProperty("grassNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "normal", "nor");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Texture2D FindFirstTex(string folder, string token)
+        private static Texture2D FindFirstTex(string folder, params string[] tokens)
         {
             if (!Directory.Exists(folder)) return null;
-            foreach (string file in Directory.GetFiles(folder))
+            string[] files = Directory.GetFiles(folder);
+            for (int t = 0; t < tokens.Length; t++)
             {
-                if ((file.EndsWith(".jpg") || file.EndsWith(".png")) && Path.GetFileName(file).ToLowerInvariant().Contains(token))
-                    return AssetDatabase.LoadAssetAtPath<Texture2D>(file.Replace('\\', '/'));
+                string tok = tokens[t];
+                for (int i = 0; i < files.Length; i++)
+                {
+                    string file = files[i];
+                    if ((file.EndsWith(".jpg") || file.EndsWith(".png")) && Path.GetFileName(file).ToLowerInvariant().Contains(tok))
+                        return AssetDatabase.LoadAssetAtPath<Texture2D>(file.Replace('\', '/'));
+                }
             }
+            Debug.LogWarning($"[NovaraBuilder] Texture not found in {folder} matching [{string.Join(",", tokens)}]");
             return null;
         }
 

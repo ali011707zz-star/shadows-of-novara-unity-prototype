@@ -29,3 +29,10 @@ An independent **Unity 6.7 LTS (`6000.7.0f1`) + URP `17.7.0`** Android open-worl
 - [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md)
 - [BUILD_GUIDE.md](BUILD_GUIDE.md)
 - [ATTRIBUTION.md](ATTRIBUTION.md)
+
+## v0.2.0 — Modular 1.2x1.2 km Living City Upgrade (`feat/novara-modular-city-v020`)
+- **Expanded World (`1.2 x 1.2 km`, 6 Districts)**: Downtown Towers, Public Plaza, Business Boulevard, Residential & Parks, Marina Corniche + Golden Beach + Turquoise Arabian Sea, West Suburban Hills, and South Industrial/Port framed by an Outer Grand Ring Highway and 2 Urban Roundabouts.
+- **Sector Streaming (`200m x 200m`)**: `CitySectorStreamer` dynamically activates nearby building/prop sectors around the player or active vehicle while keeping `SkylineLandmarks` visible across the horizon.
+- **Visual & PBR Fixes**: Fixed PolyHaven `*_color_1k.jpg` albedo & normal wiring across asphalt, sidewalks, sandstone ground, plazas, and grass; added global `ReflectionProbe`, URP `ACES Tonemapping` + `ColorAdjustments` + subtle `Bloom`, balanced golden afternoon lighting (`15:30`), styled character outfit materials, and glossy clearcoat hero car materials + emissive brake lights.
+- **Upgraded Vehicle Physics**: Tuned 5-speed automatic drivetrain (`2100 Nm` base torque with gear multiplication, `165 km/h` top speed, AWD traction, responsive handbrake drift stiffness, and highway downforce).
+- **Interactive City Minimap & Living AI**: Procedurally baked `192x192` road/water/park/building minimap with rotating player heading arrow, parked vehicle marker, tap-to-set GPS waypoint + distance readout, Arabic district banner, 16 pooled AI vehicles across 3 city loops, and 24 pooled pedestrians across 6 district routes.

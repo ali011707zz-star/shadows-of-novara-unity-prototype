@@ -14,18 +14,18 @@ namespace Novara.Core
         [Range(0.01f, 2f)] public float hoursPerRealMinute = 0.25f;
 
         [Header("Player")]
-        public float walkSpeed = 2.4f;
-        public float runSpeed = 5.0f;
-        public float sprintSpeed = 7.8f;
-        public float jumpHeight = 1.35f;
+        public float walkSpeed = 2.6f;
+        public float runSpeed = 5.4f;
+        public float sprintSpeed = 8.4f;
+        public float jumpHeight = 1.40f;
         public float gravity = -19.62f;
 
         [Header("Hero Vehicle")]
-        public float vehicleMassKg = 1480f;
-        public float maxMotorTorqueNm = 520f;
-        public float maxBrakeTorqueNm = 2400f;
-        public float maxSpeedKmh = 115f;
-        public float antiRollStiffness = 5200f;
+        public float vehicleMassKg = 1440f;
+        public float maxMotorTorqueNm = 2100f;
+        public float maxBrakeTorqueNm = 3600f;
+        public float maxSpeedKmh = 165f;
+        public float antiRollStiffness = 6200f;
 
         [Header("Economy & Prototype HUD")]
         public int startingCash = 25000;

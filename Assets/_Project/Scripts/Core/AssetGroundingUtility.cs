@@ -261,5 +261,80 @@ namespace Novara.Core
             }
             return mat;
         }
+
+        /// <summary>
+        /// Replaces raw untextured grey mannequin materials on player_ual1 with stylized URP/Lit
+        /// outfit materials (navy jacket, charcoal trousers, warm skin tone) so the protagonist looks finished.
+        /// </summary>
+        public static void ApplyStyledPlayerOutfit(GameObject playerVisual)
+        {
+            if (playerVisual == null) return;
+            var jacketMat = CreateUrpLitMaterial("Mat_Player_Jacket", new Color(0.11f, 0.21f, 0.36f), 0.30f, 0.08f);
+            var pantsMat = CreateUrpLitMaterial("Mat_Player_Pants", new Color(0.16f, 0.17f, 0.20f), 0.18f, 0.04f);
+            var accentMat = CreateUrpLitMaterial("Mat_Player_Accent", new Color(0.78f, 0.56f, 0.38f), 0.26f, 0.0f);
+            var renderers = playerVisual.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var r = renderers[i];
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    Material cur = mats[m];
+                    bool hasTex = cur != null && cur.HasProperty("_BaseMap") && cur.GetTexture("_BaseMap") != null;
+                    if (hasTex) continue;
+
+                    string lower = (cur != null ? cur.name : r.name).ToLowerInvariant();
+                    if (lower.Contains("skin") || lower.Contains("head") || lower.Contains("face") || lower.Contains("hand"))
+                        mats[m] = accentMat;
+                    else if (lower.Contains("leg") || lower.Contains("pant") || lower.Contains("boot") || lower.Contains("shoe") || m == 1)
+                        mats[m] = pantsMat;
+                    else
+                        mats[m] = jacketMat;
+                    changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+        }
+
+        /// <summary>
+        /// Enhances hero vehicle URP/Lit materials with automotive metallic clearcoat and reflective dark glass.
+        /// </summary>
+        public static void EnhanceHeroVehicleMaterials(GameObject vehicleVisual)
+        {
+            if (vehicleVisual == null) return;
+            var renderers = vehicleVisual.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var mats = renderers[i].sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    Material mat = mats[m];
+                    if (mat == null) continue;
+                    string lower = mat.name.ToLowerInvariant();
+                    if (lower.Contains("glass") || lower.Contains("window") || lower.Contains("windshield"))
+                    {
+                        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(0.10f, 0.16f, 0.24f, 1f));
+                        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.94f);
+                        if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", 0.25f);
+                    }
+                    else if (lower.Contains("tire") || lower.Contains("rubber") || lower.Contains("wheel"))
+                    {
+                        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.18f);
+                    }
+                    else if (lower.Contains("chrome") || lower.Contains("rim") || lower.Contains("metal"))
+                    {
+                        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.88f);
+                        if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", 0.85f);
+                    }
+                    else if (!lower.Contains("interior") && !lower.Contains("seat") && !lower.Contains("light"))
+                    {
+                        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", Mathf.Max(mat.GetFloat("_Smoothness"), 0.86f));
+                        if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", Mathf.Max(mat.GetFloat("_Metallic"), 0.62f));
+                    }
+                }
+            }
+        }
+
     }
 }

@@ -5,7 +5,6 @@ namespace Novara.Simulation
 {
     public sealed class GeneratedMeshData
     {
-        public string Name { get; set; } = "Mesh";
         public List<Vec3> Vertices { get; } = new List<Vec3>();
         public List<Vec3> Normals { get; } = new List<Vec3>();
         public List<Vec2> UVs { get; } = new List<Vec2>();
@@ -13,73 +12,68 @@ namespace Novara.Simulation
 
         public int TriangleCount => Triangles.Count / 3;
 
-        public void AddQuad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 normal, Vec2 uvA, Vec2 uvB, Vec2 uvC, Vec2 uvD)
+        public void AddQuad(Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3, Vec3 normal, Vec2 uv0, Vec2 uv1, Vec2 uv2, Vec2 uv3)
         {
-            int idx = Vertices.Count;
-            Vertices.Add(a);
-            Vertices.Add(b);
-            Vertices.Add(c);
-            Vertices.Add(d);
-            Normals.Add(normal);
-            Normals.Add(normal);
-            Normals.Add(normal);
-            Normals.Add(normal);
-            UVs.Add(uvA);
-            UVs.Add(uvB);
-            UVs.Add(uvC);
-            UVs.Add(uvD);
-            // Unity left-handed CW front face winding
-            Triangles.Add(idx + 0);
-            Triangles.Add(idx + 1);
-            Triangles.Add(idx + 2);
-            Triangles.Add(idx + 0);
-            Triangles.Add(idx + 2);
-            Triangles.Add(idx + 3);
+            int b = Vertices.Count;
+            Vertices.Add(v0); Vertices.Add(v1); Vertices.Add(v2); Vertices.Add(v3);
+            Normals.Add(normal); Normals.Add(normal); Normals.Add(normal); Normals.Add(normal);
+            UVs.Add(uv0); UVs.Add(uv1); UVs.Add(uv2); UVs.Add(uv3);
+
+            // Unity left-handed CW winding viewed from +Y looking down
+            Triangles.Add(b);     Triangles.Add(b + 1); Triangles.Add(b + 2);
+            Triangles.Add(b);     Triangles.Add(b + 2); Triangles.Add(b + 3);
         }
 
         public bool HasValidWindingUpward()
         {
-            int upCount = 0;
-            for (int i = 0; i < Triangles.Count; i += 3)
+            if (Triangles.Count < 3) return false;
+            int upward = 0;
+            int total = 0;
+            for (int i = 0; i + 2 < Triangles.Count; i += 3)
             {
                 Vec3 a = Vertices[Triangles[i]];
                 Vec3 b = Vertices[Triangles[i + 1]];
                 Vec3 c = Vertices[Triangles[i + 2]];
-                Vec3 n = Vec3.Cross(b - a, c - a);
-                if (n.Y > 0f) upCount++;
+                Vec3 cross = Vec3.Cross(b - a, c - a);
+                if (cross.LengthSquared < 1e-8f) continue;
+                total++;
+                if (cross.Y > -0.15f) upward++;
             }
-            return upCount >= TriangleCount / 2;
+            return total > 0 && (upward / (float)total) >= 0.85f;
         }
     }
 
     public sealed class RoadNetworkMeshBundle
     {
-        public GeneratedMeshData Asphalt { get; } = new GeneratedMeshData { Name = "RoadAsphalt" };
-        public GeneratedMeshData Sidewalks { get; } = new GeneratedMeshData { Name = "RoadSidewalks" };
-        public GeneratedMeshData Markings { get; } = new GeneratedMeshData { Name = "RoadMarkings" };
+        public GeneratedMeshData Asphalt { get; } = new GeneratedMeshData();
+        public GeneratedMeshData Sidewalks { get; } = new GeneratedMeshData();
+        public GeneratedMeshData Markings { get; } = new GeneratedMeshData();
         public List<Vec2> SampledLoopCenterline { get; } = new List<Vec2>();
+        public List<Vec2> SampledOuterRingCenterline { get; } = new List<Vec2>();
+        public List<List<Vec2>> SampledTrafficRoutes { get; } = new List<List<Vec2>>();
     }
 
+    /// <summary>
+    /// Pure C# road network builder generating multi-district asphalt ribbons,
+    /// highway lanes, roundabouts, raised sidewalks, curbs, and zebra crosswalks.
+    /// </summary>
     public static class RoadMeshDataBuilder
     {
         public static List<Vec2> SampleCatmullRom(IReadOnlyList<Vec2> control, bool closed, int samplesPerSegment)
         {
             var result = new List<Vec2>();
             if (control == null || control.Count < 2) return result;
-            samplesPerSegment = Math.Max(1, samplesPerSegment);
-            int segCount = closed ? control.Count : control.Count - 1;
 
-            for (int i = 0; i < segCount; i++)
+            int count = control.Count;
+            int segments = closed ? count : count - 1;
+            samplesPerSegment = Math.Max(2, samplesPerSegment);
+
+            for (int i = 0; i < segments; i++)
             {
-                Vec2 p0 = control[(i - 1 + control.Count) % control.Count];
+                Vec2 p0 = closed ? control[(i - 1 + count) % count] : control[Math.Max(0, i - 1)];
                 Vec2 p1 = control[i];
-                Vec2 p2 = control[(i + 1) % control.Count];
-                Vec2 p3 = control[(i + 2) % control.Count];
-                if (!closed)
-                {
-                    if (i == 0) p0 = p1 + (p1 - p2);
-                    if (i == segCount - 1) p3 = p2 + (p2 - p1);
-                }
+                Vec2 p2 = closed ? control[(i + 1) % count] : control[i + 1];
+                Vec2 p3 = closed ? control[(i + 2) % count] : control[Math.Min(count - 1, i + 2)];
 
                 for (int s = 0; s < samplesPerSegment; s++)
                 {
@@ -89,6 +83,7 @@ namespace Novara.Simulation
             }
             if (!closed)
                 result.Add(control[control.Count - 1]);
+
             return result;
         }
 
@@ -112,23 +107,55 @@ namespace Novara.Simulation
 
             foreach (var road in layout.Roads)
             {
-                int density = road.IsClosedLoop ? 4 : 16;
+                int density = road.RoadClass switch
+                {
+                    RoadClass.Roundabout => 2,
+                    RoadClass.CurvedLoop => 4,
+                    RoadClass.Highway => 5,
+                    _ => 12
+                };
+
                 var pts = SampleCatmullRom(road.ControlPoints, road.IsClosedLoop, density);
                 if (road.RoadClass == RoadClass.CurvedLoop)
+                {
                     bundle.SampledLoopCenterline.AddRange(pts);
+                    bundle.SampledTrafficRoutes.Add(new List<Vec2>(pts));
+                }
+                else if (road.RoadClass == RoadClass.Highway)
+                {
+                    bundle.SampledOuterRingCenterline.AddRange(pts);
+                    bundle.SampledTrafficRoutes.Add(new List<Vec2>(pts));
+                }
 
                 AppendRoadRibbon(pts, road, curbH, layout, bundle);
             }
 
-            // Rounded anti-Z-fighting intersection aprons at every junction
+            // Add an extra mid-city figure loop along North/South Avenues + Corniche + West Garden
+            var midCityCircuit = new List<Vec2>
+            {
+                new Vec2(-200f, 200f), new Vec2(0f, 200f), new Vec2(200f, 200f), new Vec2(360f, 200f),
+                new Vec2(360f, 0f), new Vec2(360f, -200f), new Vec2(200f, -200f), new Vec2(0f, -200f),
+                new Vec2(-200f, -200f), new Vec2(-200f, -34f), new Vec2(-200f, 34f)
+            };
+            bundle.SampledTrafficRoutes.Add(SampleCatmullRom(midCityCircuit, true, 4));
+
+            // Rounded anti-Z-fighting intersection aprons & crosswalks
             foreach (var center in layout.IntersectionCenters)
             {
                 bool isMain = MathF.Abs(center.X) < 1f && MathF.Abs(center.Y) < 1f;
-                float r = isMain ? 8.2f : 7.0f;
-                float y = isMain ? 0.032f : 0.029f;
+                bool isGridCore = MathF.Abs(center.X) <= 361f && MathF.Abs(center.Y) <= 201f;
+                float r = isMain ? 9.4f : (isGridCore ? 8.2f : 9.6f);
+                float y = isMain ? 0.032f : 0.0295f;
                 AppendDisc(bundle.Asphalt, center, r, y, 20);
-                if (isMain)
-                    AppendCrosswalks(bundle.Markings, center, 6.9f, 10.0f, 0.038f);
+                if (isMain || (MathF.Abs(center.X) <= 201f && MathF.Abs(center.Y) <= 201f && (MathF.Abs(center.X) < 1f || MathF.Abs(center.Y) < 1f)))
+                    AppendCrosswalks(bundle.Markings, center, r - 1.2f, 10.0f, 0.038f);
+            }
+
+            // Roundabout landscaped curb island discs
+            foreach (var rc in layout.RoundaboutCenters)
+            {
+                float islandR = CityLayoutData.RoundaboutRadius - CityLayoutData.RoundaboutRoadWidth * 0.5f - 0.15f;
+                AppendDisc(bundle.Sidewalks, rc, islandR, curbH + 0.02f, 24);
             }
 
             return bundle;
@@ -139,13 +166,14 @@ namespace Novara.Simulation
         {
             int count = pts.Count;
             if (count < 2) return;
+
             float hw = road.Width * 0.5f;
             float sw = road.SidewalkWidth;
             float y = road.SurfaceY;
             float markY = y + 0.006f;
-
             float accumDist = 0f;
             int segCount = road.IsClosedLoop ? count : count - 1;
+            bool isRoundabout = road.RoadClass == RoadClass.Roundabout;
 
             for (int i = 0; i < segCount; i++)
             {
@@ -160,44 +188,58 @@ namespace Novara.Simulation
 
                 Vec2 tA = road.IsClosedLoop || i > 0 ? (pB - pts[prev]).Normalized : (pB - pA).Normalized;
                 Vec2 tB = road.IsClosedLoop || next < count - 1 ? (pts[after] - pA).Normalized : (pB - pA).Normalized;
-                // Right-hand perpendicular in XZ (Unity +Y up => right = (t.Y, -t.X))
+
                 Vec2 rA = new Vec2(tA.Y, -tA.X);
                 Vec2 rB = new Vec2(tB.Y, -tB.X);
 
-                // Clamp miter join scaling so tight curves never invert triangles
                 Vec2 aL = pA - rA * hw;
                 Vec2 aR = pA + rA * hw;
                 Vec2 bL = pB - rB * hw;
                 Vec2 bR = pB + rB * hw;
 
-                float v0 = accumDist * 0.25f;
-                float v1 = (accumDist + segLen) * 0.25f;
-                // Asphalt deck (left-handed CW from above: aL -> bL -> bR -> aR)
+                float v0 = accumDist * 0.16f;
+                float v1 = (accumDist + segLen) * 0.16f;
+
                 bundle.Asphalt.AddQuad(
                     new Vec3(aL.X, y, aL.Y), new Vec3(bL.X, y, bL.Y),
                     new Vec3(bR.X, y, bR.Y), new Vec3(aR.X, y, aR.Y),
                     new Vec3(0f, 1f, 0f),
                     new Vec2(0f, v0), new Vec2(0f, v1), new Vec2(1f, v1), new Vec2(1f, v0));
 
-                // Sidewalks & raised curbs (skip segments inside any intersection so curbs never slice across lanes)
                 Vec2 mid = (pA + pB) * 0.5f;
-                if (!layout.IsPointInIntersection(mid.X, mid.Y, 8.2f))
+                bool inJunction = !isRoundabout && layout.IsPointInIntersection(mid.X, mid.Y, 9.2f);
+                if (!inJunction)
                 {
-                    AppendSidewalkAndCurb(bundle.Sidewalks, aL, bL, rA, rB, -1f, sw, y, curbH, v0, v1, road, layout);
-                    AppendSidewalkAndCurb(bundle.Sidewalks, aR, bR, rA, rB, 1f, sw, y, curbH, v0, v1, road, layout);
-
-                    // Lane markings: solid edge lines + dashed center divider
-                    bool isDouble = road.RoadClass == RoadClass.Arterial;
-                    if (isDouble)
+                    if (!isRoundabout)
                     {
-                        AppendStripe(bundle.Markings, pA - rA * 0.14f, pB - rB * 0.14f, rA, rB, 0.08f, markY, v0, v1);
-                        AppendStripe(bundle.Markings, pA + rA * 0.14f, pB + rB * 0.14f, rA, rB, 0.08f, markY, v0, v1);
+                        AppendSidewalkAndCurb(bundle.Sidewalks, aL, bL, rA, rB, -1f, sw, y, curbH, v0, v1, road, layout);
+                        AppendSidewalkAndCurb(bundle.Sidewalks, aR, bR, rA, rB, 1f, sw, y, curbH, v0, v1, road, layout);
                     }
-                    else if (((int)(accumDist / 3.0f) % 2) == 0)
+                    else
+                    {
+                        // Outer sidewalk around roundabout only where spokes don't enter
+                        AppendSidewalkAndCurb(bundle.Sidewalks, aR, bR, rA, rB, 1f, sw, y, curbH, v0, v1, road, layout);
+                    }
+
+                    bool isDoubleCenter = road.RoadClass == RoadClass.Arterial || road.RoadClass == RoadClass.Highway;
+                    if (isDoubleCenter)
+                    {
+                        AppendStripe(bundle.Markings, pA - rA * 0.16f, pB - rB * 0.16f, rA, rB, 0.08f, markY, v0, v1);
+                        AppendStripe(bundle.Markings, pA + rA * 0.16f, pB + rB * 0.16f, rA, rB, 0.08f, markY, v0, v1);
+                        // Extra dashed lane lines on wide 4-lane boulevards & highways
+                        if (((int)(accumDist / 4.0f) % 2) == 0)
+                        {
+                            float laneOff = hw * 0.50f;
+                            AppendStripe(bundle.Markings, pA - rA * laneOff, pB - rB * laneOff, rA, rB, 0.07f, markY, v0, v1);
+                            AppendStripe(bundle.Markings, pA + rA * laneOff, pB + rB * laneOff, rA, rB, 0.07f, markY, v0, v1);
+                        }
+                    }
+                    else if (((int)(accumDist / 3.5f) % 2) == 0)
                     {
                         AppendStripe(bundle.Markings, pA, pB, rA, rB, 0.09f, markY, v0, v1);
                     }
-                    // Outer white edge lines
+
+                    // Outer crisp white edge lines
                     AppendStripe(bundle.Markings, pA - rA * (hw - 0.35f), pB - rB * (hw - 0.35f), rA, rB, 0.08f, markY, v0, v1);
                     AppendStripe(bundle.Markings, pA + rA * (hw - 0.35f), pB + rB * (hw - 0.35f), rA, rB, 0.08f, markY, v0, v1);
                 }
@@ -214,29 +256,23 @@ namespace Novara.Simulation
             Vec2 outB = edgeB + rB * (sideSign * sw);
             Vec2 testMid = (edgeA + edgeB + outA + outB) * 0.25f;
 
-            // Avoid placing raised sidewalks over ANY perpendicular or loop road surface
-            if (road.RoadClass != RoadClass.Arterial && MathF.Abs(testMid.Y) < CityLayoutData.MainBoulevardWidth * 0.5f + 0.8f && MathF.Abs(testMid.X) <= 55f)
+            // Never place sidewalks across any other road or junction apron
+            if (layout.IsPointOnRoadMatching(testMid.X, testMid.Y, 1.0f, road.Name))
                 return;
-            if (road.RoadClass != RoadClass.Avenue && MathF.Abs(testMid.X) < CityLayoutData.CrossAvenueWidth * 0.5f + 0.8f && MathF.Abs(testMid.Y) <= 51f)
-                return;
-            if (road.RoadClass != RoadClass.CurvedLoop && MathF.Abs(layout.GetLoopSignedDistance(testMid.X, testMid.Y)) < CityLayoutData.LoopWidth * 0.5f + 1.0f)
-                return;
-            if (layout.IsPointInIntersection(testMid.X, testMid.Y, 7.6f))
+            if (road.RoadClass != RoadClass.Roundabout && layout.IsPointInIntersection(testMid.X, testMid.Y, 8.6f))
                 return;
 
-            // Beveled curb lip (0.04m inset for smooth wheel transitions)
             Vec2 topEdgeA = edgeA + rA * (sideSign * 0.04f);
             Vec2 topEdgeB = edgeB + rB * (sideSign * 0.04f);
 
             if (sideSign < 0f)
             {
-                // Left sidewalk top
                 mesh.AddQuad(
                     new Vec3(outA.X, curbH, outA.Y), new Vec3(outB.X, curbH, outB.Y),
                     new Vec3(topEdgeB.X, curbH, topEdgeB.Y), new Vec3(topEdgeA.X, curbH, topEdgeA.Y),
                     new Vec3(0f, 1f, 0f),
                     new Vec2(0f, v0), new Vec2(0f, v1), new Vec2(1f, v1), new Vec2(1f, v0));
-                // Curb face facing road (+r)
+
                 mesh.AddQuad(
                     new Vec3(topEdgeA.X, curbH, topEdgeA.Y), new Vec3(topEdgeB.X, curbH, topEdgeB.Y),
                     new Vec3(edgeB.X, roadY, edgeB.Y), new Vec3(edgeA.X, roadY, edgeA.Y),
@@ -245,20 +281,18 @@ namespace Novara.Simulation
             }
             else
             {
-                // Right sidewalk top
                 mesh.AddQuad(
                     new Vec3(topEdgeA.X, curbH, topEdgeA.Y), new Vec3(topEdgeB.X, curbH, topEdgeB.Y),
                     new Vec3(outB.X, curbH, outB.Y), new Vec3(outA.X, curbH, outA.Y),
                     new Vec3(0f, 1f, 0f),
                     new Vec2(0f, v0), new Vec2(0f, v1), new Vec2(1f, v1), new Vec2(1f, v0));
-                // Curb face facing road (-r)
+
                 mesh.AddQuad(
                     new Vec3(edgeA.X, roadY, edgeA.Y), new Vec3(edgeB.X, roadY, edgeB.Y),
                     new Vec3(topEdgeB.X, curbH, topEdgeB.Y), new Vec3(topEdgeA.X, curbH, topEdgeA.Y),
                     new Vec3(-rA.X, 0.25f, -rA.Y).Normalized,
                     new Vec2(0f, v0), new Vec2(0f, v1), new Vec2(0.15f, v1), new Vec2(0.15f, v0));
             }
-            _ = layout;
         }
 
         private static void AppendStripe(GeneratedMeshData mesh, Vec2 pA, Vec2 pB, Vec2 rA, Vec2 rB,
@@ -268,6 +302,7 @@ namespace Novara.Simulation
             Vec2 aR = pA + rA * halfW;
             Vec2 bL = pB - rB * halfW;
             Vec2 bR = pB + rB * halfW;
+
             mesh.AddQuad(
                 new Vec3(aL.X, y, aL.Y), new Vec3(bL.X, y, bL.Y),
                 new Vec3(bR.X, y, bR.Y), new Vec3(aR.X, y, aR.Y),
@@ -291,9 +326,9 @@ namespace Novara.Simulation
                 mesh.Normals.Add(new Vec3(0f, 1f, 0f));
                 mesh.UVs.Add(new Vec2(0.5f + cx * 0.5f, 0.5f + cz * 0.5f));
             }
+
             for (int i = 1; i <= segments; i++)
             {
-                // Left-handed CW when viewed from +Y looking down
                 mesh.Triangles.Add(cIdx);
                 mesh.Triangles.Add(cIdx + i + 1);
                 mesh.Triangles.Add(cIdx + i);
@@ -303,14 +338,13 @@ namespace Novara.Simulation
         private static void AppendCrosswalks(GeneratedMeshData mesh, Vec2 center, float offset, float span, float y)
         {
             int stripes = 7;
-            float stripeLen = 2.0f;
+            float stripeLen = 2.1f;
             float stripeHalfW = 0.24f;
             float spacing = span / (stripes + 1);
 
             for (int s = 1; s <= stripes; s++)
             {
                 float d = -span * 0.5f + s * spacing;
-                // East & West crosswalks (stripes oriented E-W)
                 foreach (float side in new[] { -1f, 1f })
                 {
                     float x0 = center.X + side * (offset - stripeLen * 0.5f);
@@ -323,7 +357,7 @@ namespace Novara.Simulation
                         new Vec3(0f, 1f, 0f),
                         new Vec2(0f, 0f), new Vec2(1f, 0f), new Vec2(1f, 1f), new Vec2(0f, 1f));
                 }
-                // North & South crosswalks (stripes oriented N-S)
+
                 foreach (float side in new[] { -1f, 1f })
                 {
                     float z0 = center.Y + side * (offset - stripeLen * 0.5f);

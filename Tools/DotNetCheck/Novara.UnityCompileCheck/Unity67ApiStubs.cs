@@ -53,6 +53,7 @@ namespace UnityEngine
         public static Vector2 operator *(Vector2 a, float s) => new Vector2(a.x * s, a.y * s);
         public static Vector2 operator /(Vector2 a, float s) => new Vector2(a.x / s, a.y / s);
         public static Vector2 ClampMagnitude(Vector2 v, float m) => v.magnitude > m ? v.normalized * m : v;
+        public static float Distance(Vector2 a, Vector2 b) => (a - b).magnitude;
     }
 
     public struct Vector3
@@ -137,7 +138,7 @@ namespace UnityEngine
     public static class Random { public static int Range(int a, int b) => a; public static float Range(float a, float b) => a; }
     public static class Time { public static float deltaTime => 0.016f; public static float unscaledDeltaTime => 0.016f; }
     public static class Application { public static bool isPlaying => true; public static bool isBatchMode => true; public static RuntimePlatform platform => RuntimePlatform.Android; public static int targetFrameRate { get; set; } }
-    public static class Debug { public static void Log(object m) { } public static void LogError(object m) { } }
+    public static class Debug { public static void Log(object m) { } public static void LogWarning(object m) { } public static void LogError(object m) { } }
     public static class Physics { public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float dist, int mask, QueryTriggerInteraction q) { h = default; return false; } }
     public sealed class AudioListener : Behaviour { public static float volume { get; set; } }
 
@@ -239,9 +240,19 @@ namespace UnityEngine
     public class BoxCollider : Collider { public Vector3 center { get; set; } public Vector3 size { get; set; } }
     public class MeshCollider : Collider { public Mesh sharedMesh { get; set; } public bool convex { get; set; } }
     public class CharacterController : Collider { public float height { get; set; } public float radius { get; set; } public Vector3 center { get; set; } public float stepOffset { get; set; } public float slopeLimit { get; set; } public bool isGrounded => true; public Vector3 velocity => Vector3.zero; public void Move(Vector3 v) { } }
-    public class Rigidbody : Component { public float mass { get; set; } public float linearDamping { get; set; } public float angularDamping { get; set; } public Vector3 centerOfMass { get; set; } public Vector3 linearVelocity { get; set; } public RigidbodyInterpolation interpolation { get; set; } public void AddForceAtPosition(Vector3 f, Vector3 p) { } }
+    public class Rigidbody : Component { public float mass { get; set; } public float linearDamping { get; set; } public float angularDamping { get; set; } public Vector3 centerOfMass { get; set; } public Vector3 linearVelocity { get; set; } public RigidbodyInterpolation interpolation { get; set; } public void AddForce(Vector3 f) { } public void AddForceAtPosition(Vector3 f, Vector3 p) { } }
     public class WheelCollider : Collider { public float mass { get; set; } public float radius { get; set; } public float suspensionDistance { get; set; } public JointSpring suspensionSpring { get; set; } public WheelFrictionCurve forwardFriction { get; set; } public WheelFrictionCurve sidewaysFriction { get; set; } public float steerAngle { get; set; } public float motorTorque { get; set; } public float brakeTorque { get; set; } public bool GetGroundHit(out WheelHit h) { h = default; return true; } public void GetWorldPose(out Vector3 p, out Quaternion r) { p = Vector3.zero; r = Quaternion.identity; } }
     public class Light : Behaviour { public LightType type { get; set; } public Color color { get; set; } public float range { get; set; } public float spotAngle { get; set; } public float intensity { get; set; } public LightShadows shadows { get; set; } }
+    public class ReflectionProbe : Behaviour
+    {
+        public Rendering.ReflectionProbeMode mode { get; set; }
+        public Rendering.ReflectionProbeRefreshMode refreshMode { get; set; }
+        public Rendering.ReflectionProbeTimeSlicingMode timeSlicingMode { get; set; }
+        public Vector3 size { get; set; }
+        public float intensity { get; set; }
+        public int resolution { get; set; }
+        public bool boxProjection { get; set; }
+    }
     public class Camera : Behaviour { public static Camera main => null; public CameraClearFlags clearFlags { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; } public float fieldOfView { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { } }
     public class LODGroup : Component { public void SetLODs(LOD[] l) { } public void RecalculateBounds() { } }
     public class AnimationClip : Object { }
@@ -257,12 +268,53 @@ namespace UnityEngine
         public enum IndexFormat { UInt16, UInt32 }
         public enum AmbientMode { Skybox, Trilight, Flat }
         public enum ShadowCastingMode { Off, On }
+        public enum ReflectionProbeMode { Baked, Custom, Realtime }
+        public enum ReflectionProbeRefreshMode { OnAwake, EveryFrame, ViaScripting }
+        public enum ReflectionProbeTimeSlicingMode { AllFacesAtOnce, IndividualFaces, NoTimeSlicing }
         public class RenderPipelineAsset : ScriptableObject { }
         public static class GraphicsSettings { public static RenderPipelineAsset defaultRenderPipeline { get; set; } public static RenderPipelineAsset currentRenderPipeline { get; set; } public static Object GetGraphicsSettings() => null; }
+        public class VolumeParameter<T>
+        {
+            public bool overrideState { get; set; }
+            public T value { get; set; }
+            public VolumeParameter() { }
+            public VolumeParameter(T v, bool ov = false) { value = v; overrideState = ov; }
+        }
+        public class FloatParameter : VolumeParameter<float> { public FloatParameter(float v = 0f) : base(v) { } }
+        public class MinFloatParameter : VolumeParameter<float> { public MinFloatParameter(float v = 0f) : base(v) { } }
+        public class ClampedFloatParameter : VolumeParameter<float> { public ClampedFloatParameter(float v = 0f) : base(v) { } }
+        public class VolumeComponent : ScriptableObject { public bool active { get; set; } = true; }
+        public class VolumeProfile : ScriptableObject
+        {
+            public bool TryGet<T>(out T component) where T : VolumeComponent { component = null; return false; }
+            public T Add<T>(bool overrides = false) where T : VolumeComponent, new() => new T();
+        }
+        public class Volume : Behaviour
+        {
+            public bool isGlobal { get; set; }
+            public float priority { get; set; }
+            public VolumeProfile sharedProfile { get; set; }
+        }
         namespace Universal
         {
             public class ScriptableRendererData : ScriptableObject { }
             public class UniversalRendererData : ScriptableRendererData { }
+            public class UniversalAdditionalCameraData : Behaviour { public bool renderPostProcessing { get; set; } }
+            public enum TonemappingMode { None, Neutral, ACES }
+            public sealed class TonemappingModeParameter : VolumeParameter<TonemappingMode> { public TonemappingModeParameter(TonemappingMode v = TonemappingMode.None) : base(v) { } }
+            public sealed class Tonemapping : VolumeComponent { public TonemappingModeParameter mode = new TonemappingModeParameter(); }
+            public sealed class ColorAdjustments : VolumeComponent
+            {
+                public FloatParameter postExposure = new FloatParameter();
+                public ClampedFloatParameter contrast = new ClampedFloatParameter();
+                public ClampedFloatParameter saturation = new ClampedFloatParameter();
+            }
+            public sealed class Bloom : VolumeComponent
+            {
+                public MinFloatParameter threshold = new MinFloatParameter();
+                public MinFloatParameter intensity = new MinFloatParameter();
+                public ClampedFloatParameter scatter = new ClampedFloatParameter();
+            }
             public class UniversalRenderPipelineAsset : RenderPipelineAsset
             {
                 public float renderScale { get; set; }

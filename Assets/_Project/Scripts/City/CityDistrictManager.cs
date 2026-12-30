@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Novara.Core;
@@ -7,7 +8,7 @@ namespace Novara.City
 {
     public sealed class CityDistrictManager : MonoBehaviour
     {
-        [System.Serializable]
+        [Serializable]
         public sealed class PropPrefabEntry
         {
             public PropKind kind;
@@ -16,62 +17,21 @@ namespace Novara.City
 
         [SerializeField] private List<PropPrefabEntry> propPrefabs = new List<PropPrefabEntry>();
         [SerializeField] private Texture2D groundAlbedo;
+        [SerializeField] private Texture2D groundNormal;
         [SerializeField] private Texture2D plazaAlbedo;
+        [SerializeField] private Texture2D plazaNormal;
         [SerializeField] private Texture2D grassAlbedo;
+        [SerializeField] private Texture2D grassNormal;
 
-        [SerializeField] private List<Transform> _streetLampPositions = new List<Transform>();
+        private readonly List<Transform> _streetLampPositions = new List<Transform>();
         private readonly List<GameObject> _trafficLightRoots = new List<GameObject>();
-        [SerializeField] private List<Material> _lampBulbMaterials = new List<Material>();
+        private readonly List<Material> _lampBulbMaterials = new List<Material>();
 
-        public IReadOnlyList<Transform> StreetLampPositions
-        {
-            get
-            {
-                if (_streetLampPositions.Count == 0 && transform.childCount > 0)
-                    RehydrateFromChildren();
-                return _streetLampPositions;
-            }
-        }
+        public IReadOnlyList<Transform> StreetLampPositions => _streetLampPositions;
         public IReadOnlyList<GameObject> TrafficLightRoots => _trafficLightRoots;
-        public IReadOnlyList<Material> LampBulbMaterials
-        {
-            get
-            {
-                if (_lampBulbMaterials.Count == 0 && transform.childCount > 0)
-                    RehydrateFromChildren();
-                return _lampBulbMaterials;
-            }
-        }
+        public IReadOnlyList<Material> LampBulbMaterials => _lampBulbMaterials;
 
-        private void RehydrateFromChildren()
-        {
-            _streetLampPositions.Clear();
-            _lampBulbMaterials.Clear();
-            var allTransforms = GetComponentsInChildren<Transform>(true);
-            for (int i = 0; i < allTransforms.Length; i++)
-            {
-                if (allTransforms[i].name == "LampLightAnchor")
-                    _streetLampPositions.Add(allTransforms[i]);
-            }
-            var renderers = GetComponentsInChildren<Renderer>(true);
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                var mats = renderers[i].sharedMaterials;
-                for (int m = 0; m < mats.Length; m++)
-                {
-                    var mat = mats[m];
-                    if (mat == null) continue;
-                    string lower = mat.name.ToLowerInvariant();
-                    if ((lower.Contains("lamp") || lower.Contains("bulb") || lower.Contains("emit")) && !_lampBulbMaterials.Contains(mat))
-                        _lampBulbMaterials.Add(mat);
-                }
-            }
-        }
-
-        public void SetPropEntries(List<PropPrefabEntry> entries)
-        {
-            propPrefabs = entries ?? new List<PropPrefabEntry>();
-        }
+        public void SetPropEntries(List<PropPrefabEntry> entries) => propPrefabs = entries;
 
         public void Generate(CityLayoutData layout, Dictionary<Material, Material> materialCache = null)
         {
@@ -80,36 +40,84 @@ namespace Novara.City
             int groundLayer = LayerMask.NameToLayer("Ground");
             if (groundLayer < 0) groundLayer = 0;
 
-            // Desert limestone ground skirt (150x150m playable + outer apron to horizon)
-            BuildGroundPlate("NovaraGroundBase", Vector3.zero, 260f, 260f, -0.02f,
-                AssetGroundingUtility.CreateUrpLitMaterial("Mat_DesertGround", new Color(0.76f, 0.70f, 0.60f), 0.08f, 0f, groundAlbedo, null, new Vector2(26f, 26f)),
+            // 1. Textured urban limestone ground skirt (1,600 x 1,600m — warm balanced sandstone, never blown out)
+            BuildGroundPlate("NovaraGroundBase", new Vector3(-80f, 0f, 0f), 1240f, 1560f, -0.02f,
+                AssetGroundingUtility.CreateUrpLitMaterial("Mat_DesertGround", new Color(0.62f, 0.57f, 0.49f), 0.10f, 0f,
+                    groundAlbedo, groundNormal, new Vector2(96f, 118f)),
                 groundLayer);
 
-            // Public Plaza hexagonal stone surface
+            // 2. East Waterfront: Golden Sandy Beach + Glossy Reflective Turquoise Arabian Sea
+            BuildGroundPlate("CornicheBeachSand",
+                new Vector3(layout.BeachRect.CenterX, 0f, layout.BeachRect.CenterZ),
+                layout.BeachRect.SizeX, layout.BeachRect.SizeZ, -0.01f,
+                AssetGroundingUtility.CreateUrpLitMaterial("Mat_BeachSand", new Color(0.76f, 0.67f, 0.50f), 0.12f, 0f,
+                    groundAlbedo, groundNormal, new Vector2(8f, 90f)),
+                groundLayer);
+
+            BuildGroundPlate("ArabianSeaWater",
+                new Vector3(layout.SeaRect.CenterX, 0f, layout.SeaRect.CenterZ),
+                layout.SeaRect.SizeX, layout.SeaRect.SizeZ, -0.08f,
+                AssetGroundingUtility.CreateUrpLitMaterial("Mat_ArabianSea", new Color(0.08f, 0.46f, 0.62f), 0.94f, 0.18f),
+                groundLayer);
+
+            // 3. Public Plaza hexagonal stone surface
             BuildGroundPlate("PublicPlazaFloor",
                 new Vector3(layout.PlazaRect.CenterX, 0f, layout.PlazaRect.CenterZ),
                 layout.PlazaRect.SizeX, layout.PlazaRect.SizeZ, 0.145f,
-                AssetGroundingUtility.CreateUrpLitMaterial("Mat_PlazaStone", new Color(0.84f, 0.79f, 0.71f), 0.25f, 0f, plazaAlbedo, null, new Vector2(8f, 8f)),
+                AssetGroundingUtility.CreateUrpLitMaterial("Mat_PlazaStone", new Color(0.76f, 0.72f, 0.65f), 0.24f, 0f,
+                    plazaAlbedo, plazaNormal, new Vector2(12f, 10f)),
                 groundLayer);
 
-            // Small landscaped lawn strips around plaza edges & residential
-            BuildGroundPlate("ResidentialParkLawn", new Vector3(-34f, 0f, -15f), 14f, 9f, 0.05f,
-                AssetGroundingUtility.CreateUrpLitMaterial("Mat_ParkGrass", new Color(0.28f, 0.45f, 0.24f), 0.08f, 0f, grassAlbedo, null, new Vector2(4f, 4f)),
-                groundLayer);
+            // 4. Landscaped Green Parks across all districts
+            Material grassMat = AssetGroundingUtility.CreateUrpLitMaterial(
+                "Mat_ParkGrass", new Color(0.32f, 0.50f, 0.26f), 0.08f, 0f,
+                grassAlbedo, grassNormal, new Vector2(10f, 8f));
+            for (int i = 0; i < layout.ParkRects.Count; i++)
+            {
+                RectXZ pk = layout.ParkRects[i];
+                BuildGroundPlate($"CityParkLawn_{i}", new Vector3(pk.CenterX, 0f, pk.CenterZ),
+                    pk.SizeX, pk.SizeZ, 0.055f, grassMat, groundLayer);
+            }
 
-            // Residential parking bay asphalt & stall stripes
+            // 5. Roundabout landscaped green center islands
+            for (int r = 0; r < layout.RoundaboutCenters.Count; r++)
+            {
+                Vec2 rc = layout.RoundaboutCenters[r];
+                var lawn = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                lawn.name = $"RoundaboutIslandGrass_{r}";
+                lawn.transform.SetParent(transform, false);
+                lawn.transform.position = new Vector3(rc.X, 0.16f, rc.Y);
+                float dia = (CityLayoutData.RoundaboutRadius - CityLayoutData.RoundaboutRoadWidth * 0.5f - 1.4f) * 2f;
+                lawn.transform.localScale = new Vector3(dia, 0.05f, dia);
+                lawn.GetComponent<Renderer>().sharedMaterial = grassMat;
+                lawn.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                DestroyImmediate(lawn.GetComponent<Collider>());
+            }
+
+            // 6. Residential parking bay asphalt & stall stripes
             BuildParkingLot(layout);
 
-            // Spawn curated street props, fountain, palms, lamps & traffic signals
+            // 7. Spawn sector-grouped street props, fountains, palms, lamps & traffic signals
             Material lampBulbMat = AssetGroundingUtility.CreateUrpLitMaterial(
                 "Mat_StreetLampBulb", new Color(1.0f, 0.92f, 0.72f), 0.4f, 0f);
             _lampBulbMaterials.Add(lampBulbMat);
 
+            var propSectors = new Dictionary<SectorCoord, Transform>();
+
             foreach (var prop in layout.Props)
             {
+                SectorCoord sc = CityLayoutData.WorldToSector(prop.Position.X, prop.Position.Z);
+                if (!propSectors.TryGetValue(sc, out Transform secParent))
+                {
+                    var secGo = new GameObject($"PropSector_{sc.X}_{sc.Z}");
+                    secGo.transform.SetParent(transform, false);
+                    secParent = secGo.transform;
+                    propSectors[sc] = secParent;
+                }
+
                 GameObject prefab = FindPropPrefab(prop.Kind);
                 var holder = new GameObject($"Prop_{prop.Kind}");
-                holder.transform.SetParent(transform, false);
+                holder.transform.SetParent(secParent, false);
                 holder.transform.position = new Vector3(prop.Position.X, prop.Position.Y, prop.Position.Z);
                 holder.transform.rotation = Quaternion.Euler(0f, prop.RotationYDeg, 0f);
 
@@ -141,7 +149,7 @@ namespace Novara.City
                 }
                 else if (prop.Kind == PropKind.Fountain)
                 {
-                    AddWaterDisc(holder.transform, 2.2f, 0.45f);
+                    AddWaterDisc(holder.transform, 2.3f, 0.45f);
                 }
             }
         }
@@ -199,8 +207,8 @@ namespace Novara.City
                 var line = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 line.name = "ParkingLine";
                 line.transform.SetParent(transform, false);
-                line.transform.position = new Vector3(bay.X + 1.5f, 0.032f, bay.Y);
-                line.transform.localScale = new Vector3(0.12f, 0.01f, 4.8f);
+                line.transform.position = new Vector3(bay.X + 1.8f, 0.032f, bay.Y);
+                line.transform.localScale = new Vector3(0.12f, 0.01f, 5.4f);
                 line.GetComponent<Renderer>().sharedMaterial = stripeMat;
                 line.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 DestroyImmediate(line.GetComponent<Collider>());
@@ -215,7 +223,7 @@ namespace Novara.City
             water.transform.localPosition = new Vector3(0f, y, 0f);
             water.transform.localScale = new Vector3(radius * 2f, 0.08f, radius * 2f);
             water.GetComponent<Renderer>().sharedMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                "Mat_PlazaWater", new Color(0.18f, 0.62f, 0.78f, 0.88f), 0.92f, 0.05f);
+                "Mat_PlazaWater", new Color(0.14f, 0.58f, 0.76f, 0.92f), 0.94f, 0.10f);
             DestroyImmediate(water.GetComponent<Collider>());
         }
 

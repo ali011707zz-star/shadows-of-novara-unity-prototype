@@ -13,8 +13,8 @@ namespace Novara.Simulation
             Y = y;
         }
 
-        public float Length => MathF.Sqrt(X * X + Y * Y);
         public float LengthSquared => X * X + Y * Y;
+        public float Length => MathF.Sqrt(LengthSquared);
 
         public Vec2 Normalized
         {
@@ -30,7 +30,7 @@ namespace Novara.Simulation
         public static Vec2 operator *(Vec2 a, float s) => new Vec2(a.X * s, a.Y * s);
         public static float Dot(Vec2 a, Vec2 b) => a.X * b.X + a.Y * b.Y;
         public static float Distance(Vec2 a, Vec2 b) => (a - b).Length;
-        public static Vec2 Lerp(Vec2 a, Vec2 b, float t) => new Vec2(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
+
         public override string ToString() => $"({X:F2}, {Y:F2})";
     }
 
@@ -47,15 +47,15 @@ namespace Novara.Simulation
             Z = z;
         }
 
-        public float Length => MathF.Sqrt(X * X + Y * Y + Z * Z);
         public float LengthSquared => X * X + Y * Y + Z * Z;
+        public float Length => MathF.Sqrt(LengthSquared);
 
         public Vec3 Normalized
         {
             get
             {
                 float len = Length;
-                return len > 1e-6f ? new Vec3(X / len, Y / len, Z / len) : new Vec3(0f, 0f, 0f);
+                return len > 1e-6f ? new Vec3(X / len, Y / len, Z / len) : new Vec3(0f, 1f, 0f);
             }
         }
 
@@ -63,15 +63,18 @@ namespace Novara.Simulation
         public static Vec3 operator -(Vec3 a, Vec3 b) => new Vec3(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
         public static Vec3 operator *(Vec3 a, float s) => new Vec3(a.X * s, a.Y * s, a.Z * s);
         public static float Dot(Vec3 a, Vec3 b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+
         public static Vec3 Cross(Vec3 a, Vec3 b) => new Vec3(
             a.Y * b.Z - a.Z * b.Y,
             a.Z * b.X - a.X * b.Z,
             a.X * b.Y - a.Y * b.X);
+
         public static float Distance(Vec3 a, Vec3 b) => (a - b).Length;
         public static Vec3 Lerp(Vec3 a, Vec3 b, float t) => new Vec3(
             a.X + (b.X - a.X) * t,
             a.Y + (b.Y - a.Y) * t,
             a.Z + (b.Z - a.Z) * t);
+
         public override string ToString() => $"({X:F2}, {Y:F2}, {Z:F2})";
     }
 
@@ -131,20 +134,43 @@ namespace Novara.Simulation
         }
     }
 
+    public readonly struct SectorCoord : IEquatable<SectorCoord>
+    {
+        public readonly int X;
+        public readonly int Z;
+
+        public SectorCoord(int x, int z)
+        {
+            X = x;
+            Z = z;
+        }
+
+        public bool Equals(SectorCoord other) => X == other.X && Z == other.Z;
+        public override bool Equals(object obj) => obj is SectorCoord other && Equals(other);
+        public override int GetHashCode() => (X * 73856093) ^ (Z * 19349663);
+        public override string ToString() => $"Sector({X},{Z})";
+    }
+
     public enum DistrictId
     {
         Downtown,
         BusinessStreet,
         Residential,
         PublicPlaza,
-        Perimeter
+        Perimeter,
+        MarinaCorniche,
+        SuburbanHills,
+        IndustrialPort,
+        HighwayRing
     }
 
     public enum RoadClass
     {
         Arterial,
         Avenue,
-        CurvedLoop
+        CurvedLoop,
+        Highway,
+        Roundabout
     }
 
     public enum BuildingArchetype

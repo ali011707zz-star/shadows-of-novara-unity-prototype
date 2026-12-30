@@ -22,6 +22,7 @@ namespace Novara.Core
         [SerializeField] private RoadGenerator roadGenerator;
         [SerializeField] private BuildingGenerator buildingGenerator;
         [SerializeField] private CityDistrictManager districtManager;
+        [SerializeField] private CitySectorStreamer sectorStreamer;
 
         [Header("Actors & Cameras (auto-created if unassigned)")]
         [SerializeField] private PlayerController player;
@@ -34,6 +35,7 @@ namespace Novara.Core
         [SerializeField] private GameObject heroVehiclePrefab;
 
         private readonly Dictionary<Material, Material> _materialCache = new Dictionary<Material, Material>();
+
         private InputController _input;
         private AudioController _audio;
         private ThirdPersonCameraController _footCam;
@@ -53,7 +55,6 @@ namespace Novara.Core
         private void Awake()
         {
             _layout = new CityLayoutData();
-
             QualityTier startTier = Application.platform == RuntimePlatform.Android
                 ? (config != null ? config.defaultAndroidQuality : QualityTier.Performance)
                 : (config != null ? config.defaultEditorQuality : QualityTier.Balanced);
@@ -81,17 +82,19 @@ namespace Novara.Core
                 player.ExitVehicleTo(heroVehicle.ExitWorldPosition, heroVehicle.transform.eulerAngles.y);
                 _vehicleCam.SetActive(false);
                 _footCam.SetActive(true);
+                sectorStreamer?.SetFocus(player.transform);
             }
             else
             {
                 float dist = Vector3.Distance(player.transform.position, heroVehicle.transform.position);
-                if (dist <= 4.8f)
+                if (dist <= 5.2f)
                 {
                     heroVehicle.PulseDoorAnimation();
                     player.EnterVehicleSeat(heroVehicle.DriverSeatAnchor);
                     heroVehicle.SetPlayerInside(true);
                     _footCam.SetActive(false);
                     _vehicleCam.SetActive(true);
+                    sectorStreamer?.SetFocus(heroVehicle.transform);
                 }
             }
         }
@@ -114,8 +117,8 @@ namespace Novara.Core
                 mainCamera = cGo.AddComponent<Camera>();
                 cGo.AddComponent<AudioListener>();
             }
-            mainCamera.nearClipPlane = 0.2f;
-            mainCamera.farClipPlane = 240f;
+            mainCamera.nearClipPlane = 0.25f;
+            mainCamera.farClipPlane = 580f;
 
             _footCam = mainCamera.GetComponent<ThirdPersonCameraController>() ?? mainCamera.gameObject.AddComponent<ThirdPersonCameraController>();
             _vehicleCam = mainCamera.GetComponent<VehicleCamera>() ?? mainCamera.gameObject.AddComponent<VehicleCamera>();
@@ -137,8 +140,9 @@ namespace Novara.Core
             if (roadGenerator == null) roadGenerator = GetOrAdd<RoadGenerator>("City_Roads");
             if (buildingGenerator == null) buildingGenerator = GetOrAdd<BuildingGenerator>("City_Buildings");
             if (districtManager == null) districtManager = GetOrAdd<CityDistrictManager>("City_Districts");
+            if (sectorStreamer == null) sectorStreamer = GetOrAdd<CitySectorStreamer>("City_SectorStreamer");
 
-            // Generate city if not pre-baked by Editor script; otherwise convert any leftover GLB ShaderGraph mats to URP/Lit
+            // Generate city if not pre-baked by Editor script; otherwise ensure URP/Lit instancing & emissives
             if (roadGenerator.transform.childCount == 0) roadGenerator.Generate(_layout);
             if (buildingGenerator.transform.childCount == 0) buildingGenerator.Generate(_layout, _materialCache);
             else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(buildingGenerator.gameObject, null, Color.white, 0f, false, _materialCache);
@@ -156,26 +160,41 @@ namespace Novara.Core
         {
             player.Initialize(_input, mainCamera.transform, _audio, config);
             heroVehicle.Initialize(_input, _audio, config);
-
             _footCam.Initialize(player.transform, _input);
             _vehicleCam.Initialize(heroVehicle, _input, mainCamera);
             _footCam.SetActive(true);
             _vehicleCam.SetActive(false);
 
             QualityProfileSpec spec = LightingAndQualityProfiles.GetQualityProfile(startTier);
-            _traffic.Initialize(roadGenerator.SampledLoopCenterline, spec.MaxTrafficCars, _materialCache);
-            _peds.Initialize(spec.MaxPedestrians, _materialCache);
+            sectorStreamer.Initialize(player.transform, spec.SectorActiveRadius, buildingGenerator, districtManager);
 
+            // When roads are pre-baked in scene YAML, rebuild pure-math traffic routes in <1ms so AI drives all 3 loops
+            IReadOnlyList<List<Vector2>> trafficRoutes = roadGenerator.SampledTrafficRoutes;
+            if (trafficRoutes == null || trafficRoutes.Count == 0)
+            {
+                var built = RoadMeshDataBuilder.Build(_layout);
+                var converted = new List<List<Vector2>>(built.SampledTrafficRoutes.Count);
+                for (int r = 0; r < built.SampledTrafficRoutes.Count; r++)
+                {
+                    var src = built.SampledTrafficRoutes[r];
+                    var dst = new List<Vector2>(src.Count);
+                    for (int i = 0; i < src.Count; i++) dst.Add(new Vector2(src[i].X, src[i].Y));
+                    converted.Add(dst);
+                }
+                trafficRoutes = converted;
+            }
+
+            _traffic.Initialize(trafficRoutes, spec.MaxTrafficCars, _materialCache);
+            _peds.Initialize(spec.MaxPedestrians, _materialCache, _layout.PedestrianSidewalkRoutes);
             _lighting.Initialize(
                 sunLight, mainCamera.transform,
                 districtManager.StreetLampPositions,
                 buildingGenerator.NightWindowMaterials,
                 districtManager.LampBulbMaterials,
                 heroVehicle, config);
-
-            _quality.Initialize(_lighting, _traffic, _peds, startTier);
+            _quality.Initialize(_lighting, _traffic, _peds, startTier, sectorStreamer);
             _perf.Initialize(_lighting, _traffic, _peds);
-            _hud.Initialize(_input, player, heroVehicle, _vehicleCam, _lighting, _quality, _perf, arabicFont);
+            _hud.Initialize(_input, player, heroVehicle, _vehicleCam, _lighting, _quality, _perf, arabicFont, _layout);
         }
 
         private PlayerController SpawnPlayer()
@@ -193,6 +212,7 @@ namespace Novara.Core
                 vis.name = "CharacterModel";
                 AssetGroundingUtility.FitHeightAndGround(vis, 1.80f, go.transform.position.y);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, false, _materialCache);
+                AssetGroundingUtility.ApplyStyledPlayerOutfit(vis);
                 pc.BindVisual(vis.transform, vis.GetComponentInChildren<Animator>());
             }
             else
@@ -220,6 +240,7 @@ namespace Novara.Core
                 vis.name = "RoadsterVisual";
                 AssetGroundingUtility.FitHeightAndGround(vis, 1.48f, go.transform.position.y - 0.02f);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, true, _materialCache);
+                AssetGroundingUtility.EnhanceHeroVehicleMaterials(vis);
             }
             else
             {
@@ -229,7 +250,7 @@ namespace Novara.Core
                 body.transform.localPosition = new Vector3(0f, 0.48f, 0f);
                 body.transform.localScale = new Vector3(1.88f, 0.85f, 4.25f);
                 body.GetComponent<Renderer>().sharedMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                    "Mat_HeroCar", new Color(0.10f, 0.24f, 0.44f), 0.82f, 0.72f);
+                    "Mat_HeroCar", new Color(0.10f, 0.24f, 0.44f), 0.86f, 0.75f);
                 Destroy(body.GetComponent<Collider>());
             }
 

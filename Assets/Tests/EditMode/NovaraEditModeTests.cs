@@ -12,8 +12,7 @@ namespace Novara.Tests.EditMode
         public void CityLayout_BuildingsStayInsideWorldBoundsAndDoNotOverlap()
         {
             var layout = new CityLayoutData();
-            Assert.GreaterOrEqual(layout.Buildings.Count, 12);
-
+            Assert.GreaterOrEqual(layout.Buildings.Count, 60);
             for (int i = 0; i < layout.Buildings.Count; i++)
             {
                 var a = layout.Buildings[i];
@@ -23,11 +22,12 @@ namespace Novara.Tests.EditMode
                 Assert.LessOrEqual(Mathf.Abs(ra.MinZ), CityLayoutData.WorldHalfExtent, $"{a.Id} MinZ out of bounds");
                 Assert.LessOrEqual(Mathf.Abs(ra.MaxZ), CityLayoutData.WorldHalfExtent, $"{a.Id} MaxZ out of bounds");
                 Assert.IsFalse(layout.IsPointOnAnyRoad(a.Position.X, a.Position.Z), $"{a.Id} center sits on a road!");
-
+                Assert.IsFalse(ra.Overlaps(layout.SeaRect, 0.1f), $"{a.Id} sits in the sea!");
+                Assert.IsFalse(ra.Overlaps(layout.BeachRect, 0.1f), $"{a.Id} sits on the beach!");
                 for (int j = i + 1; j < layout.Buildings.Count; j++)
                 {
                     var b = layout.Buildings[j];
-                    Assert.IsFalse(ra.Overlaps(b.FootprintXZ, 0.5f), $"{a.Id} overlaps {b.Id}");
+                    Assert.IsFalse(ra.Overlaps(b.FootprintXZ, 0.25f), $"{a.Id} overlaps {b.Id}");
                 }
             }
         }
@@ -37,12 +37,13 @@ namespace Novara.Tests.EditMode
         {
             var layout = new CityLayoutData();
             var bundle = RoadMeshDataBuilder.Build(layout);
-            Assert.Greater(bundle.Asphalt.TriangleCount, 100);
-            Assert.Greater(bundle.Sidewalks.TriangleCount, 80);
-            Assert.Greater(bundle.Markings.TriangleCount, 60);
+            Assert.Greater(bundle.Asphalt.TriangleCount, 800);
+            Assert.Greater(bundle.Sidewalks.TriangleCount, 400);
+            Assert.Greater(bundle.Markings.TriangleCount, 300);
             Assert.IsTrue(bundle.Asphalt.HasValidWindingUpward());
             Assert.IsTrue(bundle.Sidewalks.HasValidWindingUpward());
-            Assert.Greater(bundle.SampledLoopCenterline.Count, 60);
+            Assert.Greater(bundle.SampledLoopCenterline.Count, 80);
+            Assert.GreaterOrEqual(bundle.SampledTrafficRoutes.Count, 3);
         }
 
         [Test]

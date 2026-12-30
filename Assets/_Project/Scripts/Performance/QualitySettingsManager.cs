@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using Novara.AI;
+using Novara.City;
 using Novara.Core;
 using Novara.Lighting;
 using Novara.Simulation;
@@ -13,14 +14,17 @@ namespace Novara.Performance
         private LightingManager _lighting;
         private TrafficManager _traffic;
         private PedestrianManager _peds;
+        private CitySectorStreamer _sectorStreamer;
 
         public QualityProfileSpec ActiveProfile { get; private set; }
 
-        public void Initialize(LightingManager lighting, TrafficManager traffic, PedestrianManager peds, QualityTier initialTier)
+        public void Initialize(LightingManager lighting, TrafficManager traffic, PedestrianManager peds,
+            QualityTier initialTier, CitySectorStreamer sectorStreamer = null)
         {
             _lighting = lighting;
             _traffic = traffic;
             _peds = peds;
+            _sectorStreamer = sectorStreamer;
             ApplyTier(initialTier);
         }
 
@@ -46,7 +50,7 @@ namespace Novara.Performance
             if (_lighting != null) _lighting.SetMaxRealtimeLights(spec.MaxRealtimePointLights);
             if (_traffic != null) _traffic.ApplyActiveCap(spec.MaxTrafficCars);
             if (_peds != null) _peds.ApplyActiveCap(spec.MaxPedestrians);
-
+            if (_sectorStreamer != null) _sectorStreamer.SetActiveRadius(spec.SectorActiveRadius);
             GameState.SetQuality(tier);
         }
     }
