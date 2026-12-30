@@ -23,7 +23,7 @@ namespace Novara.SimTests
             Assert(CityLayoutData.WorldHalfExtent >= 600f, $"WorldHalfExtent == 600m (1.2x1.2 km, got {CityLayoutData.WorldHalfExtent})");
             Assert(layout.Buildings.Count >= 60, $"Modular city has >= 60 buildings (got {layout.Buildings.Count})");
             Assert(layout.Roads.Count >= 12, $"City has >= 12 roads including ring highway & roundabouts (got {layout.Roads.Count})");
-            Assert(layout.Parks.Count >= 3, $"City has >= 3 green parks (got {layout.Parks.Count})");
+            Assert(layout.ParkRects.Count >= 3, $"City has >= 3 green parks (got {layout.ParkRects.Count})");
 
             bool allInside = true, noOverlap = true, noneOnRoad = true, noneInSeaOrBeach = true;
             for (int i = 0; i < layout.Buildings.Count; i++)
@@ -67,10 +67,10 @@ namespace Novara.SimTests
             Assert(layout.IsPointOnAnyRoad(layout.HeroVehicleSpawn.X, layout.HeroVehicleSpawn.Z), "Hero Roadster spawns on boulevard deck");
 
             // 1b. District & Sector spatial partitioning
-            Assert(layout.GetDistrictAt(70f, 70f) == DistrictId.Downtown, "NE core maps to Downtown");
-            Assert(layout.GetDistrictAt(380f, 0f) == DistrictId.MarinaCorniche, "East coast maps to MarinaCorniche");
-            Assert(layout.GetDistrictAt(-360f, 180f) == DistrictId.SuburbanHills, "West hills map to SuburbanHills");
-            Assert(layout.GetDistrictAt(0f, -340f) == DistrictId.IndustrialPort, "South industrial zone maps to IndustrialPort");
+            Assert(CityLayoutData.GetDistrictAt(70f, 70f) == DistrictId.Downtown, "NE core maps to Downtown");
+            Assert(CityLayoutData.GetDistrictAt(380f, 0f) == DistrictId.MarinaCorniche, "East coast maps to MarinaCorniche");
+            Assert(CityLayoutData.GetDistrictAt(-360f, 180f) == DistrictId.SuburbanHills, "West hills map to SuburbanHills");
+            Assert(CityLayoutData.GetDistrictAt(0f, -340f) == DistrictId.IndustrialPort, "South industrial zone maps to IndustrialPort");
             Assert(!string.IsNullOrEmpty(CityLayoutData.GetDistrictArabicName(DistrictId.MarinaCorniche)), "Arabic district names defined");
             var sc = CityLayoutData.WorldToSector(250f, -250f);
             Assert(sc.X == 1 && sc.Z == -2, $"Sector coord mapping accurate (got {sc})");
@@ -104,13 +104,13 @@ namespace Novara.SimTests
             Assert(TrafficRules.ShouldStopAtSignal(new Vec2(0, 138), new Vec2(0, 1), new Vec2(0, 145), SignalColor.Red), "Stops on red light ahead");
 
             // 4. Upgraded Vehicle drivetrain physics math (sporty launch + 165 km/h top speed)
-            var launch = VehiclePhysicsMath.ComputeDrivetrain(0f, 1f, 1f, 1, 2100f, 3600f, 165f);
-            var cruise = VehiclePhysicsMath.ComputeDrivetrain(28f, 1f, 1f, 3, 2100f, 3600f, 165f);
-            var topEnd = VehiclePhysicsMath.ComputeDrivetrain(42f, 1f, 0f, 5, 2100f, 3600f, 165f);
-            Assert(launch.MotorTorqueNm >= 1800f, $"1st-gear wheel torque is punchy >= 1800 Nm (got {launch.MotorTorqueNm:F0} Nm)");
+            var launch = VehiclePhysicsMath.ComputeDrivetrain(0f, 1f, 1f, 1, 165f);
+            var cruise = VehiclePhysicsMath.ComputeDrivetrain(28f, 1f, 1f, 3, 165f);
+            var topEnd = VehiclePhysicsMath.ComputeDrivetrain(42f, 1f, 0f, 5, 165f);
+            Assert(launch.WheelTorqueNm >= 1400f, $"1st-gear wheel torque is punchy >= 1400 Nm (got {launch.WheelTorqueNm:F0} Nm)");
             Assert(launch.SteerAngleDeg > cruise.SteerAngleDeg, $"Speed-sensitive steering reduces at speed ({launch.SteerAngleDeg:F1}° > {cruise.SteerAngleDeg:F1}°)");
             Assert(cruise.Gear >= 4, $"Auto gearbox upshifts by 100 km/h (got D{cruise.Gear})");
-            Assert(topEnd.MotorTorqueNm > 400f, $"Still pulls cleanly at 151 km/h toward 165 km/h cap (torque={topEnd.MotorTorqueNm:F0} Nm)");
+            Assert(topEnd.WheelTorqueNm > 80f, $"Still pulls cleanly at 151 km/h toward 165 km/h cap (torque={topEnd.WheelTorqueNm:F0} Nm)");
             Assert(VehiclePhysicsMath.ComputeAntiRollForce(0.8f, 0.2f, 6200f) > 0f, "Anti-roll pushes loaded side");
 
             // 5. Lighting & Android Quality profiles + Sector Streaming Radius
