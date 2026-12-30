@@ -38,8 +38,7 @@ namespace Novara.Core
         }
 
         /// <summary>
-        /// Fits a building inside (targetWidth, targetHeight, targetDepth) while preserving aspect ratio
-        /// within safe bounds and grounding its lowest vertex cleanly at groundY.
+        /// Fits a building inside (targetWidth, targetHeight, targetDepth) and grounds its lowest vertex cleanly at groundY.
         /// </summary>
         public static Bounds FitFootprintHeightAndGround(GameObject root, float targetW, float targetH, float targetD, float groundY)
         {
@@ -59,8 +58,17 @@ namespace Novara.Core
             return CalculateWorldBounds(root);
         }
 
-        public static void EnableGpuInstancingAndCollectEmissives(GameObject root, List<Material> windowMaterials,
-            Color tint, float windowEmissionBoost, bool trimSmallShadows)
+        /// <summary>
+        /// Converts glTFast ShaderGraph (or missing/stripped) materials to pure URP/Lit so meshes ALWAYS render
+        /// reliably on Android Vulkan/GLES3 without ShaderGraph stripping, while enabling GPU instancing.
+        /// </summary>
+        public static void EnableGpuInstancingAndCollectEmissives(
+            GameObject root,
+            List<Material> windowMaterials,
+            Color tint,
+            float windowEmissionBoost,
+            bool trimSmallShadows,
+            Dictionary<Material, Material> materialCache = null)
         {
             var renderers = root.GetComponentsInChildren<Renderer>(true);
             float maxVol = 0f;
@@ -72,22 +80,37 @@ namespace Novara.Core
                 if (vol > maxVol) { maxVol = vol; mainCaster = renderers[i]; }
             }
 
+            bool applyTint = tint != Color.white;
             foreach (var r in renderers)
             {
                 if (trimSmallShadows && mainCaster != null && r != mainCaster)
                     r.shadowCastingMode = ShadowCastingMode.Off;
 
                 var mats = r.sharedMaterials;
+                bool changed = false;
                 for (int m = 0; m < mats.Length; m++)
                 {
-                    Material mat = mats[m];
-                    if (mat == null) continue;
+                    Material src = mats[m];
+                    if (src == null)
+                    {
+                        mats[m] = CreateUrpLitMaterial("Mat_Fallback", applyTint ? tint : new Color(0.75f, 0.75f, 0.78f));
+                        changed = true;
+                        continue;
+                    }
+
+                    Material mat = ConvertMaterialToUrpLitIfNeeded(src, materialCache);
+                    if (mat != src)
+                    {
+                        mats[m] = mat;
+                        changed = true;
+                    }
                     mat.enableInstancing = true;
 
-                    if (mat.HasProperty("_BaseColor"))
+                    // Only tint uncached standalone materials so shared GLB materials never darken repeatedly
+                    if (applyTint && materialCache == null && mat.HasProperty("_BaseColor"))
                     {
                         Color cur = mat.GetColor("_BaseColor");
-                        mat.SetColor("_BaseColor", cur * Color.Lerp(Color.white, tint, 0.25f));
+                        mat.SetColor("_BaseColor", cur * Color.Lerp(Color.white, tint, 0.20f));
                     }
 
                     string lower = mat.name.ToLowerInvariant();
@@ -102,8 +125,110 @@ namespace Novara.Core
                         }
                     }
                 }
+                if (changed) r.sharedMaterials = mats;
             }
         }
+
+        public static Material ConvertMaterialToUrpLitIfNeeded(Material src, Dictionary<Material, Material> cache)
+        {
+            if (src == null) return CreateUrpLitMaterial("Mat_Fallback", Color.white);
+            if (src.shader != null && src.shader.name == "Universal Render Pipeline/Lit")
+                return src;
+
+            if (cache != null && cache.TryGetValue(src, out Material cached) && cached != null)
+                return cached;
+
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            if (urpLit == null)
+                urpLit = Shader.Find("Standard");
+            if (urpLit == null)
+                return src;
+
+            var dst = new Material(urpLit)
+            {
+                name = string.IsNullOrEmpty(src.name) ? "Mat_GLB_URP" : src.name + "_URP",
+                enableInstancing = true
+            };
+
+            // Albedo color: support both glTFast (baseColorFactor) and URP/Standard (_BaseColor / _Color)
+            Color baseCol = Color.white;
+            if (src.HasProperty("baseColorFactor")) baseCol = ToColor(src.GetVector("baseColorFactor"));
+            else if (src.HasProperty("_BaseColor")) baseCol = src.GetColor("_BaseColor");
+            else if (src.HasProperty("_Color")) baseCol = src.GetColor("_Color");
+            baseCol.a = 1f;
+            if (dst.HasProperty("_BaseColor")) dst.SetColor("_BaseColor", baseCol);
+
+            // Albedo texture
+            Texture baseTex = GetFirstTexture(src, "baseColorTexture", "_BaseMap", "_MainTex");
+            if (baseTex != null && dst.HasProperty("_BaseMap"))
+                dst.SetTexture("_BaseMap", baseTex);
+
+            // Normal map
+            Texture norTex = GetFirstTexture(src, "normalTexture", "_BumpMap");
+            if (norTex != null && dst.HasProperty("_BumpMap"))
+            {
+                dst.SetTexture("_BumpMap", norTex);
+                dst.EnableKeyword("_NORMALMAP");
+            }
+
+            // Metallic & smoothness (glTF stores roughnessFactor = 1 - smoothness)
+            float metallic = 0f;
+            if (src.HasProperty("metallicFactor")) metallic = src.GetFloat("metallicFactor");
+            else if (src.HasProperty("_Metallic")) metallic = src.GetFloat("_Metallic");
+            if (dst.HasProperty("_Metallic")) dst.SetFloat("_Metallic", Mathf.Clamp01(metallic));
+
+            float smooth = 0.25f;
+            if (src.HasProperty("roughnessFactor")) smooth = 1f - Mathf.Clamp01(src.GetFloat("roughnessFactor"));
+            else if (src.HasProperty("_Smoothness")) smooth = Mathf.Clamp01(src.GetFloat("_Smoothness"));
+            if (dst.HasProperty("_Smoothness")) dst.SetFloat("_Smoothness", smooth);
+
+            // Emissive
+            Texture emTex = GetFirstTexture(src, "emissiveTexture", "_EmissionMap");
+            Color emCol = Color.black;
+            if (src.HasProperty("emissiveFactor")) emCol = ToColor(src.GetVector("emissiveFactor"));
+            else if (src.HasProperty("_EmissionColor")) emCol = src.GetColor("_EmissionColor");
+            if ((emTex != null || emCol.r + emCol.g + emCol.b > 0.02f) && dst.HasProperty("_EmissionColor"))
+            {
+                dst.EnableKeyword("_EMISSION");
+                dst.SetColor("_EmissionColor", emCol);
+                if (emTex != null && dst.HasProperty("_EmissionMap"))
+                    dst.SetTexture("_EmissionMap", emTex);
+            }
+
+            // Two-sided foliage/glass & safe cutout handling
+            string lower = dst.name.ToLowerInvariant();
+            bool isFoliage = lower.Contains("leaf") || lower.Contains("palm") || lower.Contains("foliage") || lower.Contains("tree");
+            bool isCutout = src.IsKeywordEnabled("_ALPHATEST_ON") || src.renderQueue == 2450 || isFoliage;
+            if (isFoliage || lower.Contains("glass"))
+            {
+                if (dst.HasProperty("_Cull")) dst.SetFloat("_Cull", 0f);
+            }
+            if (isCutout && src.IsKeywordEnabled("_ALPHATEST_ON"))
+            {
+                if (dst.HasProperty("_AlphaClip")) dst.SetFloat("_AlphaClip", 1f);
+                if (dst.HasProperty("_Cutoff")) dst.SetFloat("_Cutoff", 0.45f);
+                dst.EnableKeyword("_ALPHATEST_ON");
+                dst.renderQueue = 2450;
+            }
+
+            if (cache != null) cache[src] = dst;
+            return dst;
+        }
+
+        private static Texture GetFirstTexture(Material mat, params string[] names)
+        {
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (mat.HasProperty(names[i]))
+                {
+                    Texture t = mat.GetTexture(names[i]);
+                    if (t != null) return t;
+                }
+            }
+            return null;
+        }
+
+        private static Color ToColor(Vector4 v) => new Color(v.x, v.y, v.z, v.w <= 0f ? 1f : v.w);
 
         public static Material CreateUrpLitMaterial(string name, Color baseColor, float smoothness = 0.25f, float metallic = 0f,
             Texture2D albedo = null, Texture2D normalMap = null, Vector2? tiling = null)

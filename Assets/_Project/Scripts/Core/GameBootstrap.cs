@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Novara.AI;
 using Novara.Audio;
@@ -32,6 +33,7 @@ namespace Novara.Core
         [SerializeField] private GameObject playerCharacterPrefab;
         [SerializeField] private GameObject heroVehiclePrefab;
 
+        private readonly Dictionary<Material, Material> _materialCache = new Dictionary<Material, Material>();
         private InputController _input;
         private AudioController _audio;
         private ThirdPersonCameraController _footCam;
@@ -136,13 +138,18 @@ namespace Novara.Core
             if (buildingGenerator == null) buildingGenerator = GetOrAdd<BuildingGenerator>("City_Buildings");
             if (districtManager == null) districtManager = GetOrAdd<CityDistrictManager>("City_Districts");
 
-            // Generate city if not pre-baked by Editor script
+            // Generate city if not pre-baked by Editor script; otherwise convert any leftover GLB ShaderGraph mats to URP/Lit
             if (roadGenerator.transform.childCount == 0) roadGenerator.Generate(_layout);
-            if (buildingGenerator.transform.childCount == 0) buildingGenerator.Generate(_layout);
-            if (districtManager.transform.childCount == 0) districtManager.Generate(_layout);
+            if (buildingGenerator.transform.childCount == 0) buildingGenerator.Generate(_layout, _materialCache);
+            else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(buildingGenerator.gameObject, null, Color.white, 0f, false, _materialCache);
+            if (districtManager.transform.childCount == 0) districtManager.Generate(_layout, _materialCache);
+            else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(districtManager.gameObject, null, Color.white, 0f, false, _materialCache);
 
-            if (player == null) player = SpawnPlayer();
-            if (heroVehicle == null) heroVehicle = SpawnHeroVehicle();
+            if (player == null) player = FindAnyObjectByType<PlayerController>() ?? SpawnPlayer();
+            else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(player.gameObject, null, Color.white, 0f, false, _materialCache);
+
+            if (heroVehicle == null) heroVehicle = FindAnyObjectByType<VehicleController>() ?? SpawnHeroVehicle();
+            else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(heroVehicle.gameObject, null, Color.white, 0f, false, _materialCache);
         }
 
         private void WireSystems(QualityTier startTier)
@@ -156,8 +163,8 @@ namespace Novara.Core
             _vehicleCam.SetActive(false);
 
             QualityProfileSpec spec = LightingAndQualityProfiles.GetQualityProfile(startTier);
-            _traffic.Initialize(roadGenerator.SampledLoopCenterline, spec.MaxTrafficCars);
-            _peds.Initialize(spec.MaxPedestrians);
+            _traffic.Initialize(roadGenerator.SampledLoopCenterline, spec.MaxTrafficCars, _materialCache);
+            _peds.Initialize(spec.MaxPedestrians, _materialCache);
 
             _lighting.Initialize(
                 sunLight, mainCamera.transform,
@@ -185,7 +192,12 @@ namespace Novara.Core
                 var vis = Instantiate(playerCharacterPrefab, go.transform);
                 vis.name = "CharacterModel";
                 AssetGroundingUtility.FitHeightAndGround(vis, 1.80f, go.transform.position.y);
+                AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, false, _materialCache);
                 pc.BindVisual(vis.transform, vis.GetComponentInChildren<Animator>());
+            }
+            else
+            {
+                Debug.LogError("[GameBootstrap] playerCharacterPrefab is null — rebuild scene via NovaraEditorSceneBuilder.BuildCompleteVerticalSlice().");
             }
             return pc;
         }
@@ -206,14 +218,15 @@ namespace Novara.Core
             {
                 var vis = Instantiate(heroVehiclePrefab, go.transform);
                 vis.name = "RoadsterVisual";
-                AssetGroundingUtility.FitHeightAndGround(vis, 1.48f, go.transform.position.y - 0.55f);
-                AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, true);
+                AssetGroundingUtility.FitHeightAndGround(vis, 1.48f, go.transform.position.y - 0.02f);
+                AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, true, _materialCache);
             }
             else
             {
+                Debug.LogError("[GameBootstrap] heroVehiclePrefab is null — using fallback chassis.");
                 var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 body.transform.SetParent(go.transform, false);
-                body.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+                body.transform.localPosition = new Vector3(0f, 0.48f, 0f);
                 body.transform.localScale = new Vector3(1.88f, 0.85f, 4.25f);
                 body.GetComponent<Renderer>().sharedMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
                     "Mat_HeroCar", new Color(0.10f, 0.24f, 0.44f), 0.82f, 0.72f);

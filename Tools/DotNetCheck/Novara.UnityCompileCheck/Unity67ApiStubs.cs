@@ -71,6 +71,12 @@ namespace UnityEngine
         public static float Distance(Vector3 a, Vector3 b) => 0f;
     }
 
+    public struct Vector4
+    {
+        public float x, y, z, w;
+        public Vector4(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; }
+    }
+
     public struct Quaternion
     {
         public static Quaternion identity => default;
@@ -87,9 +93,14 @@ namespace UnityEngine
         public float r, g, b, a;
         public Color(float r, float g, float b, float a = 1f) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public static Color white => new Color(1, 1, 1, 1);
+        public static Color black => new Color(0, 0, 0, 1);
         public static Color Lerp(Color a, Color b, float t) => a;
         public static Color operator *(Color a, Color b) => a;
         public static Color operator *(Color a, float s) => a;
+        public static bool operator ==(Color a, Color b) => a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+        public static bool operator !=(Color a, Color b) => !(a == b);
+        public override bool Equals(object o) => o is Color c && this == c;
+        public override int GetHashCode() => HashCode.Combine(r, g, b, a);
     }
 
     public struct Rect { public Rect(float x, float y, float w, float h) { } }
@@ -197,7 +208,25 @@ namespace UnityEngine
     public class Font : Object { }
     public class AudioClip : Object { }
     public class AudioSource : Behaviour { public AudioClip clip { get; set; } public bool loop { get; set; } public bool playOnAwake { get; set; } public float spatialBlend { get; set; } public float volume { get; set; } public float pitch { get; set; } public bool isPlaying => false; public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { } }
-    public class Material : Object { public Material(Shader s) { } public bool enableInstancing { get; set; } public bool HasProperty(string n) => true; public Color GetColor(string n) => Color.white; public void SetColor(string n, Color c) { } public void SetFloat(string n, float v) { } public void SetTexture(string n, Texture t) { } public void SetTextureScale(string n, Vector2 v) { } public void EnableKeyword(string k) { } public void DisableKeyword(string k) { } }
+    public class Material : Object
+    {
+        public Material(Shader s) { shader = s; }
+        public Shader shader { get; set; }
+        public bool enableInstancing { get; set; }
+        public int renderQueue { get; set; }
+        public bool HasProperty(string n) => true;
+        public Color GetColor(string n) => Color.white;
+        public Vector4 GetVector(string n) => new Vector4(1, 1, 1, 1);
+        public float GetFloat(string n) => 0f;
+        public Texture GetTexture(string n) => null;
+        public bool IsKeywordEnabled(string k) => false;
+        public void SetColor(string n, Color c) { }
+        public void SetFloat(string n, float v) { }
+        public void SetTexture(string n, Texture t) { }
+        public void SetTextureScale(string n, Vector2 v) { }
+        public void EnableKeyword(string k) { }
+        public void DisableKeyword(string k) { }
+    }
     public class Mesh : Object { public Rendering.IndexFormat indexFormat { get; set; } public Vector3[] vertices { get; set; } public Vector3[] normals { get; set; } public Vector2[] uv { get; set; } public int[] triangles { get; set; } public void RecalculateBounds() { } }
     public class MeshFilter : Component { public Mesh sharedMesh { get; set; } }
     public class Renderer : Component { public Bounds bounds { get; set; } public Material sharedMaterial { get; set; } public Material[] sharedMaterials { get; set; } = Array.Empty<Material>(); public Rendering.ShadowCastingMode shadowCastingMode { get; set; } public bool receiveShadows { get; set; } }
@@ -213,7 +242,7 @@ namespace UnityEngine
     public class LODGroup : Component { public void SetLODs(LOD[] l) { } public void RecalculateBounds() { } }
     public class AnimationClip : Object { }
     public class RuntimeAnimatorController : Object { }
-    public class Animator : Behaviour { public static int StringToHash(string s) => s.GetHashCode(); public void SetBool(int id, bool v) { } public void SetFloat(int id, float v, float d = 0f, float dt = 0f) { } public void SetTrigger(int id) { } }
+    public class Animator : Behaviour { public RuntimeAnimatorController runtimeAnimatorController { get; set; } public static int StringToHash(string s) => s.GetHashCode(); public void SetBool(int id, bool v) { } public void SetFloat(int id, float v, float d = 0f, float dt = 0f) { } public void SetTrigger(int id) { } }
     public class Canvas : Behaviour { public RenderMode renderMode { get; set; } public int sortingOrder { get; set; } }
     public static class Resources { public static T GetBuiltinResource<T>(string p) where T : Object => null; }
     public static class RenderSettings { public static Rendering.AmbientMode ambientMode { get; set; } public static Color ambientSkyColor { get; set; } public static Color ambientEquatorColor { get; set; } public static Color ambientGroundColor { get; set; } public static bool fog { get; set; } public static FogMode fogMode { get; set; } public static Color fogColor { get; set; } public static float fogDensity { get; set; } public static Material skybox { get; set; } }
@@ -225,7 +254,7 @@ namespace UnityEngine
         public enum AmbientMode { Skybox, Trilight, Flat }
         public enum ShadowCastingMode { Off, On }
         public class RenderPipelineAsset : ScriptableObject { }
-        public static class GraphicsSettings { public static RenderPipelineAsset defaultRenderPipeline { get; set; } public static RenderPipelineAsset currentRenderPipeline { get; set; } }
+        public static class GraphicsSettings { public static RenderPipelineAsset defaultRenderPipeline { get; set; } public static RenderPipelineAsset currentRenderPipeline { get; set; } public static Object GetGraphicsSettings() => null; }
         namespace Universal
         {
             public class ScriptableRendererData : ScriptableObject { }
@@ -249,7 +278,7 @@ namespace UnityEngine
     namespace SceneManagement { public struct Scene { public bool IsValid() => true; } public static class SceneManager { public static void LoadScene(string n) { } } }
     namespace UI
     {
-        public class Graphic : Behaviour { public Color color { get; set; } public bool raycastTarget { get; set; } }
+        public class Graphic : Behaviour { public Color color { get; set; } public bool raycastTarget { get; set; } public Material material { get; set; } }
         public class Image : Graphic { }
         public class Text : Graphic { public Font font { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; } public string text { get; set; } }
         public class Button : Behaviour { public Events.UnityEvent onClick { get; } = new Events.UnityEvent(); }
@@ -293,12 +322,30 @@ namespace UnityEditor
 {
     public enum BuildTarget { Android }
     public enum ScriptingImplementation { Mono2x, IL2CPP }
+    [Flags] public enum ImportAssetOptions { Default = 0, ForceSynchronousImport = 8 }
     [Flags] public enum AndroidArchitecture { None = 0, ARMv7 = 1, ARM64 = 2 }
     [Flags] public enum BuildOptions { None = 0 }
     [AttributeUsage(AttributeTargets.Method)] public sealed class MenuItem : Attribute { public MenuItem(string p) { } }
-    public class SerializedProperty { public UnityEngine.Object objectReferenceValue { get; set; } }
+    public class SerializedProperty
+    {
+        public UnityEngine.Object objectReferenceValue { get; set; }
+        public bool isArray { get; set; }
+        public int arraySize { get; set; }
+        public SerializedProperty GetArrayElementAtIndex(int i) => new SerializedProperty();
+        public void InsertArrayElementAtIndex(int i) { }
+    }
     public class SerializedObject { public SerializedObject(UnityEngine.Object o) { } public SerializedProperty FindProperty(string n) => new SerializedProperty(); public void ApplyModifiedPropertiesWithoutUndo() { } }
-    public static class AssetDatabase { public static T LoadAssetAtPath<T>(string p) where T : UnityEngine.Object => null; public static UnityEngine.Object[] LoadAllAssetsAtPath(string p) => Array.Empty<UnityEngine.Object>(); public static void CreateAsset(UnityEngine.Object o, string p) { } public static void AddObjectToAsset(UnityEngine.Object o, UnityEngine.Object a) { } public static void SaveAssets() { } public static void Refresh() { } }
+    public static class AssetDatabase
+    {
+        public static T LoadAssetAtPath<T>(string p) where T : UnityEngine.Object => null;
+        public static UnityEngine.Object[] LoadAllAssetsAtPath(string p) => Array.Empty<UnityEngine.Object>();
+        public static string GetAssetPath(UnityEngine.Object o) => "";
+        public static string GenerateUniqueAssetPath(string p) => p;
+        public static void CreateAsset(UnityEngine.Object o, string p) { }
+        public static void AddObjectToAsset(UnityEngine.Object o, UnityEngine.Object a) { }
+        public static void SaveAssets() { }
+        public static void Refresh(ImportAssetOptions opts = ImportAssetOptions.Default) { }
+    }
     public static class EditorUtility { public static void SetDirty(UnityEngine.Object o) { } }
     public static class EditorApplication { public static void Exit(int c) { } }
     public static class GameObjectUtility { public static int GetMonoBehavioursWithMissingScriptCount(UnityEngine.GameObject g) => 0; }

@@ -23,9 +23,10 @@ namespace Novara.AI
 
         public void SetPedestrianPrefabs(GameObject[] prefabs) => pedestrianPrefabs = prefabs;
 
-        public void Initialize(int maxActive)
+        public void Initialize(int maxActive, Dictionary<Material, Material> materialCache = null)
         {
             ClearPool();
+            var sharedCache = materialCache ?? new Dictionary<Material, Material>();
 
             // 3 curated walkable sidewalk routes (Public Plaza, Business Street, Residential)
             Vec2[][] routes =
@@ -44,7 +45,7 @@ namespace Novara.AI
                 {
                     go = Instantiate(pedestrianPrefabs[i % pedestrianPrefabs.Length], transform);
                     AssetGroundingUtility.FitHeightAndGround(go, 1.72f, 0.15f);
-                    AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, Color.white, 0f, true);
+                    AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, Color.white, 0f, true, sharedCache);
                 }
                 else
                 {

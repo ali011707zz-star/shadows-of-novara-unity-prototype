@@ -204,7 +204,7 @@ namespace Novara.Simulation
             // Player spawns on north sidewalk facing the hero convertible roadster & downtown towers
             PlayerSpawn = new Vec3(-14f, 0.16f, 8.0f);
             PlayerSpawnYawDeg = 105f;
-            HeroVehicleSpawn = new Vec3(-10f, 0.65f, 3.0f);
+            HeroVehicleSpawn = new Vec3(-10f, 0.06f, 3.0f);
             HeroVehicleYawDeg = 90f; // Facing East (+X) down Al-Novara Boulevard
 
             Buildings = BuildBuildings();

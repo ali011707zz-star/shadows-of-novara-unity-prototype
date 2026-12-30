@@ -240,6 +240,18 @@ namespace Novara.UI
             _settingsPanel.SetActive(false);
         }
 
+        private Material _uiSafeMaterial;
+
+        private Material GetSafeUiMaterial()
+        {
+            if (_uiSafeMaterial != null) return _uiSafeMaterial;
+            Shader s = Shader.Find("UI/Default");
+            if (s == null) s = Shader.Find("Sprites/Default");
+            if (s == null) s = Shader.Find("Universal Render Pipeline/Unlit");
+            if (s != null) _uiSafeMaterial = new Material(s) { name = "Mat_Novara_UISafe" };
+            return _uiSafeMaterial;
+        }
+
         private RectTransform CreatePanel(string name, RectTransform parent, Vector2 anchorMin, Vector2 anchorMax,
             Vector2 anchoredPos, Vector2 size, Color bgColor)
         {
@@ -252,6 +264,8 @@ namespace Novara.UI
             rt.sizeDelta = size;
             var img = go.AddComponent<Image>();
             img.color = bgColor;
+            Material safeMat = GetSafeUiMaterial();
+            if (safeMat != null) img.material = safeMat;
             img.raycastTarget = bgColor.a > 0f || name == "TouchLookPad" || name == "VirtualJoystick";
             return rt;
         }
@@ -272,6 +286,8 @@ namespace Novara.UI
             txt.color = color;
             txt.alignment = align;
             txt.raycastTarget = false;
+            Material safeMat = GetSafeUiMaterial();
+            if (safeMat != null) txt.material = safeMat;
             txt.text = ArabicTextShaper.Fix(rawText);
             return txt;
         }

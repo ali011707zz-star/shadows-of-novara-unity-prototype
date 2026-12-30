@@ -36,6 +36,19 @@ namespace Novara.EditorTools
                         errors += missing;
                     }
                 }
+                var renderers = Object.FindObjectsByType<Renderer>();
+                foreach (var r in renderers)
+                {
+                    var mats = r.sharedMaterials;
+                    for (int m = 0; m < mats.Length; m++)
+                    {
+                        if (mats[m] == null || mats[m].shader == null || mats[m].shader.name == "Hidden/InternalErrorShader")
+                        {
+                            Debug.LogError($"[NovaraValidate] Broken/missing shader on {r.name} material slot {m}");
+                            errors++;
+                        }
+                    }
+                }
             }
 
             string pkgId = PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android);
@@ -51,12 +64,13 @@ namespace Novara.EditorTools
                 if (Application.isBatchMode) EditorApplication.Exit(1);
                 return;
             }
-            Debug.Log("[NovaraValidate] PASSED — zero missing scripts and valid Android config.");
+            Debug.Log("[NovaraValidate] PASSED — zero missing scripts, zero broken shaders, and valid Android config.");
         }
 
         [MenuItem("Novara/3. Build Android APK (IL2CPP ARM64)")]
         public static void BuildAndroidApk()
         {
+            NovaraEditorSceneBuilder.EnsureAlwaysIncludedShaders();
             NovaraEditorSceneBuilder.BuildCompleteVerticalSlice();
             Directory.CreateDirectory(Path.GetDirectoryName(ApkOutput));
 

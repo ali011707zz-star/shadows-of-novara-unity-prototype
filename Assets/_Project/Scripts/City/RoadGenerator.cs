@@ -18,7 +18,9 @@ namespace Novara.City
         [SerializeField] private Texture2D pavingAlbedo;
         [SerializeField] private Texture2D pavingNormal;
 
-        public IReadOnlyList<Vector2> SampledLoopCenterline { get; private set; }
+        [SerializeField] private List<Vector2> _sampledLoopCenterline = new List<Vector2>();
+
+        public IReadOnlyList<Vector2> SampledLoopCenterline => _sampledLoopCenterline;
         public Mesh AsphaltMesh { get; private set; }
         public Mesh SidewalkMesh { get; private set; }
         public Mesh MarkingsMesh { get; private set; }
@@ -29,10 +31,9 @@ namespace Novara.City
             EnsureMaterials();
 
             RoadNetworkMeshBundle bundle = RoadMeshDataBuilder.Build(layout);
-            var loop = new List<Vector2>(bundle.SampledLoopCenterline.Count);
+            _sampledLoopCenterline.Clear();
             foreach (var pt in bundle.SampledLoopCenterline)
-                loop.Add(new Vector2(pt.X, pt.Y));
-            SampledLoopCenterline = loop;
+                _sampledLoopCenterline.Add(new Vector2(pt.X, pt.Y));
 
             int roadLayer = LayerMask.NameToLayer("Road");
             if (roadLayer < 0) roadLayer = 0;

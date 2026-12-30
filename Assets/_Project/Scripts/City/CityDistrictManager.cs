@@ -19,22 +19,64 @@ namespace Novara.City
         [SerializeField] private Texture2D plazaAlbedo;
         [SerializeField] private Texture2D grassAlbedo;
 
-        private readonly List<Transform> _streetLampPositions = new List<Transform>();
+        [SerializeField] private List<Transform> _streetLampPositions = new List<Transform>();
         private readonly List<GameObject> _trafficLightRoots = new List<GameObject>();
-        private readonly List<Material> _lampBulbMaterials = new List<Material>();
+        [SerializeField] private List<Material> _lampBulbMaterials = new List<Material>();
 
-        public IReadOnlyList<Transform> StreetLampPositions => _streetLampPositions;
+        public IReadOnlyList<Transform> StreetLampPositions
+        {
+            get
+            {
+                if (_streetLampPositions.Count == 0 && transform.childCount > 0)
+                    RehydrateFromChildren();
+                return _streetLampPositions;
+            }
+        }
         public IReadOnlyList<GameObject> TrafficLightRoots => _trafficLightRoots;
-        public IReadOnlyList<Material> LampBulbMaterials => _lampBulbMaterials;
+        public IReadOnlyList<Material> LampBulbMaterials
+        {
+            get
+            {
+                if (_lampBulbMaterials.Count == 0 && transform.childCount > 0)
+                    RehydrateFromChildren();
+                return _lampBulbMaterials;
+            }
+        }
+
+        private void RehydrateFromChildren()
+        {
+            _streetLampPositions.Clear();
+            _lampBulbMaterials.Clear();
+            var allTransforms = GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < allTransforms.Length; i++)
+            {
+                if (allTransforms[i].name == "LampLightAnchor")
+                    _streetLampPositions.Add(allTransforms[i]);
+            }
+            var renderers = GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var mats = renderers[i].sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    var mat = mats[m];
+                    if (mat == null) continue;
+                    string lower = mat.name.ToLowerInvariant();
+                    if ((lower.Contains("lamp") || lower.Contains("bulb") || lower.Contains("emit")) && !_lampBulbMaterials.Contains(mat))
+                        _lampBulbMaterials.Add(mat);
+                }
+            }
+        }
 
         public void SetPropEntries(List<PropPrefabEntry> entries)
         {
             propPrefabs = entries ?? new List<PropPrefabEntry>();
         }
 
-        public void Generate(CityLayoutData layout)
+        public void Generate(CityLayoutData layout, Dictionary<Material, Material> materialCache = null)
         {
             Clear();
+            var sharedCache = materialCache ?? new Dictionary<Material, Material>();
             int groundLayer = LayerMask.NameToLayer("Ground");
             if (groundLayer < 0) groundLayer = 0;
 
@@ -78,7 +120,7 @@ namespace Novara.City
                     inst.transform.localRotation = Quaternion.identity;
                     AssetGroundingUtility.FitHeightAndGround(inst, prop.TargetHeight, prop.Position.Y);
                     AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(
-                        inst, _lampBulbMaterials, Color.white, 0f, trimSmallShadows: true);
+                        inst, _lampBulbMaterials, Color.white, 0f, trimSmallShadows: true, materialCache: sharedCache);
                 }
                 else
                 {

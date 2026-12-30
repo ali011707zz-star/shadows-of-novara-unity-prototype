@@ -26,10 +26,11 @@ namespace Novara.AI
 
         public void SetCarPrefabs(GameObject[] prefabs) => trafficCarPrefabs = prefabs;
 
-        public void Initialize(IReadOnlyList<Vector2> loopCenterline, int maxActive)
+        public void Initialize(IReadOnlyList<Vector2> loopCenterline, int maxActive, Dictionary<Material, Material> materialCache = null)
         {
             ClearPool();
             _loopWaypoints.Clear();
+            var sharedCache = materialCache ?? new Dictionary<Material, Material>();
 
             if (loopCenterline != null && loopCenterline.Count >= 4)
             {
@@ -69,7 +70,7 @@ namespace Novara.AI
                 {
                     go = Instantiate(trafficCarPrefabs[i % trafficCarPrefabs.Length], transform);
                     AssetGroundingUtility.FitHeightAndGround(go, 1.55f, 0.02f);
-                    AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, colors[i], 0f, true);
+                    AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, colors[i], 0f, true, sharedCache);
                 }
                 else
                 {

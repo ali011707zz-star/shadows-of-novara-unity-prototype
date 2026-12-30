@@ -25,10 +25,10 @@ jobs:
       - name: Verify ALL Unity runtime/editor C# files compile against Unity 6.7 API stubs
         run: dotnet build Tools/DotNetCheck/Novara.UnityCompileCheck/Novara.UnityCompileCheck.csproj --verbosity minimal
 
-      - name: Validate Packages/manifest.json and GLB self-containment
+      - name: Validate Packages/manifest.json, GLB self-containment, metas & GraphicsSettings
         run: |
           python3 -c '
-          import json, pathlib, struct
+          import json, os, pathlib, struct
           m = json.loads(pathlib.Path("Packages/manifest.json").read_text())
           assert m["dependencies"]["com.unity.render-pipelines.universal"] == "17.7.0"
           assert m["dependencies"]["com.unity.inputsystem"] == "6.7.0"
@@ -37,7 +37,15 @@ jobs:
               cl, _ = struct.unpack("<II", d[12:20])
               g = json.loads(d[20:20+cl].decode())
               assert not any("uri" in img for img in g.get("images", [])), f"External image URI in {p}"
-          print("Manifest and GLB self-containment OK.")
+              assert "EXT_texture_webp" not in g.get("extensionsRequired", []), f"Unsupported EXT_texture_webp in {p}"
+          for meta in pathlib.Path("Assets").rglob("*.meta"):
+              base = str(meta)[:-5]
+              if os.path.isdir(base) or base.endswith((".cs", ".unity", ".asmdef", ".xml", ".md", ".txt", ".json")):
+                  continue
+              assert "DefaultImporter:" not in meta.read_text(), f"Fake DefaultImporter on binary asset: {meta}"
+          gs = pathlib.Path("ProjectSettings/GraphicsSettings.asset").read_text()
+          assert "fileID: 10770" in gs and "fileID: 10753" in gs, "Missing UI/Default or Sprites/Default in AlwaysIncludedShaders"
+          print("Manifest, GLBs, binary metas, and GraphicsSettings OK.")
           '
 
   unity-android-build:
