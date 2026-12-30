@@ -20,7 +20,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Run standalone simulation unit tests
-        run: dotnet test Tools/DotNetCheck/Novara.SimTests/Novara.SimTests.csproj --verbosity normal
+        run: dotnet run --project Tools/DotNetCheck/Novara.SimTests/Novara.SimTests.csproj --configuration Release
 
       - name: Verify ALL Unity runtime/editor C# files compile against Unity 6.7 API stubs
         run: dotnet build Tools/DotNetCheck/Novara.UnityCompileCheck/Novara.UnityCompileCheck.csproj --verbosity minimal
