@@ -101,6 +101,9 @@ namespace Novara.Simulation
         public Vec3 Position { get; }
         public Vec3 LookTarget { get; }
         public TimeOfDayPreset TimePreset { get; }
+        public string Id => FileName;
+        public Vec3 LookAt => LookTarget;
+        public TimeOfDayPreset SuggestedTime => TimePreset;
 
         public ShowcaseCameraPose(string fileName, string labelAr, Vec3 position, Vec3 lookTarget, TimeOfDayPreset timePreset)
         {
