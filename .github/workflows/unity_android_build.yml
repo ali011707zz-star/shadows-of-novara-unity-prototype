@@ -40,9 +40,10 @@ jobs:
               assert "EXT_texture_webp" not in g.get("extensionsRequired", []), f"Unsupported EXT_texture_webp in {p}"
           for meta in pathlib.Path("Assets").rglob("*.meta"):
               base = str(meta)[:-5]
-              if os.path.isdir(base) or base.endswith((".cs", ".unity", ".asmdef", ".xml", ".md", ".txt", ".json")):
+              txt = meta.read_text()
+              if os.path.isdir(base) or "folderAsset: yes" in txt or base.endswith((".cs", ".unity", ".asmdef", ".xml", ".md", ".txt", ".json")):
                   continue
-              assert "DefaultImporter:" not in meta.read_text(), f"Fake DefaultImporter on binary asset: {meta}"
+              assert "DefaultImporter:" not in txt, f"Fake DefaultImporter on binary asset: {meta}"
           gs = pathlib.Path("ProjectSettings/GraphicsSettings.asset").read_text()
           assert "fileID: 10770" in gs and "fileID: 10753" in gs, "Missing UI/Default or Sprites/Default in AlwaysIncludedShaders"
           print("Manifest, GLBs, binary metas, and GraphicsSettings OK.")
