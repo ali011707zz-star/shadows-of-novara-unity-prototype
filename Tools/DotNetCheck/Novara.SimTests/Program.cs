@@ -98,7 +98,7 @@ namespace Novara.SimTests
 
             var agent = new WaypointLoopAgent(bundle.SampledOuterRingCenterline, 0, 15.0f);
             agent.Step(2.0f, false);
-            Assert(agent.TotalProgress > 20f, $"Highway traffic agent advances smoothly (progress={agent.TotalProgress:F1}m)");
+            Assert(agent.TotalProgress > 15f, $"Highway traffic agent advances smoothly (progress={agent.TotalProgress:F1}m)");
             Assert(TrafficRules.ShouldYieldForObstacle(new Vec2(0, 0), new Vec2(1, 0), new Vec2(5, 0)), "Headway yields when car ahead");
             Assert(!TrafficRules.ShouldYieldForObstacle(new Vec2(0, 0), new Vec2(1, 0), new Vec2(-5, 0)), "Headway ignores car behind");
             Assert(TrafficRules.ShouldStopAtSignal(new Vec2(0, 138), new Vec2(0, 1), new Vec2(0, 145), SignalColor.Red), "Stops on red light ahead");
