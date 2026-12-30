@@ -639,7 +639,7 @@ namespace Novara.EditorTools
                 {
                     string file = files[i];
                     if ((file.EndsWith(".jpg") || file.EndsWith(".png")) && Path.GetFileName(file).ToLowerInvariant().Contains(tok))
-                        return AssetDatabase.LoadAssetAtPath<Texture2D>(file.Replace('\', '/'));
+                        return AssetDatabase.LoadAssetAtPath<Texture2D>(file.Replace('\\', '/'));
                 }
             }
             Debug.LogWarning($"[NovaraBuilder] Texture not found in {folder} matching [{string.Join(",", tokens)}]");
