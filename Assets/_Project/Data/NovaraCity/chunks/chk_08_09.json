@@ -1,0 +1,385 @@
+{
+  "schemaVersion": "1.1.0",
+  "cx": 8,
+  "cz": 9,
+  "chunkKey": "chk_08_09",
+  "boundsXZ": {
+    "minX": 0.0,
+    "minZ": 256.0,
+    "maxX": 256.0,
+    "maxZ": 512.0
+  },
+  "districtIds": [
+    "A_Downtown",
+    "B_Residential"
+  ],
+  "clippedRoadSlices": [
+    {
+      "roadSegmentId": "rs_dtw_4",
+      "startPointXZ": {
+        "x": 18.0,
+        "y": 256.0
+      },
+      "endPointXZ": {
+        "x": 18.0,
+        "y": 400.0
+      },
+      "arcStartM": 11.0,
+      "arcEndM": 155.0
+    },
+    {
+      "roadSegmentId": "rs_civic_3",
+      "startPointXZ": {
+        "x": 200.0,
+        "y": 256.0
+      },
+      "endPointXZ": {
+        "x": 200.0,
+        "y": 400.0
+      },
+      "arcStartM": 11.0,
+      "arcEndM": 155.0
+    }
+  ],
+  "intersections": [
+    {
+      "id": "int_dtw_north",
+      "centerXYZ": {
+        "x": 18.0,
+        "y": 2.5,
+        "z": 400.0
+      },
+      "type": 0,
+      "controlType": 0,
+      "outerRadiusM": 6.0,
+      "clearanceEnvelopeM": 6.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_dtw_4"
+      ],
+      "crosswalkRoadIds": []
+    },
+    {
+      "id": "int_civic_north",
+      "centerXYZ": {
+        "x": 200.0,
+        "y": 2.5,
+        "z": 400.0
+      },
+      "type": 0,
+      "controlType": 0,
+      "outerRadiusM": 6.0,
+      "clearanceEnvelopeM": 6.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_civic_3"
+      ],
+      "crosswalkRoadIds": []
+    }
+  ],
+  "roundabouts": [],
+  "parcels": [
+    {
+      "id": "pcl_DT-T4",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_8_9",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 112.5,
+          "y": 262.5
+        },
+        {
+          "x": 183.5,
+          "y": 262.5
+        },
+        {
+          "x": 183.5,
+          "y": 327.5
+        },
+        {
+          "x": 112.5,
+          "y": 327.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 148.0,
+          "y": 264.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_DT-SpireHotel",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_8_9",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 40.5,
+          "y": 338.5
+        },
+        {
+          "x": 179.5,
+          "y": 338.5
+        },
+        {
+          "x": 179.5,
+          "y": 389.5
+        },
+        {
+          "x": 40.5,
+          "y": 389.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 110.0,
+          "y": 340.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_RS-A4",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_8_9",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 216.5,
+          "y": 262.5
+        },
+        {
+          "x": 289.5,
+          "y": 262.5
+        },
+        {
+          "x": 289.5,
+          "y": 383.5
+        },
+        {
+          "x": 216.5,
+          "y": 383.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 253.0,
+          "y": 264.0
+        }
+      ]
+    }
+  ],
+  "buildingFootprints": [
+    {
+      "id": "fp_DT-T4",
+      "polygonXZ": [
+        {
+          "x": 114.0,
+          "y": 264.0
+        },
+        {
+          "x": 182.0,
+          "y": 264.0
+        },
+        {
+          "x": 182.0,
+          "y": 326.0
+        },
+        {
+          "x": 114.0,
+          "y": 326.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 148.0,
+        "y": 295.0
+      },
+      "boundingRectXZ": {
+        "minX": 114.0,
+        "minZ": 264.0,
+        "maxX": 182.0,
+        "maxZ": 326.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_DT-SpireHotel",
+      "polygonXZ": [
+        {
+          "x": 42.0,
+          "y": 340.0
+        },
+        {
+          "x": 178.0,
+          "y": 340.0
+        },
+        {
+          "x": 178.0,
+          "y": 388.0
+        },
+        {
+          "x": 42.0,
+          "y": 388.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 110.0,
+        "y": 364.0
+      },
+      "boundingRectXZ": {
+        "minX": 42.0,
+        "minZ": 340.0,
+        "maxX": 178.0,
+        "maxZ": 388.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_RS-A4",
+      "polygonXZ": [
+        {
+          "x": 218.0,
+          "y": 264.0
+        },
+        {
+          "x": 288.0,
+          "y": 264.0
+        },
+        {
+          "x": 288.0,
+          "y": 382.0
+        },
+        {
+          "x": 218.0,
+          "y": 382.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 253.0,
+        "y": 323.0
+      },
+      "boundingRectXZ": {
+        "minX": 218.0,
+        "minZ": 264.0,
+        "maxX": 288.0,
+        "maxZ": 382.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "DT-T4",
+      "parcelId": "pcl_DT-T4",
+      "category": 0,
+      "footprintId": "fp_DT-T4",
+      "primaryChunkKey": "chk_08_09",
+      "heightM": 120.0,
+      "podiumHeightM": 10.0,
+      "floors": 32,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_glass_tower_a",
+      "variantSeed": 1119,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 114.0,
+          "minZ": 264.0,
+          "maxX": 182.0,
+          "maxZ": 326.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "DT-SpireHotel",
+      "parcelId": "pcl_DT-SpireHotel",
+      "category": 7,
+      "footprintId": "fp_DT-SpireHotel",
+      "primaryChunkKey": "chk_08_09",
+      "heightM": 68.0,
+      "podiumHeightM": 8.0,
+      "floors": 18,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_hotel_luxury",
+      "variantSeed": 1136,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 42.0,
+          "minZ": 340.0,
+          "maxX": 178.0,
+          "maxZ": 388.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "RS-A4",
+      "parcelId": "pcl_RS-A4",
+      "category": 3,
+      "footprintId": "fp_RS-A4",
+      "primaryChunkKey": "chk_08_09",
+      "heightM": 22.0,
+      "podiumHeightM": 3.0,
+      "floors": 6,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_apt_b",
+      "variantSeed": 1306,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 218.0,
+          "minZ": 264.0,
+          "maxX": 288.0,
+          "maxZ": 382.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    }
+  ],
+  "publicSpaces": [],
+  "parkingAreas": [],
+  "vegetation": [],
+  "streamPriority": 1,
+  "hlodProxyKeys": [
+    "hlod1_chk_08_09",
+    "hlod2_chk_08_09"
+  ]
+}

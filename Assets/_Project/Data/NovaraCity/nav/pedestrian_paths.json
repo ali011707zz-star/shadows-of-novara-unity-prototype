@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "1.1.0",
+  "nodes": [
+    {
+      "id": "pn_spawn",
+      "posXYZ": {
+        "x": -43.0,
+        "y": 2.65,
+        "z": 16.0
+      },
+      "isCrosswalk": false,
+      "chunkKey": "chk_07_08"
+    },
+    {
+      "id": "pn_plaza_north",
+      "posXYZ": {
+        "x": -28.0,
+        "y": 2.65,
+        "z": 84.5
+      },
+      "isCrosswalk": false,
+      "chunkKey": "chk_07_08"
+    },
+    {
+      "id": "pn_hero_layby",
+      "posXYZ": {
+        "x": -28.0,
+        "y": 2.5,
+        "z": 88.5
+      },
+      "isCrosswalk": false,
+      "chunkKey": "chk_07_08"
+    },
+    {
+      "id": "pn_dtw_sw",
+      "posXYZ": {
+        "x": 9.0,
+        "y": 2.65,
+        "z": 87.5
+      },
+      "isCrosswalk": true,
+      "chunkKey": "chk_08_08"
+    },
+    {
+      "id": "pn_dtw_se",
+      "posXYZ": {
+        "x": 27.0,
+        "y": 2.65,
+        "z": 87.5
+      },
+      "isCrosswalk": true,
+      "chunkKey": "chk_08_08"
+    },
+    {
+      "id": "pn_dtw_nw",
+      "posXYZ": {
+        "x": 9.0,
+        "y": 2.65,
+        "z": 115.5
+      },
+      "isCrosswalk": true,
+      "chunkKey": "chk_08_08"
+    },
+    {
+      "id": "pn_dtw_ne",
+      "posXYZ": {
+        "x": 27.0,
+        "y": 2.65,
+        "z": 115.5
+      },
+      "isCrosswalk": true,
+      "chunkKey": "chk_08_08"
+    },
+    {
+      "id": "pn_souq_west",
+      "posXYZ": {
+        "x": -92.0,
+        "y": 2.6,
+        "z": -5.0
+      },
+      "isCrosswalk": false,
+      "chunkKey": "chk_07_07"
+    },
+    {
+      "id": "pn_souq_east",
+      "posXYZ": {
+        "x": 9.0,
+        "y": 2.6,
+        "z": -5.0
+      },
+      "isCrosswalk": true,
+      "chunkKey": "chk_08_07"
+    }
+  ],
+  "edges": [
+    {
+      "id": "pe_spawn_plaza",
+      "fromNodeId": "pn_spawn",
+      "toNodeId": "pn_plaza_north",
+      "widthM": 3.5,
+      "surfaceType": "plaza",
+      "hasCrosswalk": false,
+      "rampSlope": 0.0
+    },
+    {
+      "id": "pe_plaza_layby",
+      "fromNodeId": "pn_plaza_north",
+      "toNodeId": "pn_hero_layby",
+      "widthM": 3.0,
+      "surfaceType": "sidewalk",
+      "hasCrosswalk": false,
+      "rampSlope": 0.037
+    },
+    {
+      "id": "pe_layby_dtw_sw",
+      "fromNodeId": "pn_hero_layby",
+      "toNodeId": "pn_dtw_sw",
+      "widthM": 4.0,
+      "surfaceType": "sidewalk",
+      "hasCrosswalk": false,
+      "rampSlope": 0.0
+    },
+    {
+      "id": "pe_xwalk_s",
+      "fromNodeId": "pn_dtw_sw",
+      "toNodeId": "pn_dtw_se",
+      "widthM": 3.5,
+      "surfaceType": "crosswalk",
+      "hasCrosswalk": true,
+      "rampSlope": 0.0
+    },
+    {
+      "id": "pe_xwalk_w",
+      "fromNodeId": "pn_dtw_sw",
+      "toNodeId": "pn_dtw_nw",
+      "widthM": 3.5,
+      "surfaceType": "crosswalk",
+      "hasCrosswalk": true,
+      "rampSlope": 0.0
+    },
+    {
+      "id": "pe_xwalk_n",
+      "fromNodeId": "pn_dtw_nw",
+      "toNodeId": "pn_dtw_ne",
+      "widthM": 3.5,
+      "surfaceType": "crosswalk",
+      "hasCrosswalk": true,
+      "rampSlope": 0.0
+    },
+    {
+      "id": "pe_xwalk_e",
+      "fromNodeId": "pn_dtw_se",
+      "toNodeId": "pn_dtw_ne",
+      "widthM": 3.5,
+      "surfaceType": "crosswalk",
+      "hasCrosswalk": true,
+      "rampSlope": 0.0
+    },
+    {
+      "id": "pe_souq_main",
+      "fromNodeId": "pn_souq_west",
+      "toNodeId": "pn_souq_east",
+      "widthM": 6.0,
+      "surfaceType": "souq_alley",
+      "hasCrosswalk": false,
+      "rampSlope": 0.0
+    },
+    {
+      "id": "pe_souq_spawn",
+      "fromNodeId": "pn_souq_east",
+      "toNodeId": "pn_dtw_sw",
+      "widthM": 3.5,
+      "surfaceType": "sidewalk",
+      "hasCrosswalk": false,
+      "rampSlope": 0.0
+    }
+  ]
+}

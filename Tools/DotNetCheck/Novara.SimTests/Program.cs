@@ -114,6 +114,9 @@ namespace Novara.SimTests
             Assert(CameraCollisionMath.ComputeSafeDistance(4.6f, true, 2.5f, 0.45f, 1.6f) < 2.2f, "Camera pulls in front of wall");
             Assert(CameraCollisionMath.SmoothDistance(4.6f, 2.0f, 0.05f) < 4.6f, "Camera smoothing moves toward target");
 
+            // 8. Novara.CityCore (CityData + CityValidator L1/L2)
+            CityCoreTests.Run(Assert);
+
             Console.WriteLine($"=== SUMMARY: {_passed} PASSED / {_failed} FAILED ===");
             return _failed == 0 ? 0 : 1;
         }
