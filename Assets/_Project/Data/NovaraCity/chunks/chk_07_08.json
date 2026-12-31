@@ -1,0 +1,457 @@
+{
+  "schemaVersion": "1.1.0",
+  "cx": 7,
+  "cz": 8,
+  "chunkKey": "chk_07_08",
+  "boundsXZ": {
+    "minX": -256.0,
+    "minZ": 0.0,
+    "maxX": 0.0,
+    "maxZ": 256.0
+  },
+  "districtIds": [
+    "A_Downtown",
+    "C_Commercial"
+  ],
+  "clippedRoadSlices": [
+    {
+      "roadSegmentId": "rs_blvd_1",
+      "startPointXZ": {
+        "x": -100.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 0.0,
+        "y": 100.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 100.0
+    },
+    {
+      "roadSegmentId": "rs_locz_1",
+      "startPointXZ": {
+        "x": -100.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 0.0,
+        "y": 245.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 100.0
+    }
+  ],
+  "intersections": [
+    {
+      "id": "int_blvd_west",
+      "centerXYZ": {
+        "x": -100.0,
+        "y": 2.5,
+        "z": 100.0
+      },
+      "type": 0,
+      "controlType": 0,
+      "outerRadiusM": 6.0,
+      "clearanceEnvelopeM": 6.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_blvd_1"
+      ],
+      "crosswalkRoadIds": []
+    },
+    {
+      "id": "int_loc_west",
+      "centerXYZ": {
+        "x": -100.0,
+        "y": 2.5,
+        "z": 245.0
+      },
+      "type": 0,
+      "controlType": 0,
+      "outerRadiusM": 6.0,
+      "clearanceEnvelopeM": 6.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_locz_1"
+      ],
+      "crosswalkRoadIds": []
+    }
+  ],
+  "roundabouts": [],
+  "parcels": [
+    {
+      "id": "pcl_DT-T1",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_7_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": -89.5,
+          "y": 126.5
+        },
+        {
+          "x": -30.5,
+          "y": 126.5
+        },
+        {
+          "x": -30.5,
+          "y": 199.5
+        },
+        {
+          "x": -89.5,
+          "y": 199.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": -60.0,
+          "y": 128.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_DT-O1",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_7_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": -27.5,
+          "y": 128.5
+        },
+        {
+          "x": 3.5,
+          "y": 128.5
+        },
+        {
+          "x": 3.5,
+          "y": 225.5
+        },
+        {
+          "x": -27.5,
+          "y": 225.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": -12.0,
+          "y": 130.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_ps_civic_fountain_plaza",
+      "districtId": "C_Commercial",
+      "blockId": "blk_plaza",
+      "role": 1,
+      "polygonXZ": [
+        {
+          "x": -92.0,
+          "y": 0.0
+        },
+        {
+          "x": 6.0,
+          "y": 0.0
+        },
+        {
+          "x": 6.0,
+          "y": 84.0
+        },
+        {
+          "x": -92.0,
+          "y": 84.0
+        }
+      ],
+      "frontageRoadId": "rs_blvd_1",
+      "setbackMeters": 0.0,
+      "entryPointsXZ": [
+        {
+          "x": -28.0,
+          "y": 84.0
+        },
+        {
+          "x": -43.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "buildingFootprints": [
+    {
+      "id": "fp_DT-T1",
+      "polygonXZ": [
+        {
+          "x": -88.0,
+          "y": 128.0
+        },
+        {
+          "x": -32.0,
+          "y": 128.0
+        },
+        {
+          "x": -32.0,
+          "y": 198.0
+        },
+        {
+          "x": -88.0,
+          "y": 198.0
+        }
+      ],
+      "centroidXZ": {
+        "x": -60.0,
+        "y": 163.0
+      },
+      "boundingRectXZ": {
+        "minX": -88.0,
+        "minZ": 128.0,
+        "maxX": -32.0,
+        "maxZ": 198.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_DT-O1",
+      "polygonXZ": [
+        {
+          "x": -26.0,
+          "y": 130.0
+        },
+        {
+          "x": 2.0,
+          "y": 130.0
+        },
+        {
+          "x": 2.0,
+          "y": 224.0
+        },
+        {
+          "x": -26.0,
+          "y": 224.0
+        }
+      ],
+      "centroidXZ": {
+        "x": -12.0,
+        "y": 177.0
+      },
+      "boundingRectXZ": {
+        "minX": -26.0,
+        "minZ": 130.0,
+        "maxX": 2.0,
+        "maxZ": 224.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "DT-T1",
+      "parcelId": "pcl_DT-T1",
+      "category": 0,
+      "footprintId": "fp_DT-T1",
+      "primaryChunkKey": "chk_07_08",
+      "heightM": 95.0,
+      "podiumHeightM": 10.0,
+      "floors": 26,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_glass_tower_a",
+      "variantSeed": 1000,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": -88.0,
+          "minZ": 128.0,
+          "maxX": -32.0,
+          "maxZ": 198.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "DT-O1",
+      "parcelId": "pcl_DT-O1",
+      "category": 1,
+      "footprintId": "fp_DT-O1",
+      "primaryChunkKey": "chk_07_08",
+      "heightM": 54.0,
+      "podiumHeightM": 6.0,
+      "floors": 14,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_office_modern_a",
+      "variantSeed": 1017,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": -26.0,
+          "minZ": 130.0,
+          "maxX": 2.0,
+          "maxZ": 224.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    }
+  ],
+  "publicSpaces": [
+    {
+      "id": "ps_civic_fountain_plaza",
+      "districtId": "C_Commercial",
+      "parcelId": "pcl_ps_civic_fountain_plaza",
+      "spaceType": 0,
+      "polygonXZ": [
+        {
+          "x": -92.0,
+          "y": 0.0
+        },
+        {
+          "x": 6.0,
+          "y": 0.0
+        },
+        {
+          "x": 6.0,
+          "y": 84.0
+        },
+        {
+          "x": -92.0,
+          "y": 84.0
+        }
+      ],
+      "surfaceElevationY": 2.65,
+      "minWalkwayClearanceM": 3.0,
+      "anchorPoints": [
+        {
+          "tag": "Spawn_Player",
+          "posXYZ": {
+            "x": -43.0,
+            "y": 2.65,
+            "z": 16.0
+          },
+          "rotYDeg": 0.0
+        },
+        {
+          "tag": "Spawn_HeroVehicle",
+          "posXYZ": {
+            "x": -28.0,
+            "y": 2.5,
+            "z": 90.0
+          },
+          "rotYDeg": 90.0
+        }
+      ]
+    }
+  ],
+  "parkingAreas": [
+    {
+      "id": "pk_hero_layby",
+      "kind": 3,
+      "polygonXZ": [
+        {
+          "x": -38.0,
+          "y": 88.5
+        },
+        {
+          "x": -18.0,
+          "y": 88.5
+        },
+        {
+          "x": -18.0,
+          "y": 91.5
+        },
+        {
+          "x": -38.0,
+          "y": 91.5
+        }
+      ],
+      "stallCount": 2,
+      "stallWidthM": 3.0,
+      "stallLengthM": 6.0,
+      "accessRoadId": "rs_blvd_1",
+      "anchorSpawnTag": "Spawn_HeroVehicle"
+    }
+  ],
+  "vegetation": [
+    {
+      "id": "veg_palm_01",
+      "districtId": "C_Commercial",
+      "species": 0,
+      "posXYZ": {
+        "x": -70.0,
+        "y": 2.65,
+        "z": 22.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_0",
+      "chunkKey": "chk_07_08"
+    },
+    {
+      "id": "veg_palm_02",
+      "districtId": "C_Commercial",
+      "species": 0,
+      "posXYZ": {
+        "x": -70.0,
+        "y": 2.65,
+        "z": 62.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_0",
+      "chunkKey": "chk_07_08"
+    },
+    {
+      "id": "veg_palm_03",
+      "districtId": "C_Commercial",
+      "species": 0,
+      "posXYZ": {
+        "x": -16.0,
+        "y": 2.65,
+        "z": 22.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_0",
+      "chunkKey": "chk_07_08"
+    },
+    {
+      "id": "veg_palm_04",
+      "districtId": "C_Commercial",
+      "species": 0,
+      "posXYZ": {
+        "x": -16.0,
+        "y": 2.65,
+        "z": 62.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_0",
+      "chunkKey": "chk_07_08"
+    }
+  ],
+  "streamPriority": 1,
+  "hlodProxyKeys": [
+    "hlod1_chk_07_08",
+    "hlod2_chk_07_08"
+  ]
+}

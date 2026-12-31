@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "1.1.0",
+  "cx": 7,
+  "cz": 9,
+  "chunkKey": "chk_07_09",
+  "boundsXZ": {
+    "minX": -256.0,
+    "minZ": 256.0,
+    "maxX": 0.0,
+    "maxZ": 512.0
+  },
+  "districtIds": [
+    "A_Downtown"
+  ],
+  "clippedRoadSlices": [],
+  "intersections": [],
+  "roundabouts": [],
+  "parcels": [
+    {
+      "id": "pcl_DT-T3",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_7_9",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": -87.5,
+          "y": 264.5
+        },
+        {
+          "x": -10.5,
+          "y": 264.5
+        },
+        {
+          "x": -10.5,
+          "y": 337.5
+        },
+        {
+          "x": -87.5,
+          "y": 337.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": -49.0,
+          "y": 266.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_DT-Podium",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_7_9",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": -83.5,
+          "y": 342.5
+        },
+        {
+          "x": -2.5,
+          "y": 342.5
+        },
+        {
+          "x": -2.5,
+          "y": 389.5
+        },
+        {
+          "x": -83.5,
+          "y": 389.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": -43.0,
+          "y": 344.0
+        }
+      ]
+    }
+  ],
+  "buildingFootprints": [
+    {
+      "id": "fp_DT-T3",
+      "polygonXZ": [
+        {
+          "x": -86.0,
+          "y": 266.0
+        },
+        {
+          "x": -12.0,
+          "y": 266.0
+        },
+        {
+          "x": -12.0,
+          "y": 336.0
+        },
+        {
+          "x": -86.0,
+          "y": 336.0
+        }
+      ],
+      "centroidXZ": {
+        "x": -49.0,
+        "y": 301.0
+      },
+      "boundingRectXZ": {
+        "minX": -86.0,
+        "minZ": 266.0,
+        "maxX": -12.0,
+        "maxZ": 336.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_DT-Podium",
+      "polygonXZ": [
+        {
+          "x": -82.0,
+          "y": 344.0
+        },
+        {
+          "x": -4.0,
+          "y": 344.0
+        },
+        {
+          "x": -4.0,
+          "y": 388.0
+        },
+        {
+          "x": -82.0,
+          "y": 388.0
+        }
+      ],
+      "centroidXZ": {
+        "x": -43.0,
+        "y": 366.0
+      },
+      "boundingRectXZ": {
+        "minX": -82.0,
+        "minZ": 344.0,
+        "maxX": -4.0,
+        "maxZ": 388.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "DT-T3",
+      "parcelId": "pcl_DT-T3",
+      "category": 0,
+      "footprintId": "fp_DT-T3",
+      "primaryChunkKey": "chk_07_09",
+      "heightM": 135.0,
+      "podiumHeightM": 12.0,
+      "floors": 36,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_glass_tower_c",
+      "variantSeed": 1085,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": -86.0,
+          "minZ": 266.0,
+          "maxX": -12.0,
+          "maxZ": 336.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "DT-Podium",
+      "parcelId": "pcl_DT-Podium",
+      "category": 5,
+      "footprintId": "fp_DT-Podium",
+      "primaryChunkKey": "chk_07_09",
+      "heightM": 22.0,
+      "podiumHeightM": 6.0,
+      "floors": 5,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_retail_podium",
+      "variantSeed": 1102,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": -82.0,
+          "minZ": 344.0,
+          "maxX": -4.0,
+          "maxZ": 388.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    }
+  ],
+  "publicSpaces": [],
+  "parkingAreas": [],
+  "vegetation": [],
+  "streamPriority": 1,
+  "hlodProxyKeys": [
+    "hlod1_chk_07_09",
+    "hlod2_chk_07_09"
+  ]
+}

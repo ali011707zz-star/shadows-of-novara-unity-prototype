@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "1.1.0",
+  "routes": [
+    {
+      "id": "tr_blvd_eb_1",
+      "roadSegmentId": "rs_blvd_1",
+      "laneIndex": 0,
+      "direction": 1,
+      "waypoints": [
+        {
+          "x": -100.0,
+          "y": 2.5,
+          "z": 96.75
+        },
+        {
+          "x": -28.0,
+          "y": 2.5,
+          "z": 96.75
+        },
+        {
+          "x": 4.0,
+          "y": 2.5,
+          "z": 96.75
+        }
+      ],
+      "speedLimitKmh": 70,
+      "nextRouteIds": [
+        "tr_blvd_eb_2"
+      ],
+      "stopAtIntersectionId": "int_dtw_blvd"
+    },
+    {
+      "id": "tr_blvd_eb_2",
+      "roadSegmentId": "rs_blvd_2",
+      "laneIndex": 0,
+      "direction": 1,
+      "waypoints": [
+        {
+          "x": 32.0,
+          "y": 2.5,
+          "z": 96.75
+        },
+        {
+          "x": 110.0,
+          "y": 2.5,
+          "z": 96.75
+        },
+        {
+          "x": 184.0,
+          "y": 2.5,
+          "z": 96.75
+        }
+      ],
+      "speedLimitKmh": 70,
+      "nextRouteIds": [
+        "tr_rb_ccw"
+      ],
+      "stopAtIntersectionId": "int_rb_civic"
+    },
+    {
+      "id": "tr_rb_ccw",
+      "roadSegmentId": "rs_civic_2",
+      "laneIndex": 0,
+      "direction": 1,
+      "waypoints": [
+        {
+          "x": 188.5,
+          "y": 2.5,
+          "z": 100.0
+        },
+        {
+          "x": 200.0,
+          "y": 2.5,
+          "z": 88.5
+        },
+        {
+          "x": 211.5,
+          "y": 2.5,
+          "z": 100.0
+        },
+        {
+          "x": 200.0,
+          "y": 2.5,
+          "z": 111.5
+        }
+      ],
+      "speedLimitKmh": 30,
+      "nextRouteIds": [
+        "tr_blvd_eb_3",
+        "tr_civic_nb"
+      ],
+      "stopAtIntersectionId": ""
+    },
+    {
+      "id": "tr_blvd_eb_3",
+      "roadSegmentId": "rs_blvd_3",
+      "laneIndex": 0,
+      "direction": 1,
+      "waypoints": [
+        {
+          "x": 216.0,
+          "y": 2.5,
+          "z": 96.75
+        },
+        {
+          "x": 295.0,
+          "y": 2.5,
+          "z": 96.75
+        }
+      ],
+      "speedLimitKmh": 70,
+      "nextRouteIds": [
+        "tr_locx_nb"
+      ],
+      "stopAtIntersectionId": "int_loc_blvd"
+    },
+    {
+      "id": "tr_civic_nb",
+      "roadSegmentId": "rs_civic_2",
+      "laneIndex": 0,
+      "direction": 1,
+      "waypoints": [
+        {
+          "x": 202.375,
+          "y": 2.5,
+          "z": 116.0
+        },
+        {
+          "x": 202.375,
+          "y": 2.5,
+          "z": 235.0
+        }
+      ],
+      "speedLimitKmh": 50,
+      "nextRouteIds": [
+        "tr_locz_wb"
+      ],
+      "stopAtIntersectionId": "int_civic_loc"
+    },
+    {
+      "id": "tr_locx_nb",
+      "roadSegmentId": "rs_locx_2",
+      "laneIndex": 0,
+      "direction": 1,
+      "waypoints": [
+        {
+          "x": 306.5,
+          "y": 2.5,
+          "z": 110.0
+        },
+        {
+          "x": 306.5,
+          "y": 2.5,
+          "z": 236.0
+        }
+      ],
+      "speedLimitKmh": 35,
+      "nextRouteIds": [
+        "tr_locz_wb"
+      ],
+      "stopAtIntersectionId": "int_loc_cross"
+    },
+    {
+      "id": "tr_locz_wb",
+      "roadSegmentId": "rs_locz_2",
+      "laneIndex": 0,
+      "direction": -1,
+      "waypoints": [
+        {
+          "x": 190.0,
+          "y": 2.5,
+          "z": 246.5
+        },
+        {
+          "x": 27.0,
+          "y": 2.5,
+          "z": 246.5
+        }
+      ],
+      "speedLimitKmh": 35,
+      "nextRouteIds": [
+        "tr_dtw_sb"
+      ],
+      "stopAtIntersectionId": "int_dtw_loc"
+    },
+    {
+      "id": "tr_dtw_sb",
+      "roadSegmentId": "rs_dtw_3",
+      "laneIndex": 0,
+      "direction": -1,
+      "waypoints": [
+        {
+          "x": 16.375,
+          "y": 2.5,
+          "z": 236.0
+        },
+        {
+          "x": 16.375,
+          "y": 2.5,
+          "z": 114.0
+        }
+      ],
+      "speedLimitKmh": 45,
+      "nextRouteIds": [
+        "tr_blvd_eb_2"
+      ],
+      "stopAtIntersectionId": "int_dtw_blvd"
+    }
+  ]
+}

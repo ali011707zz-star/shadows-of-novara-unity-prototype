@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "1.1.0",
+  "cx": 7,
+  "cz": 7,
+  "chunkKey": "chk_07_07",
+  "boundsXZ": {
+    "minX": -256.0,
+    "minZ": -256.0,
+    "maxX": 0.0,
+    "maxZ": 0.0
+  },
+  "districtIds": [
+    "C_Commercial"
+  ],
+  "clippedRoadSlices": [
+    {
+      "roadSegmentId": "rs_souq_1",
+      "startPointXZ": {
+        "x": -100.0,
+        "y": -5.0
+      },
+      "endPointXZ": {
+        "x": 0.0,
+        "y": -5.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 100.0
+    }
+  ],
+  "intersections": [
+    {
+      "id": "int_souq_west",
+      "centerXYZ": {
+        "x": -100.0,
+        "y": 2.5,
+        "z": -5.0
+      },
+      "type": 6,
+      "controlType": 0,
+      "outerRadiusM": 4.0,
+      "clearanceEnvelopeM": 4.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_souq_1"
+      ],
+      "crosswalkRoadIds": []
+    }
+  ],
+  "roundabouts": [],
+  "parcels": [
+    {
+      "id": "pcl_CM-R1",
+      "districtId": "C_Commercial",
+      "blockId": "blk_C_Commercial_7_7",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": -89.5,
+          "y": -89.5
+        },
+        {
+          "x": -40.5,
+          "y": -89.5
+        },
+        {
+          "x": -40.5,
+          "y": -16.5
+        },
+        {
+          "x": -89.5,
+          "y": -16.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": -65.0,
+          "y": -88.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_CM-R2",
+      "districtId": "C_Commercial",
+      "blockId": "blk_C_Commercial_7_7",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": -37.5,
+          "y": -89.5
+        },
+        {
+          "x": 5.5,
+          "y": -89.5
+        },
+        {
+          "x": 5.5,
+          "y": -16.5
+        },
+        {
+          "x": -37.5,
+          "y": -16.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": -16.0,
+          "y": -88.0
+        }
+      ]
+    }
+  ],
+  "buildingFootprints": [
+    {
+      "id": "fp_CM-R1",
+      "polygonXZ": [
+        {
+          "x": -88.0,
+          "y": -88.0
+        },
+        {
+          "x": -42.0,
+          "y": -88.0
+        },
+        {
+          "x": -42.0,
+          "y": -18.0
+        },
+        {
+          "x": -88.0,
+          "y": -18.0
+        }
+      ],
+      "centroidXZ": {
+        "x": -65.0,
+        "y": -53.0
+      },
+      "boundingRectXZ": {
+        "minX": -88.0,
+        "minZ": -88.0,
+        "maxX": -42.0,
+        "maxZ": -18.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_CM-R2",
+      "polygonXZ": [
+        {
+          "x": -36.0,
+          "y": -88.0
+        },
+        {
+          "x": 4.0,
+          "y": -88.0
+        },
+        {
+          "x": 4.0,
+          "y": -18.0
+        },
+        {
+          "x": -36.0,
+          "y": -18.0
+        }
+      ],
+      "centroidXZ": {
+        "x": -16.0,
+        "y": -53.0
+      },
+      "boundingRectXZ": {
+        "minX": -36.0,
+        "minZ": -88.0,
+        "maxX": 4.0,
+        "maxZ": -18.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "CM-R1",
+      "parcelId": "pcl_CM-R1",
+      "category": 5,
+      "footprintId": "fp_CM-R1",
+      "primaryChunkKey": "chk_07_07",
+      "heightM": 18.0,
+      "podiumHeightM": 4.0,
+      "floors": 4,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_retail_block_a",
+      "variantSeed": 1153,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": -88.0,
+          "minZ": -88.0,
+          "maxX": -42.0,
+          "maxZ": -18.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "CM-R2",
+      "parcelId": "pcl_CM-R2",
+      "category": 5,
+      "footprintId": "fp_CM-R2",
+      "primaryChunkKey": "chk_07_07",
+      "heightM": 22.0,
+      "podiumHeightM": 5.0,
+      "floors": 5,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_retail_block_b",
+      "variantSeed": 1170,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": -36.0,
+          "minZ": -88.0,
+          "maxX": 4.0,
+          "maxZ": -18.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    }
+  ],
+  "publicSpaces": [],
+  "parkingAreas": [],
+  "vegetation": [],
+  "streamPriority": 1,
+  "hlodProxyKeys": [
+    "hlod1_chk_07_07",
+    "hlod2_chk_07_07"
+  ]
+}

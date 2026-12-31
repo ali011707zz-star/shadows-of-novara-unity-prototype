@@ -1,0 +1,449 @@
+{
+  "schemaVersion": "1.1.0",
+  "cx": 9,
+  "cz": 7,
+  "chunkKey": "chk_09_07",
+  "boundsXZ": {
+    "minX": 256.0,
+    "minZ": -256.0,
+    "maxX": 512.0,
+    "maxZ": 0.0
+  },
+  "districtIds": [
+    "B_Residential"
+  ],
+  "clippedRoadSlices": [
+    {
+      "roadSegmentId": "rs_locx_1",
+      "startPointXZ": {
+        "x": 305.0,
+        "y": -100.0
+      },
+      "endPointXZ": {
+        "x": 305.0,
+        "y": 0.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 100.0
+    }
+  ],
+  "intersections": [
+    {
+      "id": "int_loc_south",
+      "centerXYZ": {
+        "x": 305.0,
+        "y": 2.5,
+        "z": -100.0
+      },
+      "type": 0,
+      "controlType": 0,
+      "outerRadiusM": 6.0,
+      "clearanceEnvelopeM": 6.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_locx_1"
+      ],
+      "crosswalkRoadIds": []
+    }
+  ],
+  "roundabouts": [],
+  "parcels": [
+    {
+      "id": "pcl_RS-V1",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_9_7",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 320.5,
+          "y": -87.5
+        },
+        {
+          "x": 355.5,
+          "y": -87.5
+        },
+        {
+          "x": 355.5,
+          "y": -46.5
+        },
+        {
+          "x": 320.5,
+          "y": -46.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 338.0,
+          "y": -86.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_RS-V2",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_9_7",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 358.5,
+          "y": -87.5
+        },
+        {
+          "x": 393.5,
+          "y": -87.5
+        },
+        {
+          "x": 393.5,
+          "y": -46.5
+        },
+        {
+          "x": 358.5,
+          "y": -46.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 376.0,
+          "y": -86.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_RS-V3",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_9_7",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 320.5,
+          "y": -37.5
+        },
+        {
+          "x": 355.5,
+          "y": -37.5
+        },
+        {
+          "x": 355.5,
+          "y": 5.5
+        },
+        {
+          "x": 320.5,
+          "y": 5.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 338.0,
+          "y": -36.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_RS-V4",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_9_7",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 358.5,
+          "y": -37.5
+        },
+        {
+          "x": 393.5,
+          "y": -37.5
+        },
+        {
+          "x": 393.5,
+          "y": 5.5
+        },
+        {
+          "x": 358.5,
+          "y": 5.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 376.0,
+          "y": -36.0
+        }
+      ]
+    }
+  ],
+  "buildingFootprints": [
+    {
+      "id": "fp_RS-V1",
+      "polygonXZ": [
+        {
+          "x": 322.0,
+          "y": -86.0
+        },
+        {
+          "x": 354.0,
+          "y": -86.0
+        },
+        {
+          "x": 354.0,
+          "y": -48.0
+        },
+        {
+          "x": 322.0,
+          "y": -48.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 338.0,
+        "y": -67.0
+      },
+      "boundingRectXZ": {
+        "minX": 322.0,
+        "minZ": -86.0,
+        "maxX": 354.0,
+        "maxZ": -48.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_RS-V2",
+      "polygonXZ": [
+        {
+          "x": 360.0,
+          "y": -86.0
+        },
+        {
+          "x": 392.0,
+          "y": -86.0
+        },
+        {
+          "x": 392.0,
+          "y": -48.0
+        },
+        {
+          "x": 360.0,
+          "y": -48.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 376.0,
+        "y": -67.0
+      },
+      "boundingRectXZ": {
+        "minX": 360.0,
+        "minZ": -86.0,
+        "maxX": 392.0,
+        "maxZ": -48.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_RS-V3",
+      "polygonXZ": [
+        {
+          "x": 322.0,
+          "y": -36.0
+        },
+        {
+          "x": 354.0,
+          "y": -36.0
+        },
+        {
+          "x": 354.0,
+          "y": 4.0
+        },
+        {
+          "x": 322.0,
+          "y": 4.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 338.0,
+        "y": -16.0
+      },
+      "boundingRectXZ": {
+        "minX": 322.0,
+        "minZ": -36.0,
+        "maxX": 354.0,
+        "maxZ": 4.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_RS-V4",
+      "polygonXZ": [
+        {
+          "x": 360.0,
+          "y": -36.0
+        },
+        {
+          "x": 392.0,
+          "y": -36.0
+        },
+        {
+          "x": 392.0,
+          "y": 4.0
+        },
+        {
+          "x": 360.0,
+          "y": 4.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 376.0,
+        "y": -16.0
+      },
+      "boundingRectXZ": {
+        "minX": 360.0,
+        "minZ": -36.0,
+        "maxX": 392.0,
+        "maxZ": 4.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "RS-V1",
+      "parcelId": "pcl_RS-V1",
+      "category": 4,
+      "footprintId": "fp_RS-V1",
+      "primaryChunkKey": "chk_09_07",
+      "heightM": 8.0,
+      "podiumHeightM": 0.0,
+      "floors": 2,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_villa_a",
+      "variantSeed": 1323,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 322.0,
+          "minZ": -86.0,
+          "maxX": 354.0,
+          "maxZ": -48.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "RS-V2",
+      "parcelId": "pcl_RS-V2",
+      "category": 4,
+      "footprintId": "fp_RS-V2",
+      "primaryChunkKey": "chk_09_07",
+      "heightM": 9.0,
+      "podiumHeightM": 0.0,
+      "floors": 2,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_villa_b",
+      "variantSeed": 1340,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 360.0,
+          "minZ": -86.0,
+          "maxX": 392.0,
+          "maxZ": -48.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "RS-V3",
+      "parcelId": "pcl_RS-V3",
+      "category": 4,
+      "footprintId": "fp_RS-V3",
+      "primaryChunkKey": "chk_09_07",
+      "heightM": 8.0,
+      "podiumHeightM": 0.0,
+      "floors": 2,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_villa_a",
+      "variantSeed": 1357,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 322.0,
+          "minZ": -36.0,
+          "maxX": 354.0,
+          "maxZ": 4.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "RS-V4",
+      "parcelId": "pcl_RS-V4",
+      "category": 4,
+      "footprintId": "fp_RS-V4",
+      "primaryChunkKey": "chk_09_07",
+      "heightM": 9.0,
+      "podiumHeightM": 0.0,
+      "floors": 2,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_villa_b",
+      "variantSeed": 1374,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 360.0,
+          "minZ": -36.0,
+          "maxX": 392.0,
+          "maxZ": 4.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    }
+  ],
+  "publicSpaces": [],
+  "parkingAreas": [],
+  "vegetation": [],
+  "streamPriority": 1,
+  "hlodProxyKeys": [
+    "hlod1_chk_09_07",
+    "hlod2_chk_09_07"
+  ]
+}
