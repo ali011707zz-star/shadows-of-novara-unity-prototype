@@ -212,12 +212,16 @@ namespace Novara.City
                 0.22f, 0.12f, skylineAlbedo, null, Vector2.one, skylineEmission);
             var matGround = AssetGroundingUtility.CreateUrpLitMaterial(
                 "Mat_Slice_DesertApron",
-                groundAlbedo != null ? Color.white : new Color(0.78f, 0.71f, 0.60f),
+                groundAlbedo != null ? new Color(0.50f, 0.45f, 0.37f) : new Color(0.58f, 0.52f, 0.44f),
                 0.06f, 0f, groundAlbedo, null, new Vector2(128f, 128f));
+            var matUrbanDeck = AssetGroundingUtility.CreateUrpLitMaterial(
+                "Mat_Slice_UrbanDeck",
+                plazaAlbedo != null ? new Color(0.62f, 0.60f, 0.56f) : new Color(0.58f, 0.56f, 0.52f),
+                0.14f, 0f, plazaAlbedo, pavingNormal, new Vector2(80f, 80f));
             var matPlaza = AssetGroundingUtility.CreateUrpLitMaterial(
                 "Mat_Slice_Plaza",
-                plazaAlbedo != null ? new Color(0.98f, 0.96f, 0.92f) : new Color(0.86f, 0.82f, 0.74f),
-                0.22f, 0f, plazaAlbedo, pavingNormal, Vector2.one);
+                plazaAlbedo != null ? new Color(0.76f, 0.74f, 0.69f) : new Color(0.72f, 0.69f, 0.63f),
+                0.20f, 0f, plazaAlbedo, pavingNormal, Vector2.one);
 
             // Crisp batched architectural facade materials (real-world meter UVs!)
             var matModGlass = AssetGroundingUtility.CreateUrpLitMaterial(
@@ -241,7 +245,7 @@ namespace Novara.City
                 parkingFacadeAlbedo != null ? Color.white : new Color(0.66f, 0.65f, 0.62f),
                 0.16f, 0.06f, parkingFacadeAlbedo, null, Vector2.one, parkingFacadeEmission);
             var matStoneTrim = AssetGroundingUtility.CreateUrpLitMaterial(
-                "Mat_Mod_StoneTrim", new Color(0.84f, 0.79f, 0.71f), 0.22f, 0.04f);
+                "Mat_Mod_StoneTrim", new Color(0.76f, 0.72f, 0.64f), 0.22f, 0.04f);
             var matRoofDark = AssetGroundingUtility.CreateUrpLitMaterial(
                 "Mat_Mod_RoofDark", new Color(0.30f, 0.32f, 0.35f), 0.16f, 0.18f);
             var matBeacon = AssetGroundingUtility.CreateUrpLitMaterial(
@@ -259,8 +263,9 @@ namespace Novara.City
             _nightWindowMaterials.Add(matBeacon);
             _lampBulbMaterials.Add(matBulb);
 
-            // 1. Vast wind-rippled desert ground apron (1800x1800m, zero world cliff)
+            // 1. Vast muted desert ground apron (1800x1800m, zero world cliff) + continuous urban stone deck inside the 500x500m city (Y=2.48 < RoadY=2.50!)
             BuildFlatBox("Slice_GroundApron", transform, new Vector3(150f, 2.39f, 150f), new Vector3(1800f, 0.10f, 1800f), matGround, gndLayer, true);
+            BuildFlatBox("Slice_UrbanDeck", transform, new Vector3(150f, 2.43f, 150f), new Vector3(500f, 0.10f, 500f), matUrbanDeck, swLayer, true);
 
             // 2. Pure-C# roads, tight intersections, corner sidewalks, roundabout, parcel aprons, villa walls, barriers, HLOD3 skyline
             CitySliceMeshBundle bundle = CityRoadMeshBuilder.Build(_manifest, chunkArr);
@@ -446,8 +451,8 @@ namespace Novara.City
                 {
                     foreach (var cb in b.collisionBounds)
                     {
-                        float wingH = Mathf.Min(h, 6.2f);
-                        AddFacadeBox(mShop, cb.minX, baseY, cb.minZ, cb.maxX, baseY + wingH, cb.maxZ, 16f, 6f);
+                        float wingH = Mathf.Min(h, 5.4f);
+                        AddFacadeBox(mShop, cb.minX, baseY, cb.minZ, cb.maxX, baseY + wingH, cb.maxZ, 16f, wingH);
                         AddParapetAndRoof(mStone, mRoof, cb.minX, cb.minZ, cb.maxX, cb.maxZ, baseY + wingH, 0.55f);
                         // Projecting bronze pergola / sun canopy overhang
                         AddBoxSolid(mRoof, cb.minX - 1.2f, baseY + 4.3f, cb.minZ - 1.2f, cb.maxX + 1.2f, baseY + 4.6f, cb.maxZ + 1.2f, 0.2f);
@@ -536,16 +541,19 @@ namespace Novara.City
                     continue;
                 }
 
-                // 6. Twin Luxury Spire Hotel (DT-SpireHotel 136x68x48) — grand podium + twin glass towers + sky-bridge!
+                // 6. Twin Luxury Spire Hotel (DT-SpireHotel 136x68x48) — single-story retail podium + glass mezzanine + twin towers + sky-bridge!
                 if (b.id == "DT-SpireHotel")
                 {
                     float minX = cx - w * 0.5f, maxX = cx + w * 0.5f;
                     float minZ = cz - d * 0.5f, maxZ = cz + d * 0.5f;
-                    const float podH = 7.5f;
-                    AddFacadeBox(mShop, minX, baseY, minZ, maxX, baseY + podH, maxZ, 16f, 6f);
-                    AddBoxSolid(mStone, minX - 0.6f, baseY + podH, minZ - 0.6f, maxX + 0.6f, baseY + podH + 1.0f, maxZ + 0.6f, 0.1f);
-                    float yPod = baseY + podH + 1.0f;
-                    float towerH = h - podH - 1.0f;
+                    const float shopH = 5.2f;
+                    const float mezH = 3.2f;
+                    AddFacadeBox(mShop, minX, baseY, minZ, maxX, baseY + shopH, maxZ, 16f, shopH);
+                    AddBoxSolid(mStone, minX - 0.5f, baseY + shopH, minZ - 0.5f, maxX + 0.5f, baseY + shopH + 0.6f, maxZ + 0.5f, 0.1f);
+                    AddFacadeBox(mGlass, minX + 0.4f, baseY + shopH + 0.6f, minZ + 0.4f, maxX - 0.4f, baseY + shopH + 0.6f + mezH, maxZ - 0.4f, 16f, 24f);
+                    AddBoxSolid(mStone, minX - 0.6f, baseY + shopH + 0.6f + mezH, minZ - 0.6f, maxX + 0.6f, baseY + shopH + 1.4f + mezH, maxZ + 0.6f, 0.1f);
+                    float yPod = baseY + shopH + 1.4f + mezH;
+                    float towerH = h - (shopH + 1.4f + mezH);
                     // Twin sleek glass wings leaving grand sunlit center atrium
                     AddSteppedGlassTower(mGlass, mStone, mRoof, mBeacon, minX + 6f, minZ + 5f, cx - 10f, maxZ - 5f, yPod, towerH);
                     AddSteppedGlassTower(mGlass, mStone, mRoof, mBeacon, cx + 10f, minZ + 5f, maxX - 6f, maxZ - 5f, yPod, towerH + 8f);
@@ -555,15 +563,23 @@ namespace Novara.City
                     continue;
                 }
 
-                // 7. Downtown Hero Skyscrapers (DT-T1..T4): crisp Shopfront Podium + uniformly-scaled curved Dubai GLB tower!
+                // 7. Downtown Hero Skyscrapers (DT-T1..T4): single-story Shopfront + Glass Mezzanine Podium + uniformly-scaled solid Dubai GLB tower!
                 if (b.category == (int)BuildingCategory.Skyscraper)
                 {
                     float minX = cx - w * 0.5f, maxX = cx + w * 0.5f;
                     float minZ = cz - d * 0.5f, maxZ = cz + d * 0.5f;
                     float podH = Mathf.Clamp(b.podiumHeightM, 6.0f, 10.5f);
-                    AddFacadeBox(mShop, minX, baseY, minZ, maxX, baseY + podH, maxZ, 16f, 6f);
-                    AddBoxSolid(mStone, minX - 0.6f, baseY + podH, minZ - 0.6f, maxX + 0.6f, baseY + podH + 1.0f, maxZ + 0.6f, 0.1f);
-                    float yPod = baseY + podH + 1.0f;
+                    const float shopH = 5.2f;
+                    AddFacadeBox(mShop, minX, baseY, minZ, maxX, baseY + shopH, maxZ, 16f, shopH);
+                    AddBoxSolid(mStone, minX - 0.45f, baseY + shopH, minZ - 0.45f, maxX + 0.45f, baseY + shopH + 0.6f, maxZ + 0.45f, 0.1f);
+                    float yPod = baseY + shopH + 0.6f;
+                    float mezH = podH - shopH;
+                    if (mezH >= 1.2f)
+                    {
+                        AddFacadeBox(mGlass, minX + 0.4f, yPod, minZ + 0.4f, maxX - 0.4f, yPod + mezH, maxZ - 0.4f, 16f, 24f);
+                        AddBoxSolid(mStone, minX - 0.5f, yPod + mezH, minZ - 0.5f, maxX + 0.5f, yPod + mezH + 0.7f, maxZ + 0.5f, 0.1f);
+                        yPod += mezH + 0.7f;
+                    }
 
                     GameObject prefab = FindKitPrefab(b.modularKitId);
                     if (prefab != null)
@@ -573,13 +589,13 @@ namespace Novara.City
                         inst.transform.position = new Vector3(cx, yPod, cz);
                         inst.transform.rotation = Quaternion.Euler(0f, b.rotYDeg, 0f);
                         // STRICT uniform horizontal scaling (zero stretching distortion!)
-                        FitUniformFootprintNoStretch(inst, w * 0.84f, h - podH, d * 0.84f, yPod);
+                        FitUniformFootprintNoStretch(inst, w * 0.84f, h - (yPod - baseY), d * 0.84f, yPod);
                         AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(
                             inst, _nightWindowMaterials, Color.white, 0.16f, trimSmallShadows: true, materialCache: sharedCache);
                     }
                     else
                     {
-                        AddSteppedGlassTower(mGlass, mStone, mRoof, mBeacon, minX + 6f, minZ + 6f, maxX - 6f, maxZ - 6f, yPod, h - podH);
+                        AddSteppedGlassTower(mGlass, mStone, mRoof, mBeacon, minX + 6f, minZ + 6f, maxX - 6f, maxZ - 6f, yPod, h - (yPod - baseY));
                     }
                     continue;
                 }
@@ -588,11 +604,11 @@ namespace Novara.City
                 {
                     float minX = cx - w * 0.5f, maxX = cx + w * 0.5f;
                     float minZ = cz - d * 0.5f, maxZ = cz + d * 0.5f;
-                    float shopH = 5.6f;
-                    AddFacadeBox(mShop, minX, baseY, minZ, maxX, baseY + shopH, maxZ, 16f, 5.6f);
-                    AddBoxSolid(mStone, minX - 0.45f, baseY + shopH, minZ - 0.45f, maxX + 0.45f, baseY + shopH + 0.75f, maxZ + 0.45f, 0.1f);
-                    float yUpper = baseY + shopH + 0.75f;
-                    float remH = Mathf.Max(4.5f, h - shopH - 0.75f);
+                    float shopH = 5.2f;
+                    AddFacadeBox(mShop, minX, baseY, minZ, maxX, baseY + shopH, maxZ, 16f, shopH);
+                    AddBoxSolid(mStone, minX - 0.45f, baseY + shopH, minZ - 0.45f, maxX + 0.45f, baseY + shopH + 0.70f, maxZ + 0.45f, 0.1f);
+                    float yUpper = baseY + shopH + 0.70f;
+                    float remH = Mathf.Max(4.5f, h - shopH - 0.70f);
 
                     if (b.category == (int)BuildingCategory.Office)
                         AddSteppedGlassTower(mGlass, mStone, mRoof, mBeacon, minX + 1.5f, minZ + 1.5f, maxX - 1.5f, maxZ - 1.5f, yUpper, remH);
@@ -641,14 +657,19 @@ namespace Novara.City
                 root.layer = bldgLayer;
                 root.isStatic = true;
 
-                // Illuminated retail/lobby podium base around Novara Spire
+                // Illuminated single-story retail + glass atrium lobby podium base around Novara Spire
                 var pShop = new CoreMeshData();
+                var pGlass = new CoreMeshData();
                 var pStone = new CoreMeshData();
                 var pRoof = new CoreMeshData();
                 float hw = br.Width * 0.46f, hd = br.Depth * 0.46f;
-                AddFacadeBox(pShop, pivot.x - hw, lm.groundY, pivot.z - hd, pivot.x + hw, lm.groundY + 11f, pivot.z + hd, 16f, 6f);
+                const float shopH = 5.2f;
+                AddFacadeBox(pShop, pivot.x - hw, lm.groundY, pivot.z - hd, pivot.x + hw, lm.groundY + shopH, pivot.z + hd, 16f, shopH);
+                AddBoxSolid(pStone, pivot.x - hw - 0.5f, lm.groundY + shopH, pivot.z - hd - 0.5f, pivot.x + hw + 0.5f, lm.groundY + shopH + 0.6f, pivot.z + hd + 0.5f, 0.1f);
+                AddFacadeBox(pGlass, pivot.x - hw + 0.6f, lm.groundY + shopH + 0.6f, pivot.z - hd + 0.6f, pivot.x + hw - 0.6f, lm.groundY + 11f, pivot.z + hd - 0.6f, 16f, 24f);
                 AddParapetAndRoof(pStone, pRoof, pivot.x - hw, pivot.z - hd, pivot.x + hw, pivot.z + hd, lm.groundY + 11f, 1.2f);
                 BuildCoreMeshObject("NovaraSpire_PodiumShop", parent, pShop, matShop, bldgLayer, false, true);
+                BuildCoreMeshObject("NovaraSpire_PodiumGlass", parent, pGlass, matGlass, bldgLayer, false, true);
                 BuildCoreMeshObject("NovaraSpire_PodiumTrim", parent, pStone, matStone, bldgLayer, false, false);
                 BuildCoreMeshObject("NovaraSpire_PodiumRoof", parent, pRoof, matRoof, bldgLayer, false, false);
 
@@ -764,7 +785,6 @@ namespace Novara.City
                 var inst = Instantiate(carPrefab, holder.transform);
                 AssetGroundingUtility.FitHeightAndGround(inst, 1.48f, CityRoadMeshBuilder.RoadY);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(inst, null, Color.white, 0f, true, sharedCache);
-                AssetGroundingUtility.AttachContactShadow(holder.transform, contactShadowTex, 2.2f, 4.6f, 0.03f);
 
                 var col = holder.AddComponent<BoxCollider>();
                 col.center = new Vector3(0f, 0.72f, 0f);

@@ -329,7 +329,6 @@ namespace Novara.EditorTools
                             mats[m].SetFloat("_Smoothness", 0.20f);
                     }
                 }
-                AssetGroundingUtility.AttachContactShadow(go.transform, contactShadow, 0.95f, 0.95f, 0.025f);
                 var anim = vis.GetComponentInChildren<Animator>();
                 if (anim != null && animCtrl != null)
                     anim.runtimeAnimatorController = animCtrl;
@@ -376,7 +375,6 @@ namespace Novara.EditorTools
                     "Mat_HeroCar", new Color(0.10f, 0.24f, 0.44f), 0.82f, 0.72f);
                 Object.DestroyImmediate(body.GetComponent<Collider>());
             }
-            AssetGroundingUtility.AttachContactShadow(go.transform, contactShadow, 2.35f, 4.85f, 0.02f);
 
             var vc = go.AddComponent<Novara.Vehicles.VehicleController>();
             EditorUtility.SetDirty(vc);

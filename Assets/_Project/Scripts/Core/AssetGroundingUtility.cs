@@ -157,13 +157,13 @@ namespace Novara.Core
             else if (src.HasProperty("_Color")) baseCol = src.GetColor("_Color");
 
             string lower = dst.name.ToLowerInvariant();
-            bool srcTransparent = src.renderQueue >= 2900 || src.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")
-                || (src.HasProperty("_Surface") && src.GetFloat("_Surface") > 0.5f);
-            bool isClearGlass = (lower.Contains("glass") || lower.Contains("lens_smoke") || lower.Contains("pane_clear") || lower.Contains("reservoir"))
-                && !lower.Contains("tower") && !lower.Contains("dome") && !lower.Contains("marina");
-            if (srcTransparent || isClearGlass)
+            bool isOpaqueBuildingOrStdCar = lower.Contains("glasssilver") || lower.Contains("glassteal") || lower.Contains("shop_glass")
+                || lower.Contains("tower") || lower.Contains("dome") || lower.Contains("marina") || lower.Contains("bldg");
+            bool srcTransparent = !isOpaqueBuildingOrStdCar && (src.renderQueue >= 2900 || src.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")
+                || (src.HasProperty("_Surface") && src.GetFloat("_Surface") > 0.5f));
+            if (srcTransparent)
             {
-                baseCol.a = Mathf.Clamp(baseCol.a > 0.01f && baseCol.a < 0.99f ? baseCol.a : 0.28f, 0.16f, 0.55f);
+                baseCol.a = Mathf.Clamp(baseCol.a > 0.01f && baseCol.a < 0.99f ? baseCol.a : 0.30f, 0.18f, 0.55f);
                 if (dst.HasProperty("_Surface")) dst.SetFloat("_Surface", 1f);
                 if (dst.HasProperty("_Blend")) dst.SetFloat("_Blend", 0f);
                 if (dst.HasProperty("_ZWrite")) dst.SetFloat("_ZWrite", 0f);
@@ -178,6 +178,16 @@ namespace Novara.Core
             else
             {
                 baseCol.a = 1f;
+                if (dst.HasProperty("_Surface")) dst.SetFloat("_Surface", 0f);
+                if (dst.HasProperty("_ZWrite")) dst.SetFloat("_ZWrite", 1f);
+                dst.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                dst.renderQueue = (int)RenderQueue.Geometry;
+                // Keep opaque skyscraper/vehicle glass richly reflective
+                if (lower.Contains("glass"))
+                {
+                    if (dst.HasProperty("_Smoothness")) dst.SetFloat("_Smoothness", 0.86f);
+                    if (dst.HasProperty("_Metallic")) dst.SetFloat("_Metallic", 0.32f);
+                }
             }
             if (dst.HasProperty("_BaseColor")) dst.SetColor("_BaseColor", baseCol);
 
