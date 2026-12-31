@@ -55,26 +55,38 @@ namespace Novara.Vehicles
 
         private void Awake()
         {
-            _rb = GetComponent<Rigidbody>();
-            _rb.mass = 1480f;
-            _rb.linearDamping = 0.06f;
-            _rb.angularDamping = 0.45f;
-            _rb.centerOfMass = new Vector3(0f, -0.35f, 0.05f);
-            _rb.interpolation = RigidbodyInterpolation.Interpolate;
-
+            EnsurePhysics();
             EnsureAnchors();
             AutoBindNamedParts();
             EnsureWheelColliders();
             ConfigureHeadlights();
         }
 
+        private void EnsurePhysics()
+        {
+            if (_rb != null) return;
+            _rb = GetComponent<Rigidbody>();
+            if (_rb == null) return;
+            _rb.mass = 1480f;
+            _rb.linearDamping = 0.06f;
+            _rb.angularDamping = 0.45f;
+            _rb.centerOfMass = new Vector3(0f, -0.35f, 0.05f);
+            _rb.interpolation = RigidbodyInterpolation.Interpolate;
+        }
+
         public void Initialize(InputController input, AudioController audio, NovaraConfigAsset cfg)
         {
+            EnsurePhysics();
+            EnsureAnchors();
+            AutoBindNamedParts();
+            EnsureWheelColliders();
+            ConfigureHeadlights();
+
             _input = input;
             _audio = audio;
             if (cfg != null)
             {
-                _rb.mass = cfg.vehicleMassKg;
+                if (_rb != null) _rb.mass = cfg.vehicleMassKg;
                 maxMotorTorque = cfg.maxMotorTorqueNm;
                 maxBrakeTorque = cfg.maxBrakeTorqueNm;
                 maxSpeedKmh = cfg.maxSpeedKmh;
@@ -116,6 +128,8 @@ namespace Novara.Vehicles
 
         private void FixedUpdate()
         {
+            if (_rb == null) EnsurePhysics();
+            if (_rb == null) return;
             float fwdSpeed = Vector3.Dot(_rb.linearVelocity, transform.forward);
             float throttle = _playerInside && _input != null ? _input.VehicleThrottle : 0f;
             float brake = _playerInside && _input != null ? _input.VehicleBrake : 0f;

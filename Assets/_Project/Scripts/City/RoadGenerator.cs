@@ -59,13 +59,15 @@ namespace Novara.City
         {
             if (asphaltMaterial == null)
                 asphaltMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                    "Mat_Novara_Asphalt", new Color(0.18f, 0.19f, 0.21f), 0.22f, 0f,
-                    asphaltAlbedo, asphaltNormal, new Vector2(1f, 1f));
+                    "Mat_Novara_Asphalt",
+                    asphaltAlbedo != null ? new Color(0.86f, 0.87f, 0.90f) : new Color(0.30f, 0.31f, 0.34f),
+                    0.22f, 0f, asphaltAlbedo, asphaltNormal, new Vector2(1f, 1f));
 
             if (sidewalkMaterial == null)
                 sidewalkMaterial = AssetGroundingUtility.CreateUrpLitMaterial(
-                    "Mat_Novara_Sidewalk", new Color(0.76f, 0.72f, 0.65f), 0.18f, 0f,
-                    pavingAlbedo, pavingNormal, new Vector2(2f, 1f));
+                    "Mat_Novara_Sidewalk",
+                    pavingAlbedo != null ? new Color(0.95f, 0.93f, 0.89f) : new Color(0.76f, 0.72f, 0.65f),
+                    0.18f, 0f, pavingAlbedo, pavingNormal, new Vector2(2f, 1f));
 
             if (markingsMaterial == null)
                 markingsMaterial = AssetGroundingUtility.CreateUrpLitMaterial(

@@ -45,13 +45,17 @@ namespace Novara.Core
         private PerformanceMonitor _perf;
         private MobileHUD _hud;
         private CityLayoutData _layout;
+        private bool _initialized;
+        private readonly List<string> _startupErrors = new List<string>();
 
         public CityLayoutData Layout => _layout;
         public PlayerController Player => player;
         public VehicleController HeroVehicle => heroVehicle;
 
-        private void Awake()
+        private void Start()
         {
+            if (_initialized) return;
+            _initialized = true;
             _layout = new CityLayoutData();
 
             QualityTier startTier = Application.platform == RuntimePlatform.Android
@@ -65,8 +69,22 @@ namespace Novara.Core
                 AudioListener.volume = config.muteAudioOnStart ? 0f : config.masterVolume;
             }
 
-            EnsureCoreObjects();
+            TryInit("CoreObjects", EnsureCoreObjects);
             WireSystems(startTier);
+        }
+
+        private void TryInit(string label, System.Action step)
+        {
+            try
+            {
+                step?.Invoke();
+            }
+            catch (System.Exception ex)
+            {
+                string msg = $"{label}: {ex.GetType().Name} - {ex.Message}";
+                _startupErrors.Add(msg);
+                Debug.LogError($"[GameBootstrap] Startup step failed ({msg})\n{ex}");
+            }
         }
 
         private void Update()
@@ -154,28 +172,49 @@ namespace Novara.Core
 
         private void WireSystems(QualityTier startTier)
         {
-            player.Initialize(_input, mainCamera.transform, _audio, config);
-            heroVehicle.Initialize(_input, _audio, config);
+            TryInit("Player", () => { if (player != null) player.Initialize(_input, mainCamera != null ? mainCamera.transform : null, _audio, config); });
+            TryInit("HeroVehicle", () => { if (heroVehicle != null) heroVehicle.Initialize(_input, _audio, config); });
 
-            _footCam.Initialize(player.transform, _input);
-            _vehicleCam.Initialize(heroVehicle, _input, mainCamera);
-            _footCam.SetActive(true);
-            _vehicleCam.SetActive(false);
+            TryInit("FootCamera", () =>
+            {
+                if (_footCam != null && player != null)
+                {
+                    _footCam.Initialize(player.transform, _input);
+                    _footCam.SetActive(true);
+                }
+            });
+            TryInit("VehicleCamera", () =>
+            {
+                if (_vehicleCam != null && heroVehicle != null)
+                {
+                    _vehicleCam.Initialize(heroVehicle, _input, mainCamera);
+                    _vehicleCam.SetActive(false);
+                }
+            });
 
             QualityProfileSpec spec = LightingAndQualityProfiles.GetQualityProfile(startTier);
-            _traffic.Initialize(roadGenerator.SampledLoopCenterline, spec.MaxTrafficCars, _materialCache);
-            _peds.Initialize(spec.MaxPedestrians, _materialCache);
+            TryInit("Traffic", () => { if (_traffic != null && roadGenerator != null) _traffic.Initialize(roadGenerator.SampledLoopCenterline, spec.MaxTrafficCars, _materialCache); });
+            TryInit("Pedestrians", () => { if (_peds != null) _peds.Initialize(spec.MaxPedestrians, _materialCache); });
 
-            _lighting.Initialize(
-                sunLight, mainCamera.transform,
-                districtManager.StreetLampPositions,
-                buildingGenerator.NightWindowMaterials,
-                districtManager.LampBulbMaterials,
-                heroVehicle, config);
+            TryInit("Lighting", () =>
+            {
+                if (_lighting != null && mainCamera != null)
+                {
+                    _lighting.Initialize(
+                        sunLight, mainCamera.transform,
+                        districtManager != null ? districtManager.StreetLampPositions : null,
+                        buildingGenerator != null ? buildingGenerator.NightWindowMaterials : null,
+                        districtManager != null ? districtManager.LampBulbMaterials : null,
+                        heroVehicle, config);
+                }
+            });
 
-            _quality.Initialize(_lighting, _traffic, _peds, startTier);
-            _perf.Initialize(_lighting, _traffic, _peds);
-            _hud.Initialize(_input, player, heroVehicle, _vehicleCam, _lighting, _quality, _perf, arabicFont);
+            TryInit("Quality", () => { if (_quality != null) _quality.Initialize(_lighting, _traffic, _peds, startTier); });
+            TryInit("PerfMonitor", () => { if (_perf != null) _perf.Initialize(_lighting, _traffic, _peds); });
+
+            string errorSummary = _startupErrors.Count > 0 ? string.Join("\n", _startupErrors) : null;
+            if (_hud != null)
+                _hud.Initialize(_input, player, heroVehicle, _vehicleCam, _lighting, _quality, _perf, arabicFont, errorSummary);
         }
 
         private PlayerController SpawnPlayer()

@@ -16,20 +16,32 @@ namespace Novara.Audio
 
         private void Awake()
         {
-            _engineSrc = gameObject.AddComponent<AudioSource>();
-            _engineSrc.loop = true;
-            _engineSrc.playOnAwake = false;
-            _engineSrc.spatialBlend = 0.25f;
-            _engineSrc.volume = 0.28f;
+            EnsureSources();
+        }
 
-            _squealSrc = gameObject.AddComponent<AudioSource>();
-            _squealSrc.loop = true;
-            _squealSrc.playOnAwake = false;
-            _squealSrc.volume = 0f;
-
-            _sfxSrc = gameObject.AddComponent<AudioSource>();
-            _sfxSrc.playOnAwake = false;
-            _sfxSrc.volume = 0.35f;
+        private void EnsureSources()
+        {
+            if (_engineSrc == null)
+            {
+                _engineSrc = gameObject.AddComponent<AudioSource>();
+                _engineSrc.loop = true;
+                _engineSrc.playOnAwake = false;
+                _engineSrc.spatialBlend = 0.25f;
+                _engineSrc.volume = 0.28f;
+            }
+            if (_squealSrc == null)
+            {
+                _squealSrc = gameObject.AddComponent<AudioSource>();
+                _squealSrc.loop = true;
+                _squealSrc.playOnAwake = false;
+                _squealSrc.volume = 0f;
+            }
+            if (_sfxSrc == null)
+            {
+                _sfxSrc = gameObject.AddComponent<AudioSource>();
+                _sfxSrc.playOnAwake = false;
+                _sfxSrc.volume = 0.35f;
+            }
         }
 
         public void SetClips(AudioClip start, AudioClip[] loops, AudioClip squeal, AudioClip[] steps)
@@ -42,6 +54,7 @@ namespace Novara.Audio
 
         public void PlayEngineStart()
         {
+            EnsureSources();
             if (engineStartClip != null) _sfxSrc.PlayOneShot(engineStartClip, 0.4f);
             if (engineLoopClips != null && engineLoopClips.Length > 0 && engineLoopClips[0] != null)
             {
@@ -52,12 +65,14 @@ namespace Novara.Audio
 
         public void StopEngine()
         {
+            EnsureSources();
             if (_engineSrc.isPlaying) _engineSrc.Stop();
             if (_squealSrc.isPlaying) _squealSrc.Stop();
         }
 
         public void UpdateEngine(float pitch, float throttleAbs, bool squealing)
         {
+            EnsureSources();
             if (!_engineSrc.isPlaying) return;
             _engineSrc.pitch = Mathf.Clamp(pitch, 0.65f, 2.0f);
             _engineSrc.volume = Mathf.Lerp(0.18f, 0.42f, throttleAbs);
@@ -77,6 +92,7 @@ namespace Novara.Audio
 
         public void TickFootsteps(float horizontalSpeed, bool isGrounded)
         {
+            EnsureSources();
             if (!isGrounded || horizontalSpeed < 0.7f || footstepClips == null || footstepClips.Length == 0)
             {
                 _stepCooldown = 0.08f;

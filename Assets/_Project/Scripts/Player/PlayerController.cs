@@ -36,18 +36,30 @@ namespace Novara.Player
 
         private void Awake()
         {
-            _cc = GetComponent<CharacterController>();
-            _cc.height = 1.80f;
-            _cc.radius = 0.34f;
-            _cc.center = new Vector3(0f, 0.90f, 0f);
-            _cc.stepOffset = 0.25f;
-            _cc.slopeLimit = 45f;
+            EnsureCharacterController();
+        }
+
+        private void EnsureCharacterController()
+        {
+            if (_cc == null)
+            {
+                _cc = GetComponent<CharacterController>();
+                if (_cc != null)
+                {
+                    _cc.height = 1.80f;
+                    _cc.radius = 0.34f;
+                    _cc.center = new Vector3(0f, 0.90f, 0f);
+                    _cc.stepOffset = 0.25f;
+                    _cc.slopeLimit = 45f;
+                }
+            }
             if (animator == null)
                 animator = GetComponentInChildren<Animator>();
         }
 
         public void Initialize(InputController input, Transform cameraTransform, AudioController audio, NovaraConfigAsset cfg)
         {
+            EnsureCharacterController();
             _input = input;
             _cameraTransform = cameraTransform;
             _audio = audio;
@@ -69,8 +81,9 @@ namespace Novara.Player
 
         public void EnterVehicleSeat(Transform seatAnchor)
         {
+            EnsureCharacterController();
             _inVehicle = true;
-            _cc.enabled = false;
+            if (_cc != null) _cc.enabled = false;
             _verticalVelocity = 0f;
             CurrentHorizontalSpeed = 0f;
             transform.SetParent(seatAnchor, false);
@@ -87,10 +100,11 @@ namespace Novara.Player
 
         public void ExitVehicleTo(Vector3 exitWorldPosition, float yawDeg)
         {
+            EnsureCharacterController();
             transform.SetParent(null, true);
             transform.position = exitWorldPosition;
             transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
-            _cc.enabled = true;
+            if (_cc != null) _cc.enabled = true;
             _inVehicle = false;
             if (animator != null)
                 animator.SetBool(AnimDriving, false);
@@ -100,6 +114,8 @@ namespace Novara.Player
         private void Update()
         {
             if (_inVehicle || _input == null) return;
+            if (_cc == null) EnsureCharacterController();
+            if (_cc == null) return;
 
             bool grounded = _cc.isGrounded;
             if (grounded)

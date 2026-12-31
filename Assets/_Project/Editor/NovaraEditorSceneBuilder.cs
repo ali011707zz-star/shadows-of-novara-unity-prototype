@@ -521,9 +521,9 @@ namespace Novara.EditorTools
         private static void AssignRoadTextures(RoadGenerator gen)
         {
             var so = new SerializedObject(gen);
-            so.FindProperty("asphaltAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "diff");
+            so.FindProperty("asphaltAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "diff");
             so.FindProperty("asphaltNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "nor");
-            so.FindProperty("pavingAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff");
+            so.FindProperty("pavingAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff");
             so.FindProperty("pavingNormal").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "nor");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -531,9 +531,9 @@ namespace Novara.EditorTools
         private static void AssignDistrictTextures(CityDistrictManager mgr)
         {
             var so = new SerializedObject(mgr);
-            so.FindProperty("groundAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "diff");
-            so.FindProperty("plazaAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff");
-            so.FindProperty("grassAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "diff");
+            so.FindProperty("groundAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "diff");
+            so.FindProperty("plazaAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff");
+            so.FindProperty("grassAlbedo").objectReferenceValue = FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "diff");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

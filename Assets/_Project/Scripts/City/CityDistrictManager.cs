@@ -82,19 +82,25 @@ namespace Novara.City
 
             // Desert limestone ground skirt (150x150m playable + outer apron to horizon)
             BuildGroundPlate("NovaraGroundBase", Vector3.zero, 260f, 260f, -0.02f,
-                AssetGroundingUtility.CreateUrpLitMaterial("Mat_DesertGround", new Color(0.76f, 0.70f, 0.60f), 0.08f, 0f, groundAlbedo, null, new Vector2(26f, 26f)),
+                AssetGroundingUtility.CreateUrpLitMaterial("Mat_DesertGround",
+                    groundAlbedo != null ? new Color(0.96f, 0.93f, 0.87f) : new Color(0.76f, 0.70f, 0.60f),
+                    0.08f, 0f, groundAlbedo, null, new Vector2(26f, 26f)),
                 groundLayer);
 
             // Public Plaza hexagonal stone surface
             BuildGroundPlate("PublicPlazaFloor",
                 new Vector3(layout.PlazaRect.CenterX, 0f, layout.PlazaRect.CenterZ),
                 layout.PlazaRect.SizeX, layout.PlazaRect.SizeZ, 0.145f,
-                AssetGroundingUtility.CreateUrpLitMaterial("Mat_PlazaStone", new Color(0.84f, 0.79f, 0.71f), 0.25f, 0f, plazaAlbedo, null, new Vector2(8f, 8f)),
+                AssetGroundingUtility.CreateUrpLitMaterial("Mat_PlazaStone",
+                    plazaAlbedo != null ? Color.white : new Color(0.84f, 0.79f, 0.71f),
+                    0.25f, 0f, plazaAlbedo, null, new Vector2(8f, 8f)),
                 groundLayer);
 
             // Small landscaped lawn strips around plaza edges & residential
             BuildGroundPlate("ResidentialParkLawn", new Vector3(-34f, 0f, -15f), 14f, 9f, 0.05f,
-                AssetGroundingUtility.CreateUrpLitMaterial("Mat_ParkGrass", new Color(0.28f, 0.45f, 0.24f), 0.08f, 0f, grassAlbedo, null, new Vector2(4f, 4f)),
+                AssetGroundingUtility.CreateUrpLitMaterial("Mat_ParkGrass",
+                    grassAlbedo != null ? new Color(0.92f, 0.98f, 0.90f) : new Color(0.28f, 0.45f, 0.24f),
+                    0.08f, 0f, grassAlbedo, null, new Vector2(4f, 4f)),
                 groundLayer);
 
             // Residential parking bay asphalt & stall stripes

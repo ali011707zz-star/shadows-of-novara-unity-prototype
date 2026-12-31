@@ -41,7 +41,7 @@ namespace Novara.UI
 
         public void Initialize(InputController input, PlayerController player, VehicleController heroVehicle,
             VehicleCamera vehicleCam, LightingManager lighting, QualitySettingsManager quality,
-            PerformanceMonitor perf, Font fontOverride = null)
+            PerformanceMonitor perf, Font fontOverride = null, string startupErrorBanner = null)
         {
             _input = input;
             _player = player;
@@ -55,6 +55,19 @@ namespace Novara.UI
 
             EnsureEventSystem();
             BuildCanvasHierarchy();
+            if (!string.IsNullOrEmpty(startupErrorBanner))
+            {
+                var canvasRect = GetComponentInChildren<Canvas>()?.GetComponent<RectTransform>();
+                if (canvasRect != null)
+                {
+                    var errBox = CreatePanel("StartupErrorBanner", canvasRect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                        new Vector2(0f, 16f), new Vector2(1100f, 96f), new Color(0.55f, 0.06f, 0.06f, 0.90f));
+                    errBox.pivot = new Vector2(0.5f, 0f);
+                    var errTxt = CreateText("StartupErrorText", errBox, startupErrorBanner, 18,
+                        new Vector2(0.5f, 0.5f), new Vector2(1060f, 84f), Color.white, TextAnchor.MiddleLeft);
+                    errTxt.text = startupErrorBanner;
+                }
+            }
             GameState.OnVehicleModeChanged += HandleModeChanged;
             HandleModeChanged(GameState.IsDriving);
         }
