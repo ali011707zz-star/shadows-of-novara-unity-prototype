@@ -7,6 +7,7 @@ using Novara.CityData;
 using Novara.CityValidator;
 using Novara.Core;
 using Novara.Simulation;
+using Novara.Vehicles;
 
 namespace Novara.City
 {
@@ -597,10 +598,47 @@ namespace Novara.City
                     {
                         AddSteppedGlassTower(mGlass, mStone, mRoof, mBeacon, minX + 6f, minZ + 6f, maxX - 6f, maxZ - 6f, yPod, h - (yPod - baseY));
                     }
+
+                    // Attach grand sculpted mall entrance canopy to DT-T2 south podium facing Grand Central Blvd
+                    if (b.id == "DT-T2")
+                    {
+                        GameObject entPrefab = FindKitPrefab("kit_mall_entrance");
+                        if (entPrefab != null)
+                        {
+                            var ent = Instantiate(entPrefab, parent);
+                            ent.name = "DT-T2_GrandEntrance";
+                            ent.transform.position = new Vector3(cx, baseY, minZ - 4.2f);
+                            ent.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                            FitUniformFootprintNoStretch(ent, 20.0f, 10.5f, 11.2f, baseY);
+                            AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(
+                                ent, _nightWindowMaterials, Color.white, 0.18f, trimSmallShadows: true, materialCache: sharedCache);
+                        }
+                    }
                     continue;
                 }
 
-                // 8. Commercial Offices, Retail Blocks & Mall (DT-O1/O2, CM-B1, CM-Mall, DT-Podium, CM-R1/R2)
+                // 8. Hero Luxury Mall (CM-B1) — real 3D architectural mall facing North (+Z) onto Grand Central Blvd
+                if (b.id == "CM-B1")
+                {
+                    GameObject mallPrefab = FindKitPrefab("kit_luxury_mall");
+                    if (mallPrefab != null)
+                    {
+                        var mall = Instantiate(mallPrefab, parent);
+                        mall.name = "CM-B1_LuxuryMall";
+                        float mallZ = br.maxZ - 20f;
+                        mall.transform.position = new Vector3(cx, baseY, mallZ);
+                        mall.transform.rotation = Quaternion.Euler(0f, 0f, 0f); // Doors & Mall_Sign face +Z (Grand Central Blvd)
+                        FitUniformFootprintNoStretch(mall, w * 0.96f, 29f, d * 0.72f, baseY);
+                        AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(
+                            mall, _nightWindowMaterials, Color.white, 0.16f, trimSmallShadows: true, materialCache: sharedCache);
+                        Bounds mb = AssetGroundingUtility.CalculateWorldBounds(mall);
+                        col.center = mb.center;
+                        col.size = new Vector3(mb.size.x * 0.95f, mb.size.y, mb.size.z * 0.92f);
+                        continue;
+                    }
+                }
+
+                // 9. Commercial Offices, Retail Blocks & Mall (DT-O1/O2, CM-Mall, DT-Podium, CM-R1/R2)
                 {
                     float minX = cx - w * 0.5f, maxX = cx + w * 0.5f;
                     float minZ = cz - d * 0.5f, maxZ = cz + d * 0.5f;
@@ -672,6 +710,18 @@ namespace Novara.City
                 BuildCoreMeshObject("NovaraSpire_PodiumGlass", parent, pGlass, matGlass, bldgLayer, false, true);
                 BuildCoreMeshObject("NovaraSpire_PodiumTrim", parent, pStone, matStone, bldgLayer, false, false);
                 BuildCoreMeshObject("NovaraSpire_PodiumRoof", parent, pRoof, matRoof, bldgLayer, false, false);
+
+                GameObject spireEntPrefab = FindKitPrefab("kit_mall_entrance");
+                if (spireEntPrefab != null)
+                {
+                    var ent = Instantiate(spireEntPrefab, parent);
+                    ent.name = "NovaraSpire_GrandEntrance";
+                    ent.transform.position = new Vector3(pivot.x, lm.groundY, pivot.z - hd - 4.8f);
+                    ent.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                    FitUniformFootprintNoStretch(ent, 20.5f, 10.8f, 11.4f, lm.groundY);
+                    AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(
+                        ent, _nightWindowMaterials, Color.white, 0.18f, trimSmallShadows: true, materialCache: sharedCache);
+                }
 
                 GameObject spirePrefab = FindKitPrefab(lm.prefabKey) ?? FindKitPrefab("kit_glass_tower_a");
                 if (spirePrefab != null)
@@ -751,10 +801,12 @@ namespace Novara.City
             foreach (var (x, z, h) in blvdPalms)
                 SpawnProp(PropKind.DatePalm, transform, new Vector3(x, 2.65f, z), (x * 7f) % 360f, h, sharedCache);
 
-            // Static parked cars strictly inside loc_res_15_4 & Downtown West curb parking lanes (zero AI CPU cost!)
+            // Parked luxury supercars — ALL drivable (dormant kinematic until entered = zero idle physics cost!)
             if (parkedCarPrefabs == null || parkedCarPrefabs.Length == 0) return;
+            int vLayer = LayerOrDefault("Vehicle");
             var spots = new (float x, float z, float yaw)[]
             {
+                (-20.6f, 90.0f, 90f), // Right beside Hero Roadster in Grand Central Blvd lay-by!
                 (52f, 240.9f, 90f),
                 (82f, 240.9f, 90f),
                 (142f, 240.9f, 90f),
@@ -775,20 +827,23 @@ namespace Novara.City
                 GameObject carPrefab = parkedCarPrefabs[i % parkedCarPrefabs.Length];
                 if (carPrefab == null) continue;
                 var (x, z, yaw) = spots[i];
-                var holder = new GameObject($"ParkedCar_{i}");
+                var holder = new GameObject($"ParkedCar_{i}") { tag = "Vehicle" };
                 holder.transform.SetParent(transform, false);
                 holder.transform.position = new Vector3(x, CityRoadMeshBuilder.RoadY, z);
                 holder.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-                holder.layer = bldgLayer;
-                holder.isStatic = true;
+                holder.layer = vLayer;
 
                 var inst = Instantiate(carPrefab, holder.transform);
-                AssetGroundingUtility.FitHeightAndGround(inst, 1.48f, CityRoadMeshBuilder.RoadY);
+                // Sculpted low-slung supercars look stretched if scaled to 1.48m tall; 1.34m keeps real ~4.7-5.0m proportions
+                AssetGroundingUtility.FitHeightAndGround(inst, 1.34f, CityRoadMeshBuilder.RoadY);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(inst, null, Color.white, 0f, true, sharedCache);
 
                 var col = holder.AddComponent<BoxCollider>();
-                col.center = new Vector3(0f, 0.72f, 0f);
-                col.size = new Vector3(1.88f, 1.40f, 4.25f);
+                col.center = new Vector3(0f, 0.68f, 0f);
+                col.size = new Vector3(1.96f, 1.24f, 4.55f);
+
+                var vc = holder.AddComponent<VehicleController>();
+                vc.SetDormant(true);
             }
         }
 

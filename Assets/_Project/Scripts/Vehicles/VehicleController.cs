@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Novara.Audio;
 using Novara.Core;
@@ -9,6 +10,26 @@ namespace Novara.Vehicles
     [RequireComponent(typeof(Rigidbody))]
     public sealed class VehicleController : MonoBehaviour
     {
+        public static readonly List<VehicleController> AllDrivable = new List<VehicleController>();
+
+        public static VehicleController FindNearest(Vector3 worldPos, float maxDistance = 5.5f)
+        {
+            VehicleController best = null;
+            float bestSqr = maxDistance * maxDistance;
+            for (int i = 0; i < AllDrivable.Count; i++)
+            {
+                VehicleController v = AllDrivable[i];
+                if (v == null || !v.gameObject.activeInHierarchy) continue;
+                float sqr = (v.transform.position - worldPos).sqrMagnitude;
+                if (sqr <= bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = v;
+                }
+            }
+            return best;
+        }
+
         [Header("Wheel Colliders (FL, FR, RL, RR)")]
         [SerializeField] private WheelCollider wheelFL;
         [SerializeField] private WheelCollider wheelFR;
@@ -37,6 +58,7 @@ namespace Novara.Vehicles
         private InputController _input;
         private AudioController _audio;
         private bool _playerInside;
+        private bool _dormant;
         private int _currentGear = 1;
         private float _doorOpenTarget;
         private float _doorOpenCurrent;
@@ -48,10 +70,23 @@ namespace Novara.Vehicles
         public int CurrentGear => _currentGear;
         public float EngineRpm { get; private set; } = 900f;
         public bool PlayerInside => _playerInside;
+        public bool IsDormant => _dormant;
         public Transform DriverSeatAnchor => driverSeatAnchor;
+        public Vector3 DoorEntryWorldPosition => transform.TransformPoint(new Vector3(-1.62f, 0.0f, -0.10f));
         public Vector3 ExitWorldPosition => exitAnchorLeft != null
             ? exitAnchorLeft.position
-            : transform.position - transform.right * 2.1f + Vector3.up * 0.2f;
+            : transform.TransformPoint(new Vector3(-1.82f, 0.08f, -0.10f));
+
+        private void OnEnable()
+        {
+            if (!AllDrivable.Contains(this))
+                AllDrivable.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            AllDrivable.Remove(this);
+        }
 
         private void Awake()
         {
@@ -60,6 +95,7 @@ namespace Novara.Vehicles
             AutoBindNamedParts();
             EnsureWheelColliders();
             ConfigureHeadlights();
+            if (_dormant) ApplyDormantState(true);
         }
 
         private void EnsurePhysics()
@@ -92,20 +128,59 @@ namespace Novara.Vehicles
                 maxSpeedKmh = cfg.maxSpeedKmh;
                 antiRollStiffness = cfg.antiRollStiffness;
             }
+            if (_dormant) ApplyDormantState(true);
         }
+
+        public void SetDormant(bool dormant)
+        {
+            _dormant = dormant;
+            ApplyDormantState(dormant);
+        }
+
+        private void ApplyDormantState(bool dormant)
+        {
+            EnsurePhysics();
+            if (_rb != null)
+            {
+                if (dormant)
+                {
+                    if (!_rb.isKinematic)
+                    {
+                        _rb.linearVelocity = Vector3.zero;
+                        _rb.angularVelocity = Vector3.zero;
+                    }
+                    _rb.isKinematic = true;
+                }
+                else
+                {
+                    _rb.isKinematic = false;
+                }
+            }
+            if (wheelFL != null) wheelFL.enabled = !dormant;
+            if (wheelFR != null) wheelFR.enabled = !dormant;
+            if (wheelRL != null) wheelRL.enabled = !dormant;
+            if (wheelRR != null) wheelRR.enabled = !dormant;
+            if (dormant)
+            {
+                SpeedKmh = 0f;
+                EngineRpm = 900f;
+            }
+        }
+
+        public void SetDoorOpen(float open01) => _doorOpenTarget = Mathf.Clamp01(open01);
 
         public void SetPlayerInside(bool inside)
         {
             _playerInside = inside;
-            _doorOpenTarget = inside ? 0f : 0f;
             if (inside)
             {
+                if (_dormant) SetDormant(false);
                 if (_audio != null) _audio.PlayEngineStart();
             }
             else
             {
                 if (_audio != null) _audio.StopEngine();
-                ApplyBrake(maxBrakeTorque * 0.65f);
+                if (!_dormant) ApplyBrake(maxBrakeTorque * 0.65f);
             }
         }
 
@@ -128,8 +203,9 @@ namespace Novara.Vehicles
 
         private void FixedUpdate()
         {
+            if (_dormant) return;
             if (_rb == null) EnsurePhysics();
-            if (_rb == null) return;
+            if (_rb == null || _rb.isKinematic) return;
             float fwdSpeed = Vector3.Dot(_rb.linearVelocity, transform.forward);
             float throttle = _playerInside && _input != null ? _input.VehicleThrottle : 0f;
             float brake = _playerInside && _input != null ? _input.VehicleBrake : 0f;
@@ -169,19 +245,23 @@ namespace Novara.Vehicles
 
         private void Update()
         {
-            UpdateWheelVisual(wheelFL, visualFL);
-            UpdateWheelVisual(wheelFR, visualFR);
-            UpdateWheelVisual(wheelRL, visualRL);
-            UpdateWheelVisual(wheelRR, visualRR);
+            if (!_dormant)
+            {
+                UpdateWheelVisual(wheelFL, visualFL);
+                UpdateWheelVisual(wheelFR, visualFR);
+                UpdateWheelVisual(wheelRL, visualRL);
+                UpdateWheelVisual(wheelRR, visualRR);
 
-            if (steeringWheelMesh != null && wheelFL != null)
-                steeringWheelMesh.localRotation = _steerBaseRot * Quaternion.Euler(0f, 0f, -wheelFL.steerAngle * 3.0f);
+                if (steeringWheelMesh != null && wheelFL != null)
+                    steeringWheelMesh.localRotation = _steerBaseRot * Quaternion.Euler(0f, 0f, -wheelFL.steerAngle * 3.0f);
+            }
 
-            _doorOpenCurrent = Mathf.MoveTowards(_doorOpenCurrent, _doorOpenTarget, Time.deltaTime * 3.2f);
+            _doorOpenCurrent = Mathf.MoveTowards(_doorOpenCurrent, _doorOpenTarget, Time.deltaTime * 3.8f);
+            // Front-hinged glTF doors extend toward -Z; in Unity left-handed coords +Y swings Door_L outward (-X)
             if (doorLeftMesh != null)
-                doorLeftMesh.localRotation = _doorLeftClosedRot * Quaternion.Euler(0f, -58f * _doorOpenCurrent, 0f);
+                doorLeftMesh.localRotation = _doorLeftClosedRot * Quaternion.Euler(0f, 62f * _doorOpenCurrent, 0f);
             if (doorRightMesh != null)
-                doorRightMesh.localRotation = _doorRightClosedRot * Quaternion.Euler(0f, 58f * _doorOpenCurrent, 0f);
+                doorRightMesh.localRotation = _doorRightClosedRot * Quaternion.Euler(0f, -62f * _doorOpenCurrent, 0f);
         }
 
         private void ApplyBrake(float torque)
@@ -207,7 +287,7 @@ namespace Novara.Vehicles
 
         private static void UpdateWheelVisual(WheelCollider wc, Transform vis)
         {
-            if (wc == null || vis == null) return;
+            if (wc == null || vis == null || !wc.enabled) return;
             wc.GetWorldPose(out Vector3 pos, out Quaternion rot);
             vis.SetPositionAndRotation(pos, rot);
         }
@@ -218,14 +298,14 @@ namespace Novara.Vehicles
             {
                 var seat = new GameObject("DriverSeatAnchor").transform;
                 seat.SetParent(transform, false);
-                seat.localPosition = new Vector3(-0.34f, 0.36f, -0.08f);
+                seat.localPosition = new Vector3(-0.36f, 0.30f, -0.06f);
                 driverSeatAnchor = seat;
             }
             if (exitAnchorLeft == null)
             {
                 var exit = new GameObject("ExitAnchorLeft").transform;
                 exit.SetParent(transform, false);
-                exit.localPosition = new Vector3(-2.1f, 0.25f, 0.0f);
+                exit.localPosition = new Vector3(-1.82f, 0.08f, -0.10f);
                 exitAnchorLeft = exit;
             }
         }
@@ -246,15 +326,23 @@ namespace Novara.Vehicles
             }
         }
 
+        private Vector3 ResolveWheelPos(Transform vis, Vector3 fallback)
+        {
+            if (vis == null) return fallback;
+            Vector3 lp = transform.InverseTransformPoint(vis.position);
+            lp.y = Mathf.Clamp(lp.y, 0.32f, 0.42f);
+            return lp;
+        }
+
         private void EnsureWheelColliders()
         {
             if (wheelFL != null) return;
             var root = new GameObject("WheelColliders").transform;
             root.SetParent(transform, false);
-            wheelFL = CreateWheel(root, "WC_FL", new Vector3(-0.82f, 0.36f, 1.32f));
-            wheelFR = CreateWheel(root, "WC_FR", new Vector3(0.82f, 0.36f, 1.32f));
-            wheelRL = CreateWheel(root, "WC_RL", new Vector3(-0.82f, 0.36f, -1.32f));
-            wheelRR = CreateWheel(root, "WC_RR", new Vector3(0.82f, 0.36f, -1.32f));
+            wheelFL = CreateWheel(root, "WC_FL", ResolveWheelPos(visualFL, new Vector3(-0.82f, 0.36f, 1.32f)));
+            wheelFR = CreateWheel(root, "WC_FR", ResolveWheelPos(visualFR, new Vector3(0.82f, 0.36f, 1.32f)));
+            wheelRL = CreateWheel(root, "WC_RL", ResolveWheelPos(visualRL, new Vector3(-0.82f, 0.36f, -1.32f)));
+            wheelRR = CreateWheel(root, "WC_RR", ResolveWheelPos(visualRR, new Vector3(0.82f, 0.36f, -1.32f)));
         }
 
         private static WheelCollider CreateWheel(Transform parent, string name, Vector3 localPos)

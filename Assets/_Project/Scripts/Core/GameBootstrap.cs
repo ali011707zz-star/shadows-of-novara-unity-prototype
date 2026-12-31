@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Novara.AI;
@@ -46,13 +47,15 @@ namespace Novara.Core
         private PerformanceMonitor _perf;
         private MobileHUD _hud;
         private CityLayoutData _layout;
+        private VehicleController _activeVehicle;
+        private bool _isTransitioning;
         private bool _initialized;
         private float _streamTick;
         private readonly List<string> _startupErrors = new List<string>();
 
         public CityLayoutData Layout => _layout;
         public PlayerController Player => player;
-        public VehicleController HeroVehicle => heroVehicle;
+        public VehicleController HeroVehicle => _activeVehicle != null ? _activeVehicle : heroVehicle;
         public bool IsSlice500mActive => citySlice500m != null;
 
         private void Start()
@@ -102,29 +105,118 @@ namespace Novara.Core
                 }
             }
 
-            if (_input == null || !_input.InteractPressed || player == null || heroVehicle == null)
-                return;
+            if (player == null || _isTransitioning) return;
 
             if (player.IsInVehicle)
             {
-                heroVehicle.PulseDoorAnimation();
-                heroVehicle.SetPlayerInside(false);
-                player.ExitVehicleTo(heroVehicle.ExitWorldPosition, heroVehicle.transform.eulerAngles.y);
-                _vehicleCam.SetActive(false);
-                _footCam.SetActive(true);
+                _hud?.SetInteractPrompt(true, true);
+                if (_input != null && _input.InteractPressed && _activeVehicle != null)
+                    StartCoroutine(ExitVehicleRoutine(_activeVehicle));
             }
             else
             {
-                float dist = Vector3.Distance(player.transform.position, heroVehicle.transform.position);
-                if (dist <= 4.8f)
-                {
-                    heroVehicle.PulseDoorAnimation();
-                    player.EnterVehicleSeat(heroVehicle.DriverSeatAnchor);
-                    heroVehicle.SetPlayerInside(true);
-                    _footCam.SetActive(false);
-                    _vehicleCam.SetActive(true);
-                }
+                VehicleController nearest = VehicleController.FindNearest(player.transform.position, 5.5f);
+                _hud?.SetInteractPrompt(nearest != null, false);
+                if (_input != null && _input.InteractPressed && nearest != null)
+                    StartCoroutine(EnterVehicleRoutine(nearest));
             }
+        }
+
+        private IEnumerator EnterVehicleRoutine(VehicleController car)
+        {
+            _isTransitioning = true;
+            _hud?.SetInteractPrompt(false, false);
+
+            car.SetDormant(false);
+            player.SetTransitionLock(true);
+
+            // Phase 1 (~0.38s): swing driver door outward while walking smoothly to door entry spot
+            car.SetDoorOpen(1f);
+            Vector3 p0 = player.transform.position;
+            Quaternion r0 = player.transform.rotation;
+            Vector3 doorPos = car.DoorEntryWorldPosition;
+            doorPos.y = p0.y;
+            Quaternion doorRot = Quaternion.LookRotation(car.transform.right, Vector3.up);
+            player.SetAnimLocomotion(0.32f, false);
+            for (float t = 0f; t < 0.38f; t += Time.deltaTime)
+            {
+                float k = Mathf.Clamp01(t / 0.38f);
+                k = k * k * (3f - 2f * k);
+                player.transform.position = Vector3.Lerp(p0, doorPos, k);
+                player.transform.rotation = Quaternion.Slerp(r0, doorRot, k);
+                yield return null;
+            }
+
+            // Phase 2 (~0.32s): smoothly lower into driver seat & hand off camera to active car
+            Vector3 seatTarget = car.DriverSeatAnchor != null
+                ? car.DriverSeatAnchor.position + car.transform.up * -0.78f + car.transform.forward * -0.05f
+                : car.transform.position + car.transform.up * -0.45f;
+            Quaternion seatRot = car.transform.rotation;
+            _activeVehicle = car;
+            _hud?.SetActiveVehicle(car);
+            _peds?.SetYieldVehicle(car.transform);
+            if (_vehicleCam != null)
+            {
+                _vehicleCam.Initialize(car, _input, mainCamera);
+                _footCam?.SetActive(false);
+                _vehicleCam.SetActive(true);
+            }
+            player.SetAnimLocomotion(0f, true);
+            for (float t = 0f; t < 0.32f; t += Time.deltaTime)
+            {
+                float k = Mathf.Clamp01(t / 0.32f);
+                k = k * k * (3f - 2f * k);
+                player.transform.position = Vector3.Lerp(doorPos, seatTarget, k);
+                player.transform.rotation = Quaternion.Slerp(doorRot, seatRot, k);
+                yield return null;
+            }
+
+            // Phase 3 (~0.25s): parent inside seat, start engine, close driver door cleanly
+            player.EnterVehicleSeat(car.DriverSeatAnchor);
+            car.SetPlayerInside(true);
+            car.SetDoorOpen(0f);
+            yield return new WaitForSeconds(0.25f);
+            _isTransitioning = false;
+        }
+
+        private IEnumerator ExitVehicleRoutine(VehicleController car)
+        {
+            _isTransitioning = true;
+            _hud?.SetInteractPrompt(false, true);
+
+            // Phase 1 (~0.22s): stop engine, apply brake, swing driver door open
+            car.SetPlayerInside(false);
+            car.SetDoorOpen(1f);
+            yield return new WaitForSeconds(0.22f);
+
+            // Phase 2 (~0.35s): detach & step smoothly out to clear left curb spot + return foot camera
+            Vector3 startPos = car.DriverSeatAnchor != null
+                ? car.DriverSeatAnchor.position + car.transform.up * -0.78f + car.transform.forward * -0.05f
+                : car.transform.position;
+            Vector3 exitPos = car.ExitWorldPosition;
+            player.ExitVehicleTo(startPos, car.transform.eulerAngles.y);
+            player.SetTransitionLock(true);
+            player.SetAnimLocomotion(0.28f, false);
+            _vehicleCam?.SetActive(false);
+            _footCam?.SetActive(true);
+            Quaternion r0 = player.transform.rotation;
+            Quaternion exitRot = Quaternion.LookRotation(-car.transform.right, Vector3.up);
+            for (float t = 0f; t < 0.35f; t += Time.deltaTime)
+            {
+                float k = Mathf.Clamp01(t / 0.35f);
+                k = k * k * (3f - 2f * k);
+                player.transform.position = Vector3.Lerp(startPos, exitPos, k);
+                player.transform.rotation = Quaternion.Slerp(r0, exitRot, k);
+                yield return null;
+            }
+            player.transform.position = exitPos;
+
+            // Phase 3 (~0.28s): close driver door & return full control on foot
+            car.SetDoorOpen(0f);
+            player.SetAnimLocomotion(0f, false);
+            player.SetTransitionLock(false);
+            yield return new WaitForSeconds(0.28f);
+            _isTransitioning = false;
         }
 
         private void EnsureCoreObjects()
@@ -196,7 +288,22 @@ namespace Novara.Core
         private void WireSystems(QualityTier startTier)
         {
             TryInit("Player", () => { if (player != null) player.Initialize(_input, mainCamera != null ? mainCamera.transform : null, _audio, config); });
-            TryInit("HeroVehicle", () => { if (heroVehicle != null) heroVehicle.Initialize(_input, _audio, config); });
+            TryInit("Vehicles", () =>
+            {
+                _activeVehicle = heroVehicle;
+                if (heroVehicle != null)
+                {
+                    heroVehicle.Initialize(_input, _audio, config);
+                    heroVehicle.SetDormant(true);
+                }
+                for (int i = 0; i < VehicleController.AllDrivable.Count; i++)
+                {
+                    VehicleController vc = VehicleController.AllDrivable[i];
+                    if (vc == null || vc == heroVehicle) continue;
+                    vc.Initialize(_input, _audio, config);
+                    vc.SetDormant(true);
+                }
+            });
 
             TryInit("FootCamera", () =>
             {

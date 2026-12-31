@@ -36,11 +36,27 @@ namespace Novara.UI
         private RectTransform _minimapPlayerDot;
         private RectTransform _minimapCarDot;
         private Text _enterExitLabel;
+        private GameObject _enterExitBtnObj;
+        private bool _lastPromptShow;
+        private bool _lastPromptDriving;
         private float _uiTick;
         private bool _showPerf = true;
         private bool _slice500mMode;
 
         public void ConfigureMinimapMode(bool slice500m) => _slice500mMode = slice500m;
+
+        public void SetActiveVehicle(VehicleController vehicle) => _heroVehicle = vehicle;
+
+        public void SetInteractPrompt(bool show, bool driving)
+        {
+            bool visible = show || driving;
+            if (_enterExitBtnObj != null && _enterExitBtnObj.activeSelf != visible)
+                _enterExitBtnObj.SetActive(visible);
+            if (_enterExitLabel != null && (driving != _lastPromptDriving || show != _lastPromptShow))
+                _enterExitLabel.text = ArabicTextShaper.Fix(driving ? "نزول" : "ركوب");
+            _lastPromptShow = show;
+            _lastPromptDriving = driving;
+        }
 
         public void Initialize(InputController input, PlayerController player, VehicleController heroVehicle,
             VehicleCamera vehicleCam, LightingManager lighting, QualitySettingsManager quality,
@@ -84,8 +100,7 @@ namespace Novara.UI
         {
             if (_onFootPanel != null) _onFootPanel.SetActive(!driving);
             if (_drivingPanel != null) _drivingPanel.SetActive(driving);
-            if (_enterExitLabel != null)
-                _enterExitLabel.text = ArabicTextShaper.Fix(driving ? "نزول" : "ركوب");
+            SetInteractPrompt(driving, driving);
         }
 
         private void Update()
@@ -227,11 +242,13 @@ namespace Novara.UI
             _perfPanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1);
             _perfText = CreateText("PerfText", _perfPanel.GetComponent<RectTransform>(), "FPS: --", 16, new Vector2(0.5f, 0.5f), new Vector2(500, 56), new Color(0.86f, 0.96f, 0.88f), TextAnchor.MiddleCenter);
 
-            // Enter / Exit Vehicle button (right middle, clear above pedals & speedometer)
+            // Enter / Exit Vehicle button (right middle, context-aware when near any drivable car)
             var enterBtn = CreateActionButton("EnterExitBtn", root, "ركوب", new Vector2(1, 0.44f), new Vector2(-24, 0), new Vector2(148, 68),
                 () => _input?.TriggerVirtualInteract());
             enterBtn.GetComponent<RectTransform>().pivot = new Vector2(1f, 0.5f);
+            _enterExitBtnObj = enterBtn.gameObject;
             _enterExitLabel = enterBtn.GetComponentInChildren<Text>();
+            _enterExitBtnObj.SetActive(false);
 
             // On-Foot Controls (Circular left virtual joystick + Right Sprint & Jump)
             _onFootPanel = CreatePanel("OnFootPanel", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0)).gameObject;

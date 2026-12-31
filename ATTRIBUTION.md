@@ -4,10 +4,10 @@ This prototype uses strictly free, openly licensed assets (`CC0 1.0`, `MIT`, `CC
 
 ## 3D Models & Characters
 - **Vinish.dev** (`https://vinish.dev/free-3d-models`) — **CC BY 4.0**
-  - **Buildings (`Assets/_Project/Models/Buildings/`):** `tower_supertall.glb`, `tower_twisting.glb`, `tower_crescent_dubai.glb`, `tower_marina_glass.glb`, `bldg_glass_dome.glb`, `bldg_office.glb`, `bldg_boulevard_row.glb`, `bldg_souk_lane.glb`, `bldg_riad_house.glb`, `bldg_medina_house.glb`, `bldg_courtyard_apt.glb`, `bldg_pastel_coast.glb`
-  - **Vehicles (`Assets/_Project/Models/Vehicles/`):** `hero_roadster.glb` (`modern-sports-roadster.glb`), `sedan-01.glb`, `suv-01.glb`, `taxi-01.glb`, `hatchback-01.glb`, `sports-car-01.glb`
+  - **Buildings (`Assets/_Project/Models/Buildings/`):** `tower_supertall.glb`, `tower_twisting.glb`, `tower_crescent_dubai.glb`, `tower_marina_glass.glb`, `bldg_glass_dome.glb`, `bldg_office.glb`, `bldg_boulevard_row.glb`, `bldg_souk_lane.glb`, `bldg_riad_house.glb`, `bldg_medina_house.glb`, `bldg_courtyard_apt.glb`, `bldg_pastel_coast.glb`, `luxury_mall_building.glb` (*Luxury Mall Building*, LOD2 optimized), `mall_front_entrance.glb` (*Grand Mall Front Entrance*, LOD2 optimized)
+  - **Vehicles (`Assets/_Project/Models/Vehicles/`):** `hero_roadster.glb` (`modern-sports-roadster.glb`), `coupe_champagne.glb` (*Champagne Grand Coupe*, LOD2), `supercar_slate.glb` (*Slate Shark Supercar*, LOD2), `supercar_pearl.glb` (*Pearl Electric Supercar*, LOD2), `cabriolet_bronze.glb` (*Bronze Grand Cabriolet*, LOD2), `fastback_blue.glb` (*Steel Blue Fastback*, LOD2), `sedan-01.glb`, `suv-01.glb`, `taxi-01.glb`, `hatchback-01.glb`, `sports-car-01.glb`
   - **Trees (`Assets/_Project/Models/Trees/`):** `date_palm.glb`, `elm_tree.glb`, `oak_tree.glb`
-  - **Pedestrians (`Assets/_Project/Models/Characters/`):** `casual-man.glb`, `casual-woman.glb`, `business-man.glb`, `business-woman.glb`, `runner-woman.glb`
+  - **Characters / Player / Pedestrians (`Assets/_Project/Models/Characters/`):** `casual-man.glb` (Player + Pedestrian), `casual-woman.glb`, `business-man.glb`, `business-woman.glb`, `runner-woman.glb`
 - **Quaternius — Universal Animation Library 1** (`https://quaternius.com`) — **CC0 1.0**
   - `Assets/_Project/Models/Characters/player_ual1.glb` (46 humanoid animation clips including `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`, `Jump_Start`, `Jump_Loop`, `Jump_Land`, `Driving_Loop`)
   - License copy: `Assets/ThirdParty/Licenses/Quaternius-UAL-ATTRIBUTION.md`, `Quaternius-CC0.txt`

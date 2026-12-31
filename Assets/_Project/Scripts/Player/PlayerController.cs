@@ -30,8 +30,10 @@ namespace Novara.Player
         private float _coyoteTimer;
         private float _turnVelocity;
         private bool _inVehicle;
+        private bool _transitionLocked;
 
         public bool IsInVehicle => _inVehicle;
+        public bool IsTransitionLocked => _transitionLocked;
         public float CurrentHorizontalSpeed { get; private set; }
 
         private void Awake()
@@ -79,22 +81,36 @@ namespace Novara.Player
             animator = anim;
         }
 
+        public void SetTransitionLock(bool locked)
+        {
+            EnsureCharacterController();
+            _transitionLocked = locked;
+            _verticalVelocity = 0f;
+            CurrentHorizontalSpeed = 0f;
+            if (_cc != null) _cc.enabled = !locked && !_inVehicle;
+        }
+
+        public void SetAnimLocomotion(float normalizedSpeed, bool isDriving)
+        {
+            if (animator == null) return;
+            animator.SetBool(AnimDriving, isDriving);
+            animator.SetFloat(AnimSpeed, normalizedSpeed);
+            animator.SetBool(AnimGrounded, true);
+            animator.SetFloat(AnimVertical, 0f);
+        }
+
         public void EnterVehicleSeat(Transform seatAnchor)
         {
             EnsureCharacterController();
             _inVehicle = true;
+            _transitionLocked = false;
             if (_cc != null) _cc.enabled = false;
             _verticalVelocity = 0f;
             CurrentHorizontalSpeed = 0f;
             transform.SetParent(seatAnchor, false);
-            transform.localPosition = new Vector3(0f, -0.60f, 0f);
+            transform.localPosition = new Vector3(0f, -0.78f, -0.05f);
             transform.localRotation = Quaternion.identity;
-            if (animator != null)
-            {
-                animator.SetBool(AnimDriving, true);
-                animator.SetFloat(AnimSpeed, 0f);
-                animator.SetBool(AnimGrounded, true);
-            }
+            SetAnimLocomotion(0f, true);
             GameState.SetDriving(true);
         }
 
@@ -104,16 +120,15 @@ namespace Novara.Player
             transform.SetParent(null, true);
             transform.position = exitWorldPosition;
             transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
-            if (_cc != null) _cc.enabled = true;
             _inVehicle = false;
-            if (animator != null)
-                animator.SetBool(AnimDriving, false);
+            if (_cc != null) _cc.enabled = !_transitionLocked;
+            SetAnimLocomotion(0f, false);
             GameState.SetDriving(false);
         }
 
         private void Update()
         {
-            if (_inVehicle || _input == null) return;
+            if (_inVehicle || _transitionLocked || _input == null) return;
             if (_cc == null) EnsureCharacterController();
             if (_cc == null) return;
 

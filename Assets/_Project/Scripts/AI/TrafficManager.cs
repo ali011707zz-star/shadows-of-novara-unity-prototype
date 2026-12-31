@@ -89,7 +89,7 @@ namespace Novara.AI
                 if (trafficCarPrefabs != null && trafficCarPrefabs.Length > 0 && trafficCarPrefabs[i % trafficCarPrefabs.Length] != null)
                 {
                     go = Instantiate(trafficCarPrefabs[i % trafficCarPrefabs.Length], transform);
-                    AssetGroundingUtility.FitHeightAndGround(go, 1.55f, _roadY);
+                    AssetGroundingUtility.FitHeightAndGround(go, 1.34f, _roadY);
                     AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, colors[i], 0f, true, sharedCache);
                 }
                 else

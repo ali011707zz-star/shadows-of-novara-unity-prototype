@@ -68,7 +68,9 @@ namespace UnityEngine
         public float sqrMagnitude => x * x + y * y + z * z;
         public static Vector3 operator +(Vector3 a, Vector3 b) => new Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
         public static Vector3 operator -(Vector3 a, Vector3 b) => new Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
+        public static Vector3 operator -(Vector3 a) => new Vector3(-a.x, -a.y, -a.z);
         public static Vector3 operator *(Vector3 a, float s) => new Vector3(a.x * s, a.y * s, a.z * s);
+        public static Vector3 Lerp(Vector3 a, Vector3 b, float t) => a + (b - a) * t;
         public static float Dot(Vector3 a, Vector3 b) => a.x * b.x + a.y * b.y + a.z * b.z;
         public static float Distance(Vector3 a, Vector3 b) => 0f;
     }
@@ -153,7 +155,15 @@ namespace UnityEngine
     }
 
     public class Behaviour : Component { public bool enabled { get; set; } = true; }
-    public class MonoBehaviour : Behaviour { protected void Invoke(string m, float t) { } }
+    public class YieldInstruction { }
+    public sealed class WaitForSeconds : YieldInstruction { public WaitForSeconds(float seconds) { } }
+    public sealed class Coroutine : YieldInstruction { }
+    public class MonoBehaviour : Behaviour
+    {
+        protected void Invoke(string m, float t) { }
+        public Coroutine StartCoroutine(System.Collections.IEnumerator routine) => new Coroutine();
+        public void StopCoroutine(Coroutine routine) { }
+    }
     public class ScriptableObject : Object { public static T CreateInstance<T>() where T : ScriptableObject => default; }
 
     public class GameObject : Object
@@ -165,6 +175,7 @@ namespace UnityEngine
         public int layer { get; set; }
         public bool isStatic { get; set; }
         public bool activeSelf => true;
+        public bool activeInHierarchy => true;
         public void SetActive(bool a) { }
         public T GetComponent<T>() where T : class => default;
         public T GetComponentInChildren<T>() where T : class => default;
@@ -190,6 +201,7 @@ namespace UnityEngine
         public void LookAt(Vector3 t) { }
         public void SetPositionAndRotation(Vector3 p, Quaternion r) { }
         public Vector3 InverseTransformPoint(Vector3 p) => p;
+        public Vector3 TransformPoint(Vector3 p) => p;
         public IEnumerator<Transform> GetEnumerator() { yield break; }
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
@@ -247,7 +259,7 @@ namespace UnityEngine
         public static string ToJson(object obj) => "{}";
     }
     public class CharacterController : Collider { public float height { get; set; } public float radius { get; set; } public Vector3 center { get; set; } public float stepOffset { get; set; } public float slopeLimit { get; set; } public bool isGrounded => true; public Vector3 velocity => Vector3.zero; public void Move(Vector3 v) { } }
-    public class Rigidbody : Component { public float mass { get; set; } public float linearDamping { get; set; } public float angularDamping { get; set; } public Vector3 centerOfMass { get; set; } public Vector3 linearVelocity { get; set; } public RigidbodyInterpolation interpolation { get; set; } public void AddForceAtPosition(Vector3 f, Vector3 p) { } }
+    public class Rigidbody : Component { public float mass { get; set; } public float linearDamping { get; set; } public float angularDamping { get; set; } public Vector3 centerOfMass { get; set; } public Vector3 linearVelocity { get; set; } public Vector3 angularVelocity { get; set; } public bool isKinematic { get; set; } public RigidbodyInterpolation interpolation { get; set; } public void AddForceAtPosition(Vector3 f, Vector3 p) { } }
     public class WheelCollider : Collider { public float mass { get; set; } public float radius { get; set; } public float suspensionDistance { get; set; } public JointSpring suspensionSpring { get; set; } public WheelFrictionCurve forwardFriction { get; set; } public WheelFrictionCurve sidewaysFriction { get; set; } public float steerAngle { get; set; } public float motorTorque { get; set; } public float brakeTorque { get; set; } public bool GetGroundHit(out WheelHit h) { h = default; return true; } public void GetWorldPose(out Vector3 p, out Quaternion r) { p = Vector3.zero; r = Quaternion.identity; } }
     public class Light : Behaviour { public LightType type { get; set; } public Color color { get; set; } public float range { get; set; } public float spotAngle { get; set; } public float intensity { get; set; } public LightShadows shadows { get; set; } }
     public class Camera : Behaviour { public static Camera main => null; public CameraClearFlags clearFlags { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; } public float fieldOfView { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { } }

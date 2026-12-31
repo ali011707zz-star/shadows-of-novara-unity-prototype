@@ -38,7 +38,8 @@ namespace Novara.EditorTools
             EnsureAlwaysIncludedShaders();
             SetupUrpAssets();
             NovaraConfigAsset cfg = CreateOrLoadConfig();
-            AnimatorController animCtrl = CreatePlayerAnimatorController();
+            const string playerModelPath = "Assets/_Project/Models/Characters/casual-man.glb";
+            AnimatorController animCtrl = CreatePlayerAnimatorController(playerModelPath);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -69,15 +70,15 @@ namespace Novara.EditorTools
                 Debug.LogError("[NovaraBuilder] Missing skybox HDR at Assets/_Project/Art/Skybox/sky_1k.hdr");
             }
 
-            // Main Camera
+            // Main Camera framed behind new PlayerSpawn looking across Hero Roadster toward Grand Central Blvd & Luxury Mall
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.nearClipPlane = 0.2f;
             cam.farClipPlane = 1100f;
             camGo.AddComponent<AudioListener>();
-            camGo.transform.position = new Vector3(-44.5f, 4.4f, 10.5f);
-            camGo.transform.LookAt(new Vector3(-28f, 3.5f, 90f));
+            camGo.transform.position = new Vector3(-36.4f, 4.4f, 87.6f);
+            camGo.transform.LookAt(new Vector3(-24.0f, 3.8f, 92.0f));
 
             // Main Directional Light
             var sunGo = new GameObject("Directional Light");
@@ -139,31 +140,34 @@ namespace Novara.EditorTools
                 AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/skyline_hlod3_emission.png"),
                 contactShadow);
 
-            var trafficCars = LoadModels(new[]
+            var luxuryCars = LoadModels(new[]
             {
-                "Assets/_Project/Models/Vehicles/sedan-01.glb",
-                "Assets/_Project/Models/Vehicles/suv-01.glb",
-                "Assets/_Project/Models/Vehicles/taxi-01.glb",
-                "Assets/_Project/Models/Vehicles/hatchback-01.glb",
+                "Assets/_Project/Models/Vehicles/coupe_champagne.glb",
+                "Assets/_Project/Models/Vehicles/supercar_slate.glb",
+                "Assets/_Project/Models/Vehicles/supercar_pearl.glb",
+                "Assets/_Project/Models/Vehicles/cabriolet_bronze.glb",
+                "Assets/_Project/Models/Vehicles/fastback_blue.glb"
+            });
+            var trafficCars = luxuryCars.Length > 0 ? luxuryCars : LoadModels(new[]
+            {
                 "Assets/_Project/Models/Vehicles/sports-car-01.glb"
             });
-            var staticParkedCars = trafficCars.Length >= 4
-                ? new[] { trafficCars[0], trafficCars[1], trafficCars[2], trafficCars[3] }
-                : trafficCars;
-            sliceBuilder.SetPrefabs(LoadSliceKitEntries(), LoadPropEntries(), staticParkedCars);
+            sliceBuilder.SetPrefabs(LoadSliceKitEntries(), LoadPropEntries(), trafficCars);
             sliceBuilder.GenerateSlice500m(sharedMatCache);
             EditorUtility.SetDirty(sliceBuilder);
 
-            // Load actor prefabs with explicit logging and 3D sports-car fallback
-            var playerPrefab = RequireModel("Assets/_Project/Models/Characters/player_ual1.glb");
+            // Load actor prefabs: textured casual-man.glb (9 PBR textures) + red Hero Roadster
+            var playerPrefab = RequireModel(playerModelPath);
+            if (playerPrefab == null)
+                playerPrefab = RequireModel("Assets/_Project/Models/Characters/player_ual1.glb");
             var heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/hero_roadster.glb");
             if (heroCarPrefab == null)
             {
-                Debug.LogError("[NovaraBuilder] Falling back from hero_roadster.glb to sports-car-01.glb for HeroVehicle_Roadster.");
-                heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/sports-car-01.glb");
+                Debug.LogError("[NovaraBuilder] Falling back from hero_roadster.glb to coupe_champagne.glb for HeroVehicle_Roadster.");
+                heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/coupe_champagne.glb");
             }
 
-            // Pre-instantiate Player in Civic Plaza & Hero Vehicle inside dedicated Lay-by X[-38..-18], Z[88.5..91.5]
+            // Pre-instantiate Player right beside Hero Vehicle inside dedicated Lay-by X[-38..-18], Z[88.5..91.5]
             var playerCtrl = CreatePreBakedPlayerAt(sliceBuilder.PlayerSpawnWorld, sliceBuilder.PlayerSpawnYawDeg, playerPrefab, animCtrl, sharedMatCache, contactShadow);
             var heroVehicleCtrl = CreatePreBakedHeroVehicleAt(sliceBuilder.HeroVehicleSpawnWorld, sliceBuilder.HeroVehicleYawDeg, heroCarPrefab, sharedMatCache, contactShadow);
 
@@ -313,20 +317,23 @@ namespace Novara.EditorTools
                 vis.name = "CharacterModel";
                 AssetGroundingUtility.FitHeightAndGround(vis, 1.80f, go.transform.position.y);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, false, matCache);
-                // Crisp modern slate-navy athletic outfit tint instead of bright mannequin grey
-                foreach (var r in vis.GetComponentsInChildren<Renderer>(true))
+                if (playerPrefab.name.ToLowerInvariant().Contains("ual1"))
                 {
-                    var mats = r.sharedMaterials;
-                    for (int m = 0; m < mats.Length; m++)
+                    // Crisp modern slate-navy athletic outfit tint only for fallback untextured mannequin
+                    foreach (var r in vis.GetComponentsInChildren<Renderer>(true))
                     {
-                        if (mats[m] == null) continue;
-                        string mn = mats[m].name.ToLowerInvariant();
-                        if (mn.Contains("m_main") && mats[m].HasProperty("_BaseColor"))
-                            mats[m].SetColor("_BaseColor", new Color(0.14f, 0.22f, 0.34f, 1f));
-                        else if (mn.Contains("m_joint") && mats[m].HasProperty("_BaseColor"))
-                            mats[m].SetColor("_BaseColor", new Color(0.08f, 0.10f, 0.14f, 1f));
-                        if (mats[m].HasProperty("_Smoothness"))
-                            mats[m].SetFloat("_Smoothness", 0.20f);
+                        var mats = r.sharedMaterials;
+                        for (int m = 0; m < mats.Length; m++)
+                        {
+                            if (mats[m] == null) continue;
+                            string mn = mats[m].name.ToLowerInvariant();
+                            if (mn.Contains("m_main") && mats[m].HasProperty("_BaseColor"))
+                                mats[m].SetColor("_BaseColor", new Color(0.14f, 0.22f, 0.34f, 1f));
+                            else if (mn.Contains("m_joint") && mats[m].HasProperty("_BaseColor"))
+                                mats[m].SetColor("_BaseColor", new Color(0.08f, 0.10f, 0.14f, 1f));
+                            if (mats[m].HasProperty("_Smoothness"))
+                                mats[m].SetFloat("_Smoothness", 0.20f);
+                        }
                     }
                 }
                 var anim = vis.GetComponentInChildren<Animator>();
@@ -504,14 +511,22 @@ namespace Novara.EditorTools
             return cfg;
         }
 
-        private static AnimatorController CreatePlayerAnimatorController()
+        private static AnimatorController CreatePlayerAnimatorController(string playerGlbPath = "Assets/_Project/Models/Characters/casual-man.glb")
         {
             var clips = new Dictionary<string, AnimationClip>();
-            Object[] all = AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Models/Characters/player_ual1.glb");
+            Object[] all = AssetDatabase.LoadAllAssetsAtPath(playerGlbPath);
             foreach (var obj in all)
             {
                 if (obj is AnimationClip clip && !clip.name.StartsWith("__preview__"))
                     clips[clip.name] = clip;
+            }
+            if (clips.Count == 0 && !playerGlbPath.EndsWith("player_ual1.glb"))
+            {
+                foreach (var obj in AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Models/Characters/player_ual1.glb"))
+                {
+                    if (obj is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                        clips[clip.name] = clip;
+                }
             }
             if (clips.Count == 0) return null;
 
@@ -526,22 +541,35 @@ namespace Novara.EditorTools
             var loco = sm.AddState("Locomotion");
             var tree = new BlendTree { name = "LocomotionBlend", blendParameter = "Speed", blendType = BlendTreeType.Simple1D };
             AssetDatabase.AddObjectToAsset(tree, ctrl);
-            AddClipMotion(tree, clips, "Idle_Loop", 0.0f);
-            AddClipMotion(tree, clips, "Walk_Loop", 0.30f);
-            AddClipMotion(tree, clips, "Jog_Fwd_Loop", 0.65f);
-            AddClipMotion(tree, clips, "Sprint_Loop", 1.0f);
+            if (clips.ContainsKey("Idle") || clips.ContainsKey("Walk") || clips.ContainsKey("Run"))
+            {
+                AddClipMotion(tree, clips, "Idle", 0.0f);
+                AddClipMotion(tree, clips, "Walk", 0.35f);
+                AddClipMotion(tree, clips, "Run", 0.72f);
+                AddClipMotion(tree, clips, "Run", 1.0f);
+            }
+            else
+            {
+                AddClipMotion(tree, clips, "Idle_Loop", 0.0f);
+                AddClipMotion(tree, clips, "Walk_Loop", 0.30f);
+                AddClipMotion(tree, clips, "Jog_Fwd_Loop", 0.65f);
+                AddClipMotion(tree, clips, "Sprint_Loop", 1.0f);
+            }
             loco.motion = tree;
             sm.defaultState = loco;
 
             var jumpStart = sm.AddState("JumpStart");
             if (clips.TryGetValue("Jump_Start", out var js)) jumpStart.motion = js;
+            else if (clips.TryGetValue("Run", out var jr)) jumpStart.motion = jr;
             var fallLoop = sm.AddState("Fall");
-            // Prefer Jump_Start / Jump_Land apex instead of stiff outstretched-arms Jump_Loop
             if (clips.TryGetValue("Jump_Start", out var jl)) fallLoop.motion = jl;
+            else if (clips.TryGetValue("Idle", out var fi)) fallLoop.motion = fi;
             var land = sm.AddState("Land");
             if (clips.TryGetValue("Jump_Land", out var jd)) land.motion = jd;
+            else if (clips.TryGetValue("Idle", out var li)) land.motion = li;
             var driving = sm.AddState("Driving");
             if (clips.TryGetValue("Driving_Loop", out var dr)) driving.motion = dr;
+            else if (clips.TryGetValue("Idle", out var di)) driving.motion = di;
 
             var tJump = sm.AddAnyStateTransition(jumpStart);
             tJump.AddCondition(AnimatorConditionMode.If, 0, "Jump");
@@ -659,7 +687,9 @@ namespace Novara.EditorTools
                 ("kit_gulf_apt_b", "bldg_boulevard_row.glb"),
                 ("kit_gulf_villa_a", "bldg_medina_house.glb"),
                 ("kit_gulf_villa_b", "bldg_medina_house.glb"),
-                ("kit_local_mosque", "bldg_glass_dome.glb")
+                ("kit_local_mosque", "bldg_glass_dome.glb"),
+                ("kit_luxury_mall", "luxury_mall_building.glb"),
+                ("kit_mall_entrance", "mall_front_entrance.glb")
             };
             var list = new List<NovaraCitySliceBuilder.KitPrefabEntry>();
             foreach (var (kitId, fn) in map)
