@@ -155,7 +155,30 @@ namespace Novara.Core
             if (src.HasProperty("baseColorFactor")) baseCol = ToColor(src.GetVector("baseColorFactor"));
             else if (src.HasProperty("_BaseColor")) baseCol = src.GetColor("_BaseColor");
             else if (src.HasProperty("_Color")) baseCol = src.GetColor("_Color");
-            baseCol.a = 1f;
+
+            string lower = dst.name.ToLowerInvariant();
+            bool srcTransparent = src.renderQueue >= 2900 || src.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")
+                || (src.HasProperty("_Surface") && src.GetFloat("_Surface") > 0.5f);
+            bool isClearGlass = (lower.Contains("glass") || lower.Contains("lens_smoke") || lower.Contains("pane_clear") || lower.Contains("reservoir"))
+                && !lower.Contains("tower") && !lower.Contains("dome") && !lower.Contains("marina");
+            if (srcTransparent || isClearGlass)
+            {
+                baseCol.a = Mathf.Clamp(baseCol.a > 0.01f && baseCol.a < 0.99f ? baseCol.a : 0.28f, 0.16f, 0.55f);
+                if (dst.HasProperty("_Surface")) dst.SetFloat("_Surface", 1f);
+                if (dst.HasProperty("_Blend")) dst.SetFloat("_Blend", 0f);
+                if (dst.HasProperty("_ZWrite")) dst.SetFloat("_ZWrite", 0f);
+                if (dst.HasProperty("_SrcBlend")) dst.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                if (dst.HasProperty("_DstBlend")) dst.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                if (dst.HasProperty("_Cull")) dst.SetFloat("_Cull", 0f);
+                dst.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                dst.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                dst.renderQueue = (int)RenderQueue.Transparent;
+                dst.SetOverrideTag("RenderType", "Transparent");
+            }
+            else
+            {
+                baseCol.a = 1f;
+            }
             if (dst.HasProperty("_BaseColor")) dst.SetColor("_BaseColor", baseCol);
 
             // Albedo texture
@@ -195,8 +218,7 @@ namespace Novara.Core
                     dst.SetTexture("_EmissionMap", emTex);
             }
 
-            // Two-sided foliage/glass & safe cutout handling
-            string lower = dst.name.ToLowerInvariant();
+            // Two-sided foliage & safe cutout handling
             bool isFoliage = lower.Contains("leaf") || lower.Contains("palm") || lower.Contains("foliage") || lower.Contains("tree");
             bool isCutout = src.IsKeywordEnabled("_ALPHATEST_ON") || src.renderQueue == 2450 || isFoliage;
             if (isFoliage || lower.Contains("glass"))
@@ -231,7 +253,7 @@ namespace Novara.Core
         private static Color ToColor(Vector4 v) => new Color(v.x, v.y, v.z, v.w <= 0f ? 1f : v.w);
 
         public static Material CreateUrpLitMaterial(string name, Color baseColor, float smoothness = 0.25f, float metallic = 0f,
-            Texture2D albedo = null, Texture2D normalMap = null, Vector2? tiling = null)
+            Texture2D albedo = null, Texture2D normalMap = null, Vector2? tiling = null, Texture2D emissionMap = null)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null)
@@ -254,12 +276,53 @@ namespace Novara.Core
                 mat.SetTexture("_BumpMap", normalMap);
                 mat.EnableKeyword("_NORMALMAP");
             }
+            if (emissionMap != null && mat.HasProperty("_EmissionMap"))
+            {
+                mat.SetTexture("_EmissionMap", emissionMap);
+                if (mat.HasProperty("_EmissionColor")) mat.SetColor("_EmissionColor", Color.black);
+            }
             if (tiling.HasValue)
             {
                 if (mat.HasProperty("_BaseMap")) mat.SetTextureScale("_BaseMap", tiling.Value);
                 if (mat.HasProperty("_MainTex")) mat.SetTextureScale("_MainTex", tiling.Value);
+                if (emissionMap != null && mat.HasProperty("_EmissionMap")) mat.SetTextureScale("_EmissionMap", tiling.Value);
             }
             return mat;
+        }
+
+        private static Material _sharedContactShadowMat;
+        private static Texture2D _sharedContactShadowTex;
+
+        public static GameObject AttachContactShadow(Transform parent, Texture2D shadowTex, float widthM, float lengthM, float localY = 0.03f)
+        {
+            if (parent == null || shadowTex == null) return null;
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "ContactShadow";
+            quad.transform.SetParent(parent, false);
+            quad.transform.localPosition = new Vector3(0f, localY, 0f);
+            quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            quad.transform.localScale = new Vector3(widthM, lengthM, 1f);
+            var col = quad.GetComponent<Collider>();
+            if (col != null)
+            {
+                if (Application.isPlaying) Object.Destroy(col);
+                else Object.DestroyImmediate(col);
+            }
+            var mr = quad.GetComponent<MeshRenderer>();
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            if (_sharedContactShadowMat == null || _sharedContactShadowTex != shadowTex)
+            {
+                Shader unlit = Shader.Find("Sprites/Default");
+                if (unlit == null) unlit = Shader.Find("Universal Render Pipeline/Unlit");
+                _sharedContactShadowMat = new Material(unlit) { name = "Mat_ContactShadow", enableInstancing = true };
+                if (_sharedContactShadowMat.HasProperty("_MainTex")) _sharedContactShadowMat.SetTexture("_MainTex", shadowTex);
+                if (_sharedContactShadowMat.HasProperty("_BaseMap")) _sharedContactShadowMat.SetTexture("_BaseMap", shadowTex);
+                if (_sharedContactShadowMat.HasProperty("_Color")) _sharedContactShadowMat.SetColor("_Color", new Color(1f, 1f, 1f, 0.85f));
+                _sharedContactShadowTex = shadowTex;
+            }
+            mr.sharedMaterial = _sharedContactShadowMat;
+            return quad;
         }
     }
 }

@@ -74,7 +74,7 @@ namespace Novara.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 950f;
+            cam.farClipPlane = 1100f;
             camGo.AddComponent<AudioListener>();
             camGo.transform.position = new Vector3(-44.5f, 4.4f, 10.5f);
             camGo.transform.LookAt(new Vector3(-28f, 3.5f, 90f));
@@ -111,16 +111,46 @@ namespace Novara.EditorTools
             for (int i = 0; i < chunkKeys.Length; i++)
                 chunkAssets[i] = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/NovaraCity/chunks/{chunkKeys[i]}.json");
 
+            const string procDir = "Assets/_Project/Art/Textures/Procedural";
+            var desertTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/desert_sand_albedo.png");
+            var contactShadow = AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/contact_shadow.png");
+
             sliceBuilder.SetJsonAssets(manifestAsset, chunkAssets, pedAsset, trafficAsset);
             sliceBuilder.SetTextures(
                 FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "diff"),
                 FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "nor"),
                 FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff"),
                 FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "nor"),
-                FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "diff"),
+                desertTex ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "color"),
                 FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff"),
                 FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "diff"));
-            sliceBuilder.SetPrefabs(LoadSliceKitEntries(), LoadPropEntries());
+            sliceBuilder.SetProceduralTextures(
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_glass_tower_albedo.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_glass_tower_emission.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_residential_gulf_albedo.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_residential_gulf_emission.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_villa_stucco_albedo.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_villa_stucco_emission.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_retail_shopfront_albedo.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_retail_shopfront_emission.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_parking_deck_albedo.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_parking_deck_emission.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/skyline_hlod3_albedo.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/skyline_hlod3_emission.png"),
+                contactShadow);
+
+            var trafficCars = LoadModels(new[]
+            {
+                "Assets/_Project/Models/Vehicles/sedan-01.glb",
+                "Assets/_Project/Models/Vehicles/suv-01.glb",
+                "Assets/_Project/Models/Vehicles/taxi-01.glb",
+                "Assets/_Project/Models/Vehicles/hatchback-01.glb",
+                "Assets/_Project/Models/Vehicles/sports-car-01.glb"
+            });
+            var staticParkedCars = trafficCars.Length >= 4
+                ? new[] { trafficCars[0], trafficCars[1], trafficCars[2], trafficCars[3] }
+                : trafficCars;
+            sliceBuilder.SetPrefabs(LoadSliceKitEntries(), LoadPropEntries(), staticParkedCars);
             sliceBuilder.GenerateSlice500m(sharedMatCache);
             EditorUtility.SetDirty(sliceBuilder);
 
@@ -134,37 +164,33 @@ namespace Novara.EditorTools
             }
 
             // Pre-instantiate Player in Civic Plaza & Hero Vehicle inside dedicated Lay-by X[-38..-18], Z[88.5..91.5]
-            var playerCtrl = CreatePreBakedPlayerAt(sliceBuilder.PlayerSpawnWorld, sliceBuilder.PlayerSpawnYawDeg, playerPrefab, animCtrl, sharedMatCache);
-            var heroVehicleCtrl = CreatePreBakedHeroVehicleAt(sliceBuilder.HeroVehicleSpawnWorld, sliceBuilder.HeroVehicleYawDeg, heroCarPrefab, sharedMatCache);
+            var playerCtrl = CreatePreBakedPlayerAt(sliceBuilder.PlayerSpawnWorld, sliceBuilder.PlayerSpawnYawDeg, playerPrefab, animCtrl, sharedMatCache, contactShadow);
+            var heroVehicleCtrl = CreatePreBakedHeroVehicleAt(sliceBuilder.HeroVehicleSpawnWorld, sliceBuilder.HeroVehicleYawDeg, heroCarPrefab, sharedMatCache, contactShadow);
 
             // Wire Traffic, Pedestrians, Audio via SerializedObject so arrays persist reliably in scene YAML
             var trafficGo = new GameObject("System_Traffic");
             trafficGo.transform.SetParent(bootGo.transform, false);
             var traffic = trafficGo.AddComponent<TrafficManager>();
-            var trafficCars = LoadModels(new[]
-            {
-                "Assets/_Project/Models/Vehicles/sedan-01.glb",
-                "Assets/_Project/Models/Vehicles/suv-01.glb",
-                "Assets/_Project/Models/Vehicles/taxi-01.glb",
-                "Assets/_Project/Models/Vehicles/hatchback-01.glb",
-                "Assets/_Project/Models/Vehicles/sports-car-01.glb"
-            });
             traffic.SetCarPrefabs(trafficCars);
             SetObjectArrayProperty(traffic, "trafficCarPrefabs", trafficCars);
 
             var pedsGo = new GameObject("System_Pedestrians");
             pedsGo.transform.SetParent(bootGo.transform, false);
             var peds = pedsGo.AddComponent<PedestrianManager>();
-            var pedModels = LoadModels(new[]
+            string[] pedPaths =
             {
                 "Assets/_Project/Models/Characters/casual-man.glb",
                 "Assets/_Project/Models/Characters/casual-woman.glb",
                 "Assets/_Project/Models/Characters/business-man.glb",
                 "Assets/_Project/Models/Characters/business-woman.glb",
                 "Assets/_Project/Models/Characters/runner-woman.glb"
-            });
+            };
+            var pedModels = LoadModels(pedPaths);
+            var pedCtrls = CreatePedestrianAnimatorControllers(pedPaths);
             peds.SetPedestrianPrefabs(pedModels);
+            peds.SetPedestrianControllers(pedCtrls);
             SetObjectArrayProperty(peds, "pedestrianPrefabs", pedModels);
+            SetObjectArrayProperty(peds, "pedestrianControllers", pedCtrls);
 
             var audioGo = new GameObject("System_Audio");
             audioGo.transform.SetParent(bootGo.transform, false);
@@ -272,7 +298,7 @@ namespace Novara.EditorTools
             => CreatePreBakedPlayerAt(new Vector3(layout.PlayerSpawn.X, layout.PlayerSpawn.Y, layout.PlayerSpawn.Z), layout.PlayerSpawnYawDeg, playerPrefab, animCtrl, matCache);
 
         private static Novara.Player.PlayerController CreatePreBakedPlayerAt(
-            Vector3 worldPos, float yawDeg, GameObject playerPrefab, AnimatorController animCtrl, Dictionary<Material, Material> matCache)
+            Vector3 worldPos, float yawDeg, GameObject playerPrefab, AnimatorController animCtrl, Dictionary<Material, Material> matCache, Texture2D contactShadow = null)
         {
             var go = new GameObject("Player_Novara") { tag = "Player" };
             int pLayer = LayerMask.NameToLayer("Player");
@@ -287,6 +313,23 @@ namespace Novara.EditorTools
                 vis.name = "CharacterModel";
                 AssetGroundingUtility.FitHeightAndGround(vis, 1.80f, go.transform.position.y);
                 AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(vis, null, Color.white, 0f, false, matCache);
+                // Crisp modern slate-navy athletic outfit tint instead of bright mannequin grey
+                foreach (var r in vis.GetComponentsInChildren<Renderer>(true))
+                {
+                    var mats = r.sharedMaterials;
+                    for (int m = 0; m < mats.Length; m++)
+                    {
+                        if (mats[m] == null) continue;
+                        string mn = mats[m].name.ToLowerInvariant();
+                        if (mn.Contains("m_main") && mats[m].HasProperty("_BaseColor"))
+                            mats[m].SetColor("_BaseColor", new Color(0.14f, 0.22f, 0.34f, 1f));
+                        else if (mn.Contains("m_joint") && mats[m].HasProperty("_BaseColor"))
+                            mats[m].SetColor("_BaseColor", new Color(0.08f, 0.10f, 0.14f, 1f));
+                        if (mats[m].HasProperty("_Smoothness"))
+                            mats[m].SetFloat("_Smoothness", 0.20f);
+                    }
+                }
+                AssetGroundingUtility.AttachContactShadow(go.transform, contactShadow, 0.95f, 0.95f, 0.025f);
                 var anim = vis.GetComponentInChildren<Animator>();
                 if (anim != null && animCtrl != null)
                     anim.runtimeAnimatorController = animCtrl;
@@ -304,7 +347,7 @@ namespace Novara.EditorTools
             => CreatePreBakedHeroVehicleAt(new Vector3(layout.HeroVehicleSpawn.X, layout.HeroVehicleSpawn.Y, layout.HeroVehicleSpawn.Z), layout.HeroVehicleYawDeg, heroCarPrefab, matCache);
 
         private static Novara.Vehicles.VehicleController CreatePreBakedHeroVehicleAt(
-            Vector3 worldPos, float yawDeg, GameObject heroCarPrefab, Dictionary<Material, Material> matCache)
+            Vector3 worldPos, float yawDeg, GameObject heroCarPrefab, Dictionary<Material, Material> matCache, Texture2D contactShadow = null)
         {
             var go = new GameObject("HeroVehicle_Roadster") { tag = "Vehicle" };
             int vLayer = LayerMask.NameToLayer("Vehicle");
@@ -333,6 +376,7 @@ namespace Novara.EditorTools
                     "Mat_HeroCar", new Color(0.10f, 0.24f, 0.44f), 0.82f, 0.72f);
                 Object.DestroyImmediate(body.GetComponent<Collider>());
             }
+            AssetGroundingUtility.AttachContactShadow(go.transform, contactShadow, 2.35f, 4.85f, 0.02f);
 
             var vc = go.AddComponent<Novara.Vehicles.VehicleController>();
             EditorUtility.SetDirty(vc);
@@ -494,7 +538,8 @@ namespace Novara.EditorTools
             var jumpStart = sm.AddState("JumpStart");
             if (clips.TryGetValue("Jump_Start", out var js)) jumpStart.motion = js;
             var fallLoop = sm.AddState("Fall");
-            if (clips.TryGetValue("Jump_Loop", out var jl)) fallLoop.motion = jl;
+            // Prefer Jump_Start / Jump_Land apex instead of stiff outstretched-arms Jump_Loop
+            if (clips.TryGetValue("Jump_Start", out var jl)) fallLoop.motion = jl;
             var land = sm.AddState("Land");
             if (clips.TryGetValue("Jump_Land", out var jd)) land.motion = jd;
             var driving = sm.AddState("Driving");
@@ -505,7 +550,7 @@ namespace Novara.EditorTools
             tJump.duration = 0.08f;
 
             var tFall = jumpStart.AddTransition(fallLoop);
-            tFall.hasExitTime = true; tFall.exitTime = 0.8f; tFall.duration = 0.1f;
+            tFall.hasExitTime = true; tFall.exitTime = 0.90f; tFall.duration = 0.12f;
 
             var tLand = fallLoop.AddTransition(land);
             tLand.AddCondition(AnimatorConditionMode.If, 0, "IsGrounded");
@@ -524,6 +569,39 @@ namespace Novara.EditorTools
 
             EditorUtility.SetDirty(ctrl);
             return ctrl;
+        }
+
+        private static RuntimeAnimatorController[] CreatePedestrianAnimatorControllers(string[] pedPaths)
+        {
+            var result = new RuntimeAnimatorController[pedPaths.Length];
+            for (int i = 0; i < pedPaths.Length; i++)
+            {
+                var clips = new Dictionary<string, AnimationClip>();
+                foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(pedPaths[i]))
+                {
+                    if (obj is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                        clips[clip.name] = clip;
+                }
+                if (clips.Count == 0) continue;
+
+                string baseName = Path.GetFileNameWithoutExtension(pedPaths[i]);
+                string ctrlPath = $"Assets/_Project/Models/Characters/PedAnim_{baseName}.controller";
+                var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
+                ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+
+                var sm = ctrl.layers[0].stateMachine;
+                var loco = sm.AddState("PedLocomotion");
+                var tree = new BlendTree { name = "PedBlend", blendParameter = "Speed", blendType = BlendTreeType.Simple1D };
+                AssetDatabase.AddObjectToAsset(tree, ctrl);
+                AddClipMotion(tree, clips, "Idle", 0.0f);
+                AddClipMotion(tree, clips, "Walk", 1.0f);
+                AddClipMotion(tree, clips, "Run", 2.0f);
+                loco.motion = tree;
+                sm.defaultState = loco;
+                EditorUtility.SetDirty(ctrl);
+                result[i] = ctrl;
+            }
+            return result;
         }
 
         private static void AddClipMotion(BlendTree tree, Dictionary<string, AnimationClip> clips, string name, float threshold)

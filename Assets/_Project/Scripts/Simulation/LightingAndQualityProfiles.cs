@@ -139,7 +139,7 @@ namespace Novara.Simulation
                     new ColorRGB(0.55f, 0.72f, 0.95f),
                     new ColorRGB(0.76f, 0.74f, 0.68f),
                     new ColorRGB(0.45f, 0.40f, 0.34f),
-                    new ColorRGB(0.72f, 0.80f, 0.89f), 0.0012f,
+                    new ColorRGB(0.76f, 0.82f, 0.88f), 0.00145f,
                     windowEmissionFactor: 0.0f,
                     streetLampFactor: 0.0f,
                     nightFactor: 0.0f);

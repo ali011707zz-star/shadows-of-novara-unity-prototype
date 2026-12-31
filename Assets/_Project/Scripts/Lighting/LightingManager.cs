@@ -135,7 +135,6 @@ namespace Novara.Lighting
             if (RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Exposure"))
                 RenderSettings.skybox.SetFloat("_Exposure", Mathf.Lerp(1.05f, 0.28f, s.NightFactor));
 
-            Color winEmit = new Color(0.96f, 0.84f, 0.62f) * s.WindowEmissionFactor;
             for (int i = 0; i < _windowMaterials.Count; i++)
             {
                 var m = _windowMaterials[i];
@@ -143,6 +142,10 @@ namespace Novara.Lighting
                 {
                     if (s.WindowEmissionFactor > 0.01f) m.EnableKeyword("_EMISSION");
                     else m.DisableKeyword("_EMISSION");
+                    bool hasEmMap = m.HasProperty("_EmissionMap") && m.GetTexture("_EmissionMap") != null;
+                    Color winEmit = hasEmMap
+                        ? new Color(1.0f, 0.96f, 0.90f) * (s.WindowEmissionFactor * 2.1f)
+                        : new Color(0.96f, 0.84f, 0.62f) * s.WindowEmissionFactor;
                     m.SetColor("_EmissionColor", winEmit);
                 }
             }

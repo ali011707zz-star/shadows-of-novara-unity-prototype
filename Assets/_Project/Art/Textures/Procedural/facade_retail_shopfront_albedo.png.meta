@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: ea82c28fbb4bd171cc7c4fa6c5f089ba
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmapSettings: 0
+  maxTextureSize: 1024
+  textureCompression: 1
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 1024
+    textureCompression: 2
+    overridden: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

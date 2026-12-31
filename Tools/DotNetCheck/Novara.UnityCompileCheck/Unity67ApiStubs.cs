@@ -120,6 +120,7 @@ namespace UnityEngine
         public const float Rad2Deg = 57.29578f;
         public static float Abs(float v) => MathF.Abs(v);
         public static float Max(float a, float b) => MathF.Max(a, b);
+        public static float Min(float a, float b) => MathF.Min(a, b);
         public static int Max(int a, int b) => Math.Max(a, b);
         public static int Min(int a, int b) => Math.Min(a, b);
         public static float Clamp(float v, float a, float b) => Math.Clamp(v, a, b);
@@ -230,6 +231,7 @@ namespace UnityEngine
         public void SetTextureScale(string n, Vector2 v) { }
         public void EnableKeyword(string k) { }
         public void DisableKeyword(string k) { }
+        public void SetOverrideTag(string tag, string val) { }
     }
     public class Mesh : Object { public Rendering.IndexFormat indexFormat { get; set; } public Vector3[] vertices { get; set; } public Vector3[] normals { get; set; } public Vector2[] uv { get; set; } public int[] triangles { get; set; } public void RecalculateBounds() { } }
     public class MeshFilter : Component { public Mesh sharedMesh { get; set; } }
@@ -263,6 +265,8 @@ namespace UnityEngine
         public enum IndexFormat { UInt16, UInt32 }
         public enum AmbientMode { Skybox, Trilight, Flat }
         public enum ShadowCastingMode { Off, On }
+        public enum BlendMode { Zero = 0, One = 1, SrcAlpha = 5, OneMinusSrcAlpha = 10 }
+        public enum RenderQueue { Geometry = 2000, AlphaTest = 2450, Transparent = 3000 }
         public class RenderPipelineAsset : ScriptableObject { }
         public static class GraphicsSettings { public static RenderPipelineAsset defaultRenderPipeline { get; set; } public static RenderPipelineAsset currentRenderPipeline { get; set; } public static Object GetGraphicsSettings() => null; }
         namespace Universal

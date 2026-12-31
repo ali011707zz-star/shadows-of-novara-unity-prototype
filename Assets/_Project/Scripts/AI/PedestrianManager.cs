@@ -8,9 +8,11 @@ namespace Novara.AI
     public sealed class PedestrianManager : MonoBehaviour
     {
         [SerializeField] private GameObject[] pedestrianPrefabs;
+        [SerializeField] private RuntimeAnimatorController[] pedestrianControllers;
 
         private readonly List<PooledPed> _pool = new List<PooledPed>();
         private int _activeCount = 5;
+        private Transform _heroVehicleTransform;
 
         public int ActivePedestrianCount { get; private set; }
 
@@ -19,11 +21,16 @@ namespace Novara.AI
             public GameObject Go;
             public Animator Anim;
             public WaypointLoopAgent Agent;
+            public float GroundOffsetY;
+            public float WalkSpeed;
         }
 
+        private static readonly int AnimSpeedHash = Animator.StringToHash("Speed");
         private float _sidewalkY = 0.15f;
 
         public void SetPedestrianPrefabs(GameObject[] prefabs) => pedestrianPrefabs = prefabs;
+        public void SetPedestrianControllers(RuntimeAnimatorController[] controllers) => pedestrianControllers = controllers;
+        public void SetYieldVehicle(Transform vehicleTransform) => _heroVehicleTransform = vehicleTransform;
 
         public void Initialize(int maxActive, Dictionary<Material, Material> materialCache = null,
             float sidewalkSurfaceY = 0.15f, Vec2[][] customRoutes = null)
@@ -43,11 +50,15 @@ namespace Novara.AI
             for (int i = 0; i < poolSize; i++)
             {
                 Vec2[] route = routes[i % routes.Length];
+                int prefabIdx = pedestrianPrefabs != null && pedestrianPrefabs.Length > 0 ? (i % pedestrianPrefabs.Length) : 0;
                 GameObject go;
-                if (pedestrianPrefabs != null && pedestrianPrefabs.Length > 0 && pedestrianPrefabs[i % pedestrianPrefabs.Length] != null)
+                float groundOffset = 0f;
+                if (pedestrianPrefabs != null && pedestrianPrefabs.Length > 0 && pedestrianPrefabs[prefabIdx] != null)
                 {
-                    go = Instantiate(pedestrianPrefabs[i % pedestrianPrefabs.Length], transform);
-                    AssetGroundingUtility.FitHeightAndGround(go, 1.72f, _sidewalkY);
+                    go = Instantiate(pedestrianPrefabs[prefabIdx], transform);
+                    go.transform.position = Vector3.zero;
+                    AssetGroundingUtility.FitHeightAndGround(go, 1.72f, 0f);
+                    groundOffset = go.transform.position.y;
                     AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, Color.white, 0f, true, sharedCache);
                 }
                 else
@@ -55,14 +66,25 @@ namespace Novara.AI
                     go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                     go.transform.SetParent(transform, false);
                     go.transform.localScale = new Vector3(0.45f, 0.85f, 0.45f);
+                    groundOffset = 0.85f;
                 }
                 go.name = $"Pedestrian_{i}";
                 go.tag = "Pedestrian";
 
                 var anim = go.GetComponentInChildren<Animator>();
-                var agent = new WaypointLoopAgent(route, i % route.Length, 1.25f + (i % 3) * 0.22f);
-                go.transform.position = new Vector3(agent.Position.X, _sidewalkY, agent.Position.Y);
-                _pool.Add(new PooledPed { Go = go, Anim = anim, Agent = agent });
+                if (anim != null && pedestrianControllers != null && pedestrianControllers.Length > 0)
+                {
+                    var ctrl = pedestrianControllers[prefabIdx % pedestrianControllers.Length];
+                    if (ctrl != null) anim.runtimeAnimatorController = ctrl;
+                }
+
+                float walkSpeed = 1.25f + (i % 3) * 0.22f;
+                var agent = new WaypointLoopAgent(route, i % route.Length, walkSpeed);
+                go.transform.position = new Vector3(agent.Position.X, _sidewalkY + groundOffset, agent.Position.Y);
+                if (anim != null && anim.runtimeAnimatorController != null)
+                    anim.SetFloat(AnimSpeedHash, 1.0f);
+
+                _pool.Add(new PooledPed { Go = go, Anim = anim, Agent = agent, GroundOffsetY = groundOffset, WalkSpeed = walkSpeed });
             }
 
             ApplyActiveCap(maxActive);
@@ -92,17 +114,29 @@ namespace Novara.AI
         private void Update()
         {
             float dt = Time.deltaTime;
+            bool checkVehicle = _heroVehicleTransform != null;
+            Vector3 vehPos = checkVehicle ? _heroVehicleTransform.position : Vector3.zero;
             for (int i = 0; i < _activeCount; i++)
             {
                 var p = _pool[i];
-                p.Agent.Step(dt, false);
-                p.Go.transform.position = new Vector3(p.Agent.Position.X, _sidewalkY, p.Agent.Position.Y);
-                if (p.Agent.Forward.LengthSquared > 0.01f)
+                bool yielding = false;
+                if (checkVehicle)
+                {
+                    float dx = vehPos.x - p.Agent.Position.X;
+                    float dz = vehPos.z - p.Agent.Position.Y;
+                    if (dx * dx + dz * dz < 22f) yielding = true;
+                }
+
+                p.Agent.Step(dt, yielding);
+                p.Go.transform.position = new Vector3(p.Agent.Position.X, _sidewalkY + p.GroundOffsetY, p.Agent.Position.Y);
+                if (!yielding && p.Agent.Forward.LengthSquared > 0.01f)
                 {
                     Vector3 fwd = new Vector3(p.Agent.Forward.X, 0f, p.Agent.Forward.Y);
                     p.Go.transform.rotation = Quaternion.Slerp(
                         p.Go.transform.rotation, Quaternion.LookRotation(fwd, Vector3.up), dt * 5f);
                 }
+                if (p.Anim != null && p.Anim.runtimeAnimatorController != null)
+                    p.Anim.SetFloat(AnimSpeedHash, yielding ? 0f : 1f, 0.12f, dt);
             }
         }
     }

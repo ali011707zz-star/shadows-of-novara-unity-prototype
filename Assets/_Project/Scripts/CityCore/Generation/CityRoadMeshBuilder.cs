@@ -210,14 +210,37 @@ namespace Novara.CityCore.Generation
         public readonly CoreMeshData CyclePath = new CoreMeshData();
         public readonly CoreMeshData Markings = new CoreMeshData();
         public readonly CoreMeshData SouqPaving = new CoreMeshData();
+        public readonly CoreMeshData ParcelAprons = new CoreMeshData();
+        public readonly CoreMeshData BoundaryWalls = new CoreMeshData();
+        public readonly CoreMeshData RoadBarriers = new CoreMeshData();
         public readonly CoreMeshData DistantSkyline = new CoreMeshData();
         public readonly List<Vec2Dto> TrafficLoopWaypoints = new List<Vec2Dto>();
         public readonly List<Vec3Dto> StreetLampPositions = new List<Vec3Dto>();
     }
 
+    public readonly struct IntersectionCrossBounds
+    {
+        public readonly float HalfX;
+        public readonly float HalfZ;
+        public readonly bool HasEast;
+        public readonly bool HasWest;
+        public readonly bool HasNorth;
+        public readonly bool HasSouth;
+
+        public IntersectionCrossBounds(float halfX, float halfZ, bool hasEast, bool hasWest, bool hasNorth, bool hasSouth)
+        {
+            HalfX = halfX;
+            HalfZ = halfZ;
+            HasEast = hasEast;
+            HasWest = hasWest;
+            HasNorth = hasNorth;
+            HasSouth = hasSouth;
+        }
+    }
+
     /// <summary>
     /// Pure-C# deterministic mesh builder driven directly by Novara.CityData (city_manifest.json + chunks).
-    /// Eliminates crossing curbs, intersection overlaps, and stretched curve UVs mathematically.
+    /// Eliminates crossing curbs, intersection corner overhangs, bare sand parcel gaps, and stretched UVs.
     /// Zero UnityEngine dependencies (C# 9 / .NET Standard 2.1).
     /// </summary>
     public static class CityRoadMeshBuilder
@@ -225,6 +248,7 @@ namespace Novara.CityCore.Generation
         public const float RoadY = 2.50f;
         public const float MarkingsY = 2.518f;
         public const float CycleY = 2.58f;
+        public const float ApronY = 2.59f;
         public const float SouqY = 2.60f;
         public const float SidewalkY = 2.65f;
         public const float CurbBaseY = 2.48f;
@@ -232,6 +256,49 @@ namespace Novara.CityCore.Generation
         private const float AsphaltTileM = 6.0f;
         private const float SidewalkTileM = 3.0f;
         private const float MedianTileM = 4.0f;
+        private const float ApronTileM = 4.5f;
+
+        public static IntersectionCrossBounds ComputeIntersectionCross(
+            CityManifestDto manifest, IntersectionDto inter, Dictionary<string, RoadProfileDto> profMap)
+        {
+            float halfX = 5.2f;
+            float halfZ = 5.2f;
+            bool hasE = false, hasW = false, hasN = false, hasS = false;
+            if (manifest.roadSegments != null)
+            {
+                foreach (var rs in manifest.roadSegments)
+                {
+                    if (rs.controlPoints == null || rs.controlPoints.Length < 2) continue;
+                    if (!profMap.TryGetValue(rs.profileId, out var prof)) continue;
+                    if (prof.roadClass == (int)RoadClass.Pedestrian) continue;
+
+                    bool atFrom = rs.fromIntersectionId == inter.id;
+                    bool atTo = rs.toIntersectionId == inter.id;
+                    if (!atFrom && !atTo) continue;
+
+                    Vec3Dto pA = atFrom ? rs.controlPoints[0] : rs.controlPoints[rs.controlPoints.Length - 1];
+                    Vec3Dto pB = atFrom ? rs.controlPoints[rs.controlPoints.Length - 1] : rs.controlPoints[0];
+                    float dx = pB.x - pA.x;
+                    float dz = pB.z - pA.z;
+                    float hw = prof.ComputeCarriagewayWidth() * 0.5f + Math.Max(prof.parkingLeftM, prof.parkingRightM);
+
+                    if (Math.Abs(dx) >= Math.Abs(dz))
+                    {
+                        if (dx > 0f) hasE = true; else hasW = true;
+                        if (hw > halfZ) halfZ = hw;
+                    }
+                    else
+                    {
+                        if (dz > 0f) hasN = true; else hasS = true;
+                        if (hw > halfX) halfX = hw;
+                    }
+                }
+            }
+            float maxR = Math.Max(2.0f, inter.outerRadiusM - 0.5f);
+            halfX = Math.Min(halfX, maxR);
+            halfZ = Math.Min(halfZ, maxR);
+            return new IntersectionCrossBounds(halfX, halfZ, hasE, hasW, hasN, hasS);
+        }
 
         public static CitySliceMeshBundle Build(CityManifestDto manifest, CityChunkDto[] chunks = null)
         {
@@ -261,27 +328,22 @@ namespace Novara.CityCore.Generation
                 }
             }
 
-            // 1. Intersections (flat clean decks covering clearance envelopes, zero sidewalks inside)
+            // 1. Intersections: tight cross asphalt strictly matching intersecting roads + 4 raised corner sidewalk quadrants
             if (manifest.intersections != null)
             {
                 foreach (var inter in manifest.intersections)
                 {
                     if (inter.type == (int)IntersectionType.Roundabout
-                        || inter.type == (int)IntersectionType.DeadEnd
                         || inter.type == (int)IntersectionType.PedestrianCrossing)
                         continue;
 
-                    float r = inter.outerRadiusM;
-                    float cx = inter.centerXYZ.x;
-                    float cz = inter.centerXYZ.z;
-                    bundle.Asphalt.AddQuad(
-                        new Vec3Dto(cx - r, RoadY, cz - r), new Vec3Dto(cx - r, RoadY, cz + r),
-                        new Vec3Dto(cx + r, RoadY, cz + r), new Vec3Dto(cx + r, RoadY, cz - r),
-                        new Vec3Dto(0f, 1f, 0f),
-                        new Vec2Dto((cx - r) / AsphaltTileM, (cz - r) / AsphaltTileM),
-                        new Vec2Dto((cx - r) / AsphaltTileM, (cz + r) / AsphaltTileM),
-                        new Vec2Dto((cx + r) / AsphaltTileM, (cz + r) / AsphaltTileM),
-                        new Vec2Dto((cx + r) / AsphaltTileM, (cz - r) / AsphaltTileM));
+                    if (inter.type == (int)IntersectionType.DeadEnd)
+                    {
+                        AppendRoadEndBarrier(bundle, manifest, inter, profMap);
+                        continue;
+                    }
+
+                    AppendTightIntersection(bundle, manifest, inter, profMap);
                 }
             }
 
@@ -310,13 +372,221 @@ namespace Novara.CityCore.Generation
             foreach (var lb in layByRects)
                 AppendLayBy(bundle, lb);
 
-            // 5. Build clean loop waypoints for TrafficManager (Grand Central Blvd -> Roundabout -> Local X=305 -> Local Z=245 -> Downtown West St -> Blvd)
+            // 5. Paved parcel aprons & low villa courtyard perimeter walls (eliminates bare tan sand gaps!)
+            if (chunks != null)
+                AppendParcelApronsAndWalls(bundle, chunks);
+
+            // 6. Build clean loop waypoints for TrafficManager
             BuildTrafficLoopWaypoints(bundle.TrafficLoopWaypoints);
 
-            // 6. Build distant HLOD3 skyline backdrop ring (1 single draw call, prevents empty desert edge!)
+            // 7. Build distant UV-mapped HLOD3 skyline backdrop ring (1 draw call, soft atmospheric haze fade!)
             BuildDistantSkylineRing(bundle.DistantSkyline);
 
             return bundle;
+        }
+
+        private static void AppendTightIntersection(
+            CitySliceMeshBundle bundle,
+            CityManifestDto manifest,
+            IntersectionDto inter,
+            Dictionary<string, RoadProfileDto> profMap)
+        {
+            IntersectionCrossBounds cb = ComputeIntersectionCross(manifest, inter, profMap);
+            float cx = inter.centerXYZ.x;
+            float cz = inter.centerXYZ.z;
+            float r = inter.outerRadiusM;
+            float hx = cb.HalfX;
+            float hz = cb.HalfZ;
+
+            // Central crossing box
+            AddAsphaltQuad(bundle.Asphalt, cx - hx, cz - hz, cx + hx, cz + hz);
+
+            // Extend ONLY the arms that actually connect (T-junction closed side gets a clean continuous sidewalk curb!)
+            if (cb.HasWest) AddAsphaltQuad(bundle.Asphalt, cx - r, cz - hz, cx - hx, cz + hz);
+            else AddSidewalkCornerSlab(bundle.Sidewalks, cx - r, cz - hz, cx - hx, cz + hz, addNorth: false, addSouth: false, addEast: true, addWest: false);
+
+            if (cb.HasEast) AddAsphaltQuad(bundle.Asphalt, cx + hx, cz - hz, cx + r, cz + hz);
+            else AddSidewalkCornerSlab(bundle.Sidewalks, cx + hx, cz - hz, cx + r, cz + hz, addNorth: false, addSouth: false, addEast: false, addWest: true);
+
+            if (cb.HasSouth) AddAsphaltQuad(bundle.Asphalt, cx - hx, cz - r, cx + hx, cz - hz);
+            else AddSidewalkCornerSlab(bundle.Sidewalks, cx - hx, cz - r, cx + hx, cz - hz, addNorth: true, addSouth: false, addEast: false, addWest: false);
+
+            if (cb.HasNorth) AddAsphaltQuad(bundle.Asphalt, cx - hx, cz + hz, cx + hx, cz + r);
+            else AddSidewalkCornerSlab(bundle.Sidewalks, cx - hx, cz + hz, cx + hx, cz + r, addNorth: false, addSouth: true, addEast: false, addWest: false);
+
+            // 4 corner sidewalk quadrants fill the square outside the road cross cleanly (zero overhang corners!)
+            AddSidewalkCornerSlab(bundle.Sidewalks, cx - r, cz - r, cx - hx, cz - hz, addNorth: cb.HasWest, addSouth: false, addEast: cb.HasSouth, addWest: false);
+            AddSidewalkCornerSlab(bundle.Sidewalks, cx + hx, cz - r, cx + r, cz - hz, addNorth: cb.HasEast, addSouth: false, addEast: false, addWest: cb.HasSouth);
+            AddSidewalkCornerSlab(bundle.Sidewalks, cx - r, cz + hz, cx - hx, cz + r, addNorth: false, addSouth: cb.HasWest, addEast: cb.HasNorth, addWest: false);
+            AddSidewalkCornerSlab(bundle.Sidewalks, cx + hx, cz + hz, cx + r, cz + r, addNorth: false, addSouth: cb.HasEast, addEast: false, addWest: cb.HasNorth);
+        }
+
+        private static void AddAsphaltQuad(CoreMeshData mesh, float minX, float minZ, float maxX, float maxZ)
+        {
+            if (maxX - minX < 0.05f || maxZ - minZ < 0.05f) return;
+            mesh.AddQuad(
+                new Vec3Dto(minX, RoadY, minZ), new Vec3Dto(minX, RoadY, maxZ),
+                new Vec3Dto(maxX, RoadY, maxZ), new Vec3Dto(maxX, RoadY, minZ),
+                new Vec3Dto(0f, 1f, 0f),
+                new Vec2Dto(minX / AsphaltTileM, minZ / AsphaltTileM),
+                new Vec2Dto(minX / AsphaltTileM, maxZ / AsphaltTileM),
+                new Vec2Dto(maxX / AsphaltTileM, maxZ / AsphaltTileM),
+                new Vec2Dto(maxX / AsphaltTileM, minZ / AsphaltTileM));
+        }
+
+        private static void AddSidewalkCornerSlab(
+            CoreMeshData mesh, float minX, float minZ, float maxX, float maxZ,
+            bool addNorth, bool addSouth, bool addEast, bool addWest)
+        {
+            if (maxX - minX < 0.05f || maxZ - minZ < 0.05f) return;
+            mesh.AddQuad(
+                new Vec3Dto(minX, SidewalkY, minZ), new Vec3Dto(minX, SidewalkY, maxZ),
+                new Vec3Dto(maxX, SidewalkY, maxZ), new Vec3Dto(maxX, SidewalkY, minZ),
+                new Vec3Dto(0f, 1f, 0f),
+                new Vec2Dto(minX / SidewalkTileM, minZ / SidewalkTileM),
+                new Vec2Dto(minX / SidewalkTileM, maxZ / SidewalkTileM),
+                new Vec2Dto(maxX / SidewalkTileM, maxZ / SidewalkTileM),
+                new Vec2Dto(maxX / SidewalkTileM, minZ / SidewalkTileM));
+
+            float ch = (SidewalkY - CurbBaseY) / SidewalkTileM;
+            if (addSouth)
+                mesh.AddQuad(
+                    new Vec3Dto(minX, CurbBaseY, minZ), new Vec3Dto(minX, SidewalkY, minZ),
+                    new Vec3Dto(maxX, SidewalkY, minZ), new Vec3Dto(maxX, CurbBaseY, minZ),
+                    new Vec3Dto(0f, 0f, -1f),
+                    new Vec2Dto(minX / SidewalkTileM, 0f), new Vec2Dto(minX / SidewalkTileM, ch),
+                    new Vec2Dto(maxX / SidewalkTileM, ch), new Vec2Dto(maxX / SidewalkTileM, 0f));
+            if (addNorth)
+                mesh.AddQuad(
+                    new Vec3Dto(maxX, CurbBaseY, maxZ), new Vec3Dto(maxX, SidewalkY, maxZ),
+                    new Vec3Dto(minX, SidewalkY, maxZ), new Vec3Dto(minX, CurbBaseY, maxZ),
+                    new Vec3Dto(0f, 0f, 1f),
+                    new Vec2Dto(maxX / SidewalkTileM, 0f), new Vec2Dto(maxX / SidewalkTileM, ch),
+                    new Vec2Dto(minX / SidewalkTileM, ch), new Vec2Dto(minX / SidewalkTileM, 0f));
+            if (addWest)
+                mesh.AddQuad(
+                    new Vec3Dto(minX, CurbBaseY, maxZ), new Vec3Dto(minX, SidewalkY, maxZ),
+                    new Vec3Dto(minX, SidewalkY, minZ), new Vec3Dto(minX, CurbBaseY, minZ),
+                    new Vec3Dto(-1f, 0f, 0f),
+                    new Vec2Dto(maxZ / SidewalkTileM, 0f), new Vec2Dto(maxZ / SidewalkTileM, ch),
+                    new Vec2Dto(minZ / SidewalkTileM, ch), new Vec2Dto(minZ / SidewalkTileM, 0f));
+            if (addEast)
+                mesh.AddQuad(
+                    new Vec3Dto(maxX, CurbBaseY, minZ), new Vec3Dto(maxX, SidewalkY, minZ),
+                    new Vec3Dto(maxX, SidewalkY, maxZ), new Vec3Dto(maxX, CurbBaseY, maxZ),
+                    new Vec3Dto(1f, 0f, 0f),
+                    new Vec2Dto(minZ / SidewalkTileM, 0f), new Vec2Dto(minZ / SidewalkTileM, ch),
+                    new Vec2Dto(maxZ / SidewalkTileM, ch), new Vec2Dto(maxZ / SidewalkTileM, 0f));
+        }
+
+        private static void AppendRoadEndBarrier(
+            CitySliceMeshBundle bundle,
+            CityManifestDto manifest,
+            IntersectionDto inter,
+            Dictionary<string, RoadProfileDto> profMap)
+        {
+            if (manifest.roadSegments == null) return;
+            foreach (var rs in manifest.roadSegments)
+            {
+                if (rs.controlPoints == null || rs.controlPoints.Length < 2) continue;
+                if (!profMap.TryGetValue(rs.profileId, out var prof)) continue;
+                if (prof.roadClass == (int)RoadClass.Pedestrian) continue;
+
+                bool atFrom = rs.fromIntersectionId == inter.id;
+                bool atTo = rs.toIntersectionId == inter.id;
+                if (!atFrom && !atTo) continue;
+
+                Vec3Dto pA = atFrom ? rs.controlPoints[0] : rs.controlPoints[rs.controlPoints.Length - 1];
+                Vec3Dto pB = atFrom ? rs.controlPoints[rs.controlPoints.Length - 1] : rs.controlPoints[0];
+                float dx = pB.x - pA.x;
+                float dz = pB.z - pA.z;
+                float len = (float)Math.Sqrt(dx * dx + dz * dz);
+                if (len < 1f) continue;
+
+                float halfW = prof.ComputeCarriagewayWidth() * 0.5f + Math.Max(prof.parkingLeftM, prof.parkingRightM) + 0.5f;
+                float cx = inter.centerXYZ.x;
+                float cz = inter.centerXYZ.z;
+                if (Math.Abs(dx) >= Math.Abs(dz))
+                {
+                    float bx = cx + (dx > 0f ? 0.5f : -0.5f);
+                    bundle.RoadBarriers.AddBox(bx - 0.35f, RoadY, cz - halfW, bx + 0.35f, RoadY + 0.95f, cz + halfW, 0.35f);
+                    // Side end cap sidewalk lip
+                    bundle.Sidewalks.AddQuad(
+                        new Vec3Dto(cx - 1.2f, SidewalkY, cz - halfW - 1.5f), new Vec3Dto(cx - 1.2f, SidewalkY, cz + halfW + 1.5f),
+                        new Vec3Dto(cx + 1.2f, SidewalkY, cz + halfW + 1.5f), new Vec3Dto(cx + 1.2f, SidewalkY, cz - halfW - 1.5f),
+                        new Vec3Dto(0f, 1f, 0f),
+                        new Vec2Dto(0f, 0f), new Vec2Dto(0f, 3f), new Vec2Dto(0.8f, 3f), new Vec2Dto(0.8f, 0f));
+                }
+                else
+                {
+                    float bz = cz + (dz > 0f ? 0.5f : -0.5f);
+                    bundle.RoadBarriers.AddBox(cx - halfW, RoadY, bz - 0.35f, cx + halfW, RoadY + 0.95f, bz + 0.35f, 0.35f);
+                    bundle.Sidewalks.AddQuad(
+                        new Vec3Dto(cx - halfW - 1.5f, SidewalkY, cz - 1.2f), new Vec3Dto(cx - halfW - 1.5f, SidewalkY, cz + 1.2f),
+                        new Vec3Dto(cx + halfW + 1.5f, SidewalkY, cz + 1.2f), new Vec3Dto(cx + halfW + 1.5f, SidewalkY, cz - 1.2f),
+                        new Vec3Dto(0f, 1f, 0f),
+                        new Vec2Dto(0f, 0f), new Vec2Dto(0.8f, 0f), new Vec2Dto(0.8f, 3f), new Vec2Dto(0f, 3f));
+                }
+            }
+        }
+
+        private static void AppendParcelApronsAndWalls(CitySliceMeshBundle bundle, CityChunkDto[] chunks)
+        {
+            foreach (var chk in chunks)
+            {
+                if (chk.buildings == null || chk.buildingFootprints == null) continue;
+                var fpMap = new Dictionary<string, BuildingFootprintDto>(StringComparer.Ordinal);
+                foreach (var fp in chk.buildingFootprints) fpMap[fp.id] = fp;
+
+                foreach (var b in chk.buildings)
+                {
+                    if (!fpMap.TryGetValue(b.footprintId, out var fp)) continue;
+                    RectXZDto br = fp.boundingRectXZ;
+                    float pad = b.category == (int)BuildingCategory.Villa ? 2.5f : 5.5f;
+                    float minX = br.minX - pad;
+                    float maxX = br.maxX + pad;
+                    float minZ = br.minZ - pad;
+                    float maxZ = br.maxZ + pad;
+
+                    bundle.ParcelAprons.AddQuad(
+                        new Vec3Dto(minX, ApronY, minZ), new Vec3Dto(minX, ApronY, maxZ),
+                        new Vec3Dto(maxX, ApronY, maxZ), new Vec3Dto(maxX, ApronY, minZ),
+                        new Vec3Dto(0f, 1f, 0f),
+                        new Vec2Dto(minX / ApronTileM, minZ / ApronTileM),
+                        new Vec2Dto(minX / ApronTileM, maxZ / ApronTileM),
+                        new Vec2Dto(maxX / ApronTileM, maxZ / ApronTileM),
+                        new Vec2Dto(maxX / ApronTileM, minZ / ApronTileM));
+
+                    // Low Gulf limestone garden walls around villa lots with a clear front driveway gap
+                    if (b.category == (int)BuildingCategory.Villa)
+                    {
+                        const float wt = 0.28f;
+                        const float wh = 0.95f;
+                        float baseY = ApronY;
+                        // Back wall (North or South) and side walls
+                        bundle.BoundaryWalls.AddBox(minX, baseY, maxZ - wt, maxX, baseY + wh, maxZ, 0.25f);
+                        bundle.BoundaryWalls.AddBox(minX, baseY, minZ, minX + wt, baseY + wh, maxZ, 0.25f);
+                        bundle.BoundaryWalls.AddBox(maxX - wt, baseY, minZ, maxX, baseY + wh, maxZ, 0.25f);
+                        // Front wall split leaving a 7m driveway/entry gap
+                        float gap = 3.5f;
+                        float midX = 0.5f * (minX + maxX);
+                        if (midX - gap > minX + 1f)
+                            bundle.BoundaryWalls.AddBox(minX, baseY, minZ, midX - gap, baseY + wh, minZ + wt, 0.25f);
+                        if (maxX > midX + gap + 1f)
+                            bundle.BoundaryWalls.AddBox(midX + gap, baseY, minZ, maxX, baseY + wh, minZ + wt, 0.25f);
+                    }
+                }
+            }
+
+            // Paved plaza apron under Novara Spire landmark (X[34..104], Z[262..334])
+            bundle.ParcelAprons.AddQuad(
+                new Vec3Dto(28f, ApronY, 256f), new Vec3Dto(28f, ApronY, 340f),
+                new Vec3Dto(110f, ApronY, 340f), new Vec3Dto(110f, ApronY, 256f),
+                new Vec3Dto(0f, 1f, 0f),
+                new Vec2Dto(28f / ApronTileM, 256f / ApronTileM),
+                new Vec2Dto(28f / ApronTileM, 340f / ApronTileM),
+                new Vec2Dto(110f / ApronTileM, 340f / ApronTileM),
+                new Vec2Dto(110f / ApronTileM, 256f / ApronTileM));
         }
 
         private static void AppendRoundabout(CitySliceMeshBundle bundle, RoundaboutDto rb)
@@ -636,34 +906,68 @@ namespace Novara.CityCore.Generation
             outPts.Add(new Vec2Dto(19.5f, 99f));
         }
 
+        private static void AddSkylineTower(CoreMeshData mesh, float minX, float minY, float minZ, float maxX, float maxY, float maxZ, float uMax = 1f)
+        {
+            // Top cap sampled at upper roof dark tint (v = 0.96)
+            mesh.AddQuad(
+                new Vec3Dto(minX, maxY, minZ), new Vec3Dto(minX, maxY, maxZ),
+                new Vec3Dto(maxX, maxY, maxZ), new Vec3Dto(maxX, maxY, minZ),
+                new Vec3Dto(0f, 1f, 0f),
+                new Vec2Dto(0f, 0.94f), new Vec2Dto(0f, 0.98f), new Vec2Dto(0.25f, 0.98f), new Vec2Dto(0.25f, 0.94f));
+            // 4 walls: v=0 at ground haze, v=1 at tower top (Unity UV v=0 is bottom of PNG!)
+            mesh.AddQuad(
+                new Vec3Dto(minX, minY, minZ), new Vec3Dto(minX, maxY, minZ),
+                new Vec3Dto(maxX, maxY, minZ), new Vec3Dto(maxX, minY, minZ),
+                new Vec3Dto(0f, 0f, -1f),
+                new Vec2Dto(0f, 0f), new Vec2Dto(0f, 1f), new Vec2Dto(uMax, 1f), new Vec2Dto(uMax, 0f));
+            mesh.AddQuad(
+                new Vec3Dto(maxX, minY, maxZ), new Vec3Dto(maxX, maxY, maxZ),
+                new Vec3Dto(minX, maxY, maxZ), new Vec3Dto(minX, minY, maxZ),
+                new Vec3Dto(0f, 0f, 1f),
+                new Vec2Dto(0f, 0f), new Vec2Dto(0f, 1f), new Vec2Dto(uMax, 1f), new Vec2Dto(uMax, 0f));
+            mesh.AddQuad(
+                new Vec3Dto(minX, minY, maxZ), new Vec3Dto(minX, maxY, maxZ),
+                new Vec3Dto(minX, maxY, minZ), new Vec3Dto(minX, minY, minZ),
+                new Vec3Dto(-1f, 0f, 0f),
+                new Vec2Dto(0f, 0f), new Vec2Dto(0f, 1f), new Vec2Dto(uMax, 1f), new Vec2Dto(uMax, 0f));
+            mesh.AddQuad(
+                new Vec3Dto(maxX, minY, minZ), new Vec3Dto(maxX, maxY, minZ),
+                new Vec3Dto(maxX, maxY, maxZ), new Vec3Dto(maxX, minY, maxZ),
+                new Vec3Dto(1f, 0f, 0f),
+                new Vec2Dto(0f, 0f), new Vec2Dto(0f, 1f), new Vec2Dto(uMax, 1f), new Vec2Dto(uMax, 0f));
+        }
+
         private static void BuildDistantSkylineRing(CoreMeshData skyline)
         {
-            // Single batched ring of distant city silhouettes around slice center (150, 150) at radius 440..660m
+            // Single batched ring of distant city towers around slice center (150, 150) at radius 515..820m
             const float cx = 150f, cz = 150f;
             int seed = 42;
-            for (int i = 0; i < 44; i++)
+            for (int i = 0; i < 64; i++)
             {
-                float angle = (i / 44f) * (float)(Math.PI * 2.0);
-                // Leave a softer low coastal gap to the far West (-X, Gulf side)
+                float angle = (i / 64f) * (float)(Math.PI * 2.0);
                 float cosA = (float)Math.Cos(angle);
                 float sinA = (float)Math.Sin(angle);
-                if (cosA < -0.78f) continue;
+                // Softer Gulf coastal opening to far West (-X)
+                if (cosA < -0.82f) continue;
 
                 seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-                float dist = 425f + (seed % 210);
+                float dist = 515f + (seed % 295);
                 seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-                float w = 34f + (seed % 32);
+                float w = 26f + (seed % 34);
                 seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-                float d = 32f + (seed % 28);
+                float d = 24f + (seed % 30);
                 seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-                float h = (sinA > 0f ? 52f : 28f) + (seed % (sinA > 0f ? 95 : 44));
+                float h = (sinA > 0f ? 62f : 34f) + (seed % (sinA > 0f ? 118 : 54));
 
                 float bx = cx + cosA * dist;
                 float bz = cz + sinA * dist;
-                skyline.AddBox(bx - w * 0.5f, 2.4f, bz - d * 0.5f, bx + w * 0.5f, 2.4f + h, bz + d * 0.5f, 0.02f);
-                if (h > 85f)
+                float uTile = (i % 2 == 0) ? 1f : 0.75f;
+                AddSkylineTower(skyline, bx - w * 0.5f, 2.4f, bz - d * 0.5f, bx + w * 0.5f, 2.4f + h, bz + d * 0.5f, uTile);
+                if (h > 88f)
                 {
-                    skyline.AddBox(bx - w * 0.30f, 2.4f + h, bz - d * 0.30f, bx + w * 0.30f, 2.4f + h + 24f, bz + d * 0.30f, 0.02f);
+                    AddSkylineTower(skyline, bx - w * 0.32f, 2.4f + h, bz - d * 0.32f, bx + w * 0.32f, 2.4f + h + 28f, bz + d * 0.32f, 0.5f);
+                    if (h > 135f)
+                        AddSkylineTower(skyline, bx - w * 0.14f, 2.4f + h + 28f, bz - d * 0.14f, bx + w * 0.14f, 2.4f + h + 56f, bz + d * 0.14f, 0.25f);
                 }
             }
         }

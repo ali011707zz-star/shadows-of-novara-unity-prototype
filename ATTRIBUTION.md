@@ -25,5 +25,11 @@ This prototype uses strictly free, openly licensed assets (`CC0 1.0`, `MIT`, `CC
   - Engine loops, starter crank, tire squeal, and footstep recordings (`boot_0..5.ogg`, `engine_start.wav`, `loop_0..5.wav`, `tire_squeal.wav`).
 - **IBM Plex Sans Arabic** (`Assets/_Project/Art/Fonts/IBMPlexSansArabic-SemiBold.ttf`) — **SIL Open Font License 1.1** (`Assets/ThirdParty/Licenses/IBMPlexSansArabic-OFL.txt`).
 
+## Procedural Textures & Open-Source Technical References
+- **Procedural Architectural & Environment Textures (`Assets/_Project/Art/Textures/Procedural/`)** — **Original (MIT / Project License)**, deterministically generated via `Tools/generate_procedural_textures.py` (Python 3 + Pillow): Dubai-inspired glass curtain wall, limestone residential balconies, Gulf villa stucco/arches, retail shopfront arcades, parking deck concrete, HLOD3 haze skyline, wind-rippled desert sand, and RGBA contact shadow.
+- **Open-Source Technical Inspiration (no third-party source code copied verbatim):**
+  - Fake-interior window depth / lighting concepts: `Gaxil/Unity-InteriorMapping`, `knowercoder/BasicInteriorMap`, `herohiralal` URP Interior Mapping gist.
+  - URP horizon sky/fog blending & mobile Forward/SRP Batcher tuning: `WeaverGames/UnityURPSkyFog`, Unity 6.7 URP Manual, `scenario-labs/skills` rendering notes.
+
 ## Engine & Packages
 - **Unity 6.7 LTS (`6000.7.0f1`)** with URP `17.7.0`, Input System `6.7.0`, Cinemachine `6.7.0`, uGUI `2.7.0`, AI Navigation `2.0.17`, Splines `2.9.2`, glTFast `6.21.0`, Test Framework `1.6.0`, Performance Testing `6.7.0`.

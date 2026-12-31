@@ -146,7 +146,7 @@ namespace Novara.Core
                 cGo.AddComponent<AudioListener>();
             }
             mainCamera.nearClipPlane = 0.2f;
-            mainCamera.farClipPlane = citySlice500m != null ? 950f : 240f;
+            mainCamera.farClipPlane = citySlice500m != null ? 1100f : 240f;
 
             _footCam = mainCamera.GetComponent<ThirdPersonCameraController>() ?? mainCamera.gameObject.AddComponent<ThirdPersonCameraController>();
             _vehicleCam = mainCamera.GetComponent<VehicleCamera>() ?? mainCamera.gameObject.AddComponent<VehicleCamera>();
@@ -235,6 +235,7 @@ namespace Novara.Core
                             new[] { new Vec2(332f, 134f), new Vec2(380f, 134f), new Vec2(380f, 210f), new Vec2(332f, 210f) }
                         };
                         _peds.Initialize(spec.MaxPedestrians, _materialCache, sidewalkSurfaceY: 2.65f, customRoutes: sliceRoutes);
+                        if (heroVehicle != null) _peds.SetYieldVehicle(heroVehicle.transform);
                     }
                 });
                 TryInit("Lighting500m", () =>
