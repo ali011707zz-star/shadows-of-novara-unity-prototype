@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1000" width="1360" height="1000" font-family="DejaVu Sans, Arial, sans-serif">
+<defs>
+  <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0d4f73"/><stop offset="70%" stop-color="#1a759f"/><stop offset="100%" stop-color="#3fa3c4"/></linearGradient>
+  <linearGradient id="sandGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e9d8b4"/><stop offset="100%" stop-color="#d9c6a3"/></linearGradient>
+  <pattern id="expHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#9aa5b1" stroke-width="1.4" stroke-opacity="0.45"/></pattern>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.3"/></filter>
+</defs>
+<rect width="1360" height="1000" fill="#f7f5f0"/>
+<text x="90" y="34" font-size="20" font-weight="bold" fill="#1b263b">NOVARA CITY — 4×4 km Top-Down Masterplan (Unity XZ / Y-Up)</text>
+<text x="90" y="51" font-size="11" fill="#52606d">Grid: 16×16 CityChunks (256×256 m each = 4096×4096 m padded) | Playable Bounds: X, Z ∈ [−2000, +2000] m | 1 unit = 1 m | North = +Z</text>
+<rect x="90.0" y="60.0" width="880.0" height="880.0" fill="#ebe4d5" stroke="#334e68" stroke-width="2"/>
+<rect x="229.2" y="177.7" width="171.9" height="472.7" fill="#7ec4cf" fill-opacity="0.55" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="401.1" y="242.2" width="171.9" height="236.3" fill="#4a6fa5" fill-opacity="0.45" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="401.1" y="478.5" width="171.9" height="171.9" fill="#d97706" fill-opacity="0.38" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="573.0" y="242.2" width="300.8" height="408.2" fill="#6c9a68" fill-opacity="0.4" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="336.6" y="650.4" width="171.9" height="107.4" fill="#b87344" fill-opacity="0.48" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="229.2" y="757.8" width="279.3" height="128.9" fill="#5c6b73" fill-opacity="0.5" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="508.5" y="650.4" width="365.2" height="236.3" fill="#7b8794" fill-opacity="0.46" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="229.2" y="650.4" width="107.4" height="107.4" fill="#c8d5b9" fill-opacity="0.45" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="401.1" y="70.3" width="472.7" height="171.9" fill="url(#expHatch)" fill-opacity="1.0" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="229.2" y="70.3" width="171.9" height="107.4" fill="url(#expHatch)" fill-opacity="1.0" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="873.8" y="70.3" width="85.9" height="816.4" fill="url(#expHatch)" fill-opacity="1.0" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="229.2" y="886.7" width="730.5" height="43.0" fill="url(#expHatch)" fill-opacity="1.0" stroke="#334e68" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="519.3" y="476.4" width="53.7" height="19.3" rx="4" fill="#2d6a4f" fill-opacity="0.65" stroke="#1b4332" stroke-width="1"/>
+<rect x="676.1" y="401.2" width="79.5" height="73.0" rx="4" fill="#2d6a4f" fill-opacity="0.65" stroke="#1b4332" stroke-width="1"/>
+<rect x="317.3" y="491.4" width="66.6" height="77.3" rx="4" fill="#2d6a4f" fill-opacity="0.65" stroke="#1b4332" stroke-width="1"/>
+<rect x="409.7" y="250.8" width="64.5" height="32.2" rx="4" fill="#2d6a4f" fill-opacity="0.65" stroke="#1b4332" stroke-width="1"/>
+<rect x="607.3" y="594.5" width="43.0" height="43.0" rx="4" fill="#2d6a4f" fill-opacity="0.65" stroke="#1b4332" stroke-width="1"/>
+<polygon points="285.5,60.0 281.2,113.3 285.5,177.7 296.2,225.0 311.3,268.0 330.6,306.6 337.1,341.0 307.0,358.2 292.0,379.7 319.9,405.5 324.2,444.1 317.7,482.8 304.8,530.1 296.2,573.0 285.5,620.3 272.6,663.3 261.9,710.5 253.3,753.5 238.2,760.0 233.9,822.3 233.9,882.4 225.4,940.0 216.3,940.0 224.9,882.4 224.9,822.3 229.2,760.0 244.3,753.5 252.9,710.5 263.6,663.3 276.5,620.3 287.2,573.0 295.8,530.1 308.7,482.8 315.2,444.1 310.9,405.5 282.9,379.7 298.0,358.2 328.0,341.0 321.6,306.6 302.3,268.0 287.2,225.0 276.5,177.7 272.2,113.3 276.5,60.0" fill="url(#sandGrad)" stroke="none"/>
+<polygon points="90.0,60.0 276.5,60.0 272.2,113.3 276.5,177.7 287.2,225.0 302.3,268.0 321.6,306.6 328.0,341.0 298.0,358.2 282.9,379.7 310.9,405.5 315.2,444.1 308.7,482.8 295.8,530.1 287.2,573.0 276.5,620.3 263.6,663.3 252.9,710.5 244.3,753.5 229.2,760.0 224.9,822.3 224.9,882.4 216.3,940.0 90.0,940.0" fill="url(#seaGrad)" stroke="#0b3c5d" stroke-width="1.5"/>
+<polygon points="289.4,345.3 328.0,349.6 338.8,323.8 325.9,298.0 293.7,304.5 280.8,323.8" fill="#1f8ab2" stroke="#e9d8b4" stroke-width="1.5"/>
+<polygon points="224.9,775.0 289.4,775.0 289.4,802.9 224.9,802.9" fill="#145c82" stroke="#3e4c59" stroke-width="1.2"/>
+<polygon points="224.9,826.6 298.0,826.6 298.0,856.6 224.9,856.6" fill="#145c82" stroke="#3e4c59" stroke-width="1.2"/>
+<line x1="329.1" y1="337.8" x2="301.2" y2="337.8" stroke="#f0ebe1" stroke-width="2"/>
+<line x1="329.1" y1="327.1" x2="301.2" y2="327.1" stroke="#f0ebe1" stroke-width="2"/>
+<line x1="329.1" y1="316.3" x2="301.2" y2="316.3" stroke="#f0ebe1" stroke-width="2"/>
+<line x1="329.1" y1="307.7" x2="301.2" y2="307.7" stroke="#f0ebe1" stroke-width="2"/>
+<polyline points="224.9,760.0 169.1,760.0 160.5,805.1" fill="none" stroke="#616e7c" stroke-width="5" stroke-linecap="round"/>
+<polyline points="224.9,882.4 173.4,882.4 164.8,843.8" fill="none" stroke="#616e7c" stroke-width="5" stroke-linecap="round"/>
+<line x1="90.0" y1="60.0" x2="90.0" y2="940.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="90.0" y1="940.0" x2="970.0" y2="940.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="145.0" y1="60.0" x2="145.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="885.0" x2="970.0" y2="885.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="200.0" y1="60.0" x2="200.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="830.0" x2="970.0" y2="830.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="255.0" y1="60.0" x2="255.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="775.0" x2="970.0" y2="775.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="310.0" y1="60.0" x2="310.0" y2="940.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="90.0" y1="720.0" x2="970.0" y2="720.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="365.0" y1="60.0" x2="365.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="665.0" x2="970.0" y2="665.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="420.0" y1="60.0" x2="420.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="610.0" x2="970.0" y2="610.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="475.0" y1="60.0" x2="475.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="555.0" x2="970.0" y2="555.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="530.0" y1="60.0" x2="530.0" y2="940.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="90.0" y1="500.0" x2="970.0" y2="500.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="585.0" y1="60.0" x2="585.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="445.0" x2="970.0" y2="445.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="640.0" y1="60.0" x2="640.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="390.0" x2="970.0" y2="390.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="695.0" y1="60.0" x2="695.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="335.0" x2="970.0" y2="335.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="750.0" y1="60.0" x2="750.0" y2="940.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="90.0" y1="280.0" x2="970.0" y2="280.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="805.0" y1="60.0" x2="805.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="225.0" x2="970.0" y2="225.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="860.0" y1="60.0" x2="860.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="170.0" x2="970.0" y2="170.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="915.0" y1="60.0" x2="915.0" y2="940.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="90.0" y1="115.0" x2="970.0" y2="115.0" stroke="#102a43" stroke-opacity="0.18" stroke-width="0.6"/>
+<line x1="970.0" y1="60.0" x2="970.0" y2="940.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<line x1="90.0" y1="60.0" x2="970.0" y2="60.0" stroke="#102a43" stroke-opacity="0.35" stroke-width="1.0"/>
+<rect x="100.3" y="70.3" width="859.4" height="859.4" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="8,5"/>
+<polyline points="409.7,167.0 865.2,167.0 890.9,192.8 890.9,811.5 856.6,848.0 405.4,848.0" fill="none" stroke="#1f2933" stroke-width="6.5" stroke-linejoin="round"/>
+<polyline points="409.7,167.0 293.7,167.0 282.9,78.9" fill="none" stroke="#1f2933" stroke-width="6.5" stroke-linejoin="round"/>
+<polyline points="890.9,478.5 957.5,478.5" fill="none" stroke="#1f2933" stroke-width="6.5" stroke-linejoin="round"/>
+<polyline points="409.7,167.0 865.2,167.0 890.9,192.8 890.9,811.5 856.6,848.0 405.4,848.0" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="409.7,167.0 293.7,167.0 282.9,78.9" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="890.9,478.5 957.5,478.5" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,4" stroke-linejoin="round"/>
+<polyline points="337.7,478.5 890.9,478.5" fill="none" stroke="#243b53" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="337.7,478.5 890.9,478.5" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="4,3"/>
+<polyline points="293.7,650.4 890.9,650.4" fill="none" stroke="#243b53" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="293.7,650.4 890.9,650.4" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="4,3"/>
+<polyline points="308.7,242.2 890.9,242.2" fill="none" stroke="#243b53" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="308.7,242.2 890.9,242.2" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="4,3"/>
+<polyline points="401.1,848.0 401.1,167.0" fill="none" stroke="#243b53" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="401.1,848.0 401.1,167.0" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="4,3"/>
+<polyline points="573.0,848.0 573.0,167.0" fill="none" stroke="#243b53" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="573.0,848.0 573.0,167.0" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="4,3"/>
+<polyline points="727.7,848.0 727.7,167.0" fill="none" stroke="#243b53" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="727.7,848.0 727.7,167.0" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="4,3"/>
+<polyline points="285.1,650.4 310.9,603.1 328.0,551.6 329.1,521.5 337.7,478.5 338.8,444.1 334.5,396.9 349.5,358.2 352.8,323.8 340.9,287.3 323.8,242.2 298.0,167.0" fill="none" stroke="#243b53" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="285.1,650.4 310.9,603.1 328.0,551.6 329.1,521.5 337.7,478.5 338.8,444.1 334.5,396.9 349.5,358.2 352.8,323.8 340.9,287.3 323.8,242.2 298.0,167.0" fill="none" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="4,3"/>
+<polyline points="401.1,366.8 890.9,366.8" fill="none" stroke="#486581" stroke-width="2.6"/>
+<polyline points="401.1,560.2 890.9,560.2" fill="none" stroke="#486581" stroke-width="2.6"/>
+<polyline points="487.0,757.8 487.0,242.2" fill="none" stroke="#486581" stroke-width="2.6"/>
+<polyline points="650.3,650.4 650.3,242.2" fill="none" stroke="#486581" stroke-width="2.6"/>
+<polyline points="805.0,650.4 805.0,242.2" fill="none" stroke="#486581" stroke-width="2.6"/>
+<polyline points="285.1,757.8 890.9,757.8" fill="none" stroke="#486581" stroke-width="2.6"/>
+<polyline points="508.5,848.0 508.5,650.4" fill="none" stroke="#486581" stroke-width="2.6"/>
+<polyline points="650.3,848.0 650.3,650.4" fill="none" stroke="#486581" stroke-width="2.6"/>
+<circle cx="401.1" cy="478.5" r="5.2" fill="#e2e8f0" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="401.1" cy="478.5" r="2.2" fill="#2d6a4f"/>
+<circle cx="573.0" cy="478.5" r="5.2" fill="#e2e8f0" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="573.0" cy="478.5" r="2.2" fill="#2d6a4f"/>
+<circle cx="401.1" cy="650.4" r="5.2" fill="#e2e8f0" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="401.1" cy="650.4" r="2.2" fill="#2d6a4f"/>
+<circle cx="573.0" cy="650.4" r="5.2" fill="#e2e8f0" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="573.0" cy="650.4" r="2.2" fill="#2d6a4f"/>
+<circle cx="727.7" cy="478.5" r="5.2" fill="#e2e8f0" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="727.7" cy="478.5" r="2.2" fill="#2d6a4f"/>
+<circle cx="401.1" cy="366.8" r="5.2" fill="#e2e8f0" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="401.1" cy="366.8" r="2.2" fill="#2d6a4f"/>
+<circle cx="401.1" cy="242.2" r="5.2" fill="#e2e8f0" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="401.1" cy="242.2" r="2.2" fill="#2d6a4f"/>
+<rect x="508.5" y="414.1" width="107.4" height="107.4" fill="#facc15" fill-opacity="0.14" stroke="#d97706" stroke-width="2.6" stroke-dasharray="7,4"/>
+<text x="562.2" y="407.1" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#92400e">500×500 m VERTICAL SLICE</text>
+<circle cx="530.0" cy="500.0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="1.3"/>
+<text x="537.0" y="494.0" font-size="9.5" font-weight="bold" fill="#991b1b">(0,0)</text>
+<g filter="url(#shadow)"><circle cx="544.8" cy="436.0" r="8.5" fill="#dc2626" stroke="#fff" stroke-width="1.6"/>
+<text x="544.8" y="439.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">1</text></g>
+<g filter="url(#shadow)"><circle cx="457.0" cy="336.7" r="8.5" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>
+<text x="457.0" y="340.2" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">2</text></g>
+<g filter="url(#shadow)"><circle cx="383.9" cy="353.9" r="8.5" fill="#0e7490" stroke="#fff" stroke-width="1.6"/>
+<text x="383.9" y="357.4" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">3</text></g>
+<g filter="url(#shadow)"><circle cx="323.8" cy="461.3" r="8.5" fill="#0e7490" stroke="#fff" stroke-width="1.6"/>
+<text x="323.8" y="464.8" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">4</text></g>
+<g filter="url(#shadow)"><circle cx="310.9" cy="551.6" r="8.5" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>
+<text x="310.9" y="555.1" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">5</text></g>
+<g filter="url(#shadow)"><circle cx="461.2" cy="560.2" r="8.5" fill="#d97706" stroke="#fff" stroke-width="1.6"/>
+<text x="461.2" y="563.7" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">6</text></g>
+<g filter="url(#shadow)"><circle cx="641.7" cy="560.2" r="8.5" fill="#15803d" stroke="#fff" stroke-width="1.6"/>
+<text x="641.7" y="563.7" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">7</text></g>
+<g filter="url(#shadow)"><circle cx="418.3" cy="676.2" r="8.5" fill="#9a3412" stroke="#fff" stroke-width="1.6"/>
+<text x="418.3" y="679.7" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">8</text></g>
+<g filter="url(#shadow)"><circle cx="319.5" cy="818.0" r="8.5" fill="#334155" stroke="#fff" stroke-width="1.6"/>
+<text x="319.5" y="821.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">9</text></g>
+<text x="169.1" y="457.0" text-anchor="middle" font-size="12" font-weight="bold" fill="#e0f2fe">OPEN SEA (GULF)</text>
+<text x="169.1" y="472.1" text-anchor="middle" font-size="9.5" fill="#bae6fd">Sunset over West Horizon</text>
+<text x="362.4" y="268.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">E. WATERFRONT</text>
+<text x="362.4" y="280.0" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Corniche &amp; Marina</text>
+<text x="474.1" y="302.3" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">A. DOWNTOWN</text>
+<text x="474.1" y="314.3" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">0.88 km² • 60–260 m</text>
+<text x="482.7" y="596.7" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">C. COMMERCIAL</text>
+<text x="482.7" y="608.7" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">0.64 km² • 18–65 m</text>
+<text x="795.0" y="409.8" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">B. RESIDENTIAL</text>
+<text x="795.0" y="421.8" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">2.66 km² • 7–32 m</text>
+<text x="448.0" y="718.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">F. OLD TOWN</text>
+<text x="448.0" y="730.0" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">0.40 km² • Hijazi/Gulf</text>
+<text x="388.2" y="815.8" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">D1. PORT</text>
+<text x="388.2" y="827.8" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Quays &amp; Containers</text>
+<text x="693.3" y="790.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">D2. INDUSTRIAL</text>
+<text x="693.3" y="802.0" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Logistics &amp; Warehouses</text>
+<text x="641.7" y="117.6" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">FUTURE EXPANSION (NORTH)</text>
+<text x="641.7" y="129.6" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Airport Corridor / Campus</text>
+<text x="916.7" y="418.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">EAST</text>
+<text x="916.7" y="430.0" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#334155" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">EXP.</text>
+<text x="594.5" y="910.4" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a" stroke="#f8fafc" stroke-width="3.2" paint-order="stroke">SOUTH BUFFER / FUTURE RAIL</text>
+<text x="100.3" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">-2000m</text>
+<line x1="100.3" y1="940.0" x2="100.3" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="932.7" text-anchor="end" font-size="9.5" fill="#334e68">-2000m</text>
+<line x1="85.0" y1="929.7" x2="90.0" y2="929.7" stroke="#334e68" stroke-width="1"/>
+<text x="207.7" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">-1500m</text>
+<line x1="207.7" y1="940.0" x2="207.7" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="825.3" text-anchor="end" font-size="9.5" fill="#334e68">-1500m</text>
+<line x1="85.0" y1="822.3" x2="90.0" y2="822.3" stroke="#334e68" stroke-width="1"/>
+<text x="315.2" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">-1000m</text>
+<line x1="315.2" y1="940.0" x2="315.2" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="717.8" text-anchor="end" font-size="9.5" fill="#334e68">-1000m</text>
+<line x1="85.0" y1="714.8" x2="90.0" y2="714.8" stroke="#334e68" stroke-width="1"/>
+<text x="422.6" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">-500m</text>
+<line x1="422.6" y1="940.0" x2="422.6" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="610.4" text-anchor="end" font-size="9.5" fill="#334e68">-500m</text>
+<line x1="85.0" y1="607.4" x2="90.0" y2="607.4" stroke="#334e68" stroke-width="1"/>
+<text x="530.0" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">+0m</text>
+<line x1="530.0" y1="940.0" x2="530.0" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="503.0" text-anchor="end" font-size="9.5" fill="#334e68">+0m</text>
+<line x1="85.0" y1="500.0" x2="90.0" y2="500.0" stroke="#334e68" stroke-width="1"/>
+<text x="637.4" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">+500m</text>
+<line x1="637.4" y1="940.0" x2="637.4" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="395.6" text-anchor="end" font-size="9.5" fill="#334e68">+500m</text>
+<line x1="85.0" y1="392.6" x2="90.0" y2="392.6" stroke="#334e68" stroke-width="1"/>
+<text x="744.8" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">+1000m</text>
+<line x1="744.8" y1="940.0" x2="744.8" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="288.2" text-anchor="end" font-size="9.5" fill="#334e68">+1000m</text>
+<line x1="85.0" y1="285.2" x2="90.0" y2="285.2" stroke="#334e68" stroke-width="1"/>
+<text x="852.3" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">+1500m</text>
+<line x1="852.3" y1="940.0" x2="852.3" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="180.7" text-anchor="end" font-size="9.5" fill="#334e68">+1500m</text>
+<line x1="85.0" y1="177.7" x2="90.0" y2="177.7" stroke="#334e68" stroke-width="1"/>
+<text x="959.7" y="958.0" text-anchor="middle" font-size="9.5" fill="#334e68">+2000m</text>
+<line x1="959.7" y1="940.0" x2="959.7" y2="945.0" stroke="#334e68" stroke-width="1"/>
+<text x="82.0" y="73.3" text-anchor="end" font-size="9.5" fill="#334e68">+2000m</text>
+<line x1="85.0" y1="70.3" x2="90.0" y2="70.3" stroke="#334e68" stroke-width="1"/>
+<text x="530.0" y="976.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#102a43">Unity X Axis (West ← 0 → East)</text>
+<text x="26" y="500.0" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#102a43" transform="rotate(-90 26 500.0)">Unity Z Axis (South ← 0 → North)</text>
+<g transform="translate(132, 118)">
+  <circle cx="0" cy="0" r="24" fill="#fff" fill-opacity="0.92" stroke="#102a43" stroke-width="1.5"/>
+  <polygon points="0,-18 -6,4 0,-1 6,4" fill="#b91c1c"/>
+  <polygon points="0,16 -5,4 0,0 5,4" fill="#334e68"/>
+  <text x="0" y="-28" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff" stroke="#0d4f73" stroke-width="3" paint-order="stroke">N (+Z)</text>
+</g>
+<g transform="translate(115, 898)">
+  <rect x="-8" y="-18" width="230.8" height="32" rx="4" fill="#fff" fill-opacity="0.92" stroke="#334e68" stroke-width="1"/>
+  <rect x="0" y="-2" width="107.4" height="7" fill="#102a43"/>
+  <rect x="107.4" y="-2" width="107.4" height="7" fill="#fff" stroke="#102a43" stroke-width="1"/>
+  <text x="0" y="-6" font-size="8.5" font-weight="bold" fill="#102a43">0</text>
+  <text x="107.4" y="-6" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#102a43">500m</text>
+  <text x="214.8" y="-6" text-anchor="end" font-size="8.5" font-weight="bold" fill="#102a43">1 km</text>
+</g>
+<rect x="996" y="60" width="344" height="880" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1014" y="88" font-size="14" font-weight="bold" fill="#102a43">LEGEND — مفتاح الخريطة</text>
+<line x1="1014" y1="98" x2="1322" y2="98" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="1016" y="118" width="22" height="14" rx="2" fill="#4a6fa5" fill-opacity="0.5" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="129" font-size="10.5" fill="#1e293b">A. Downtown (0.88 km²) — 60–260 m</text>
+<rect x="1016" y="142" width="22" height="14" rx="2" fill="#6c9a68" fill-opacity="0.5" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="153" font-size="10.5" fill="#1e293b">B. Residential (2.66 km²) — 7–32 m</text>
+<rect x="1016" y="166" width="22" height="14" rx="2" fill="#d97706" fill-opacity="0.45" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="177" font-size="10.5" fill="#1e293b">C. Commercial (0.64 km²) — 18–65 m</text>
+<rect x="1016" y="190" width="22" height="14" rx="2" fill="#5c6b73" fill-opacity="0.55" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="201" font-size="10.5" fill="#1e293b">D1. Port Maritime (0.78 km²)</text>
+<rect x="1016" y="214" width="22" height="14" rx="2" fill="#7b8794" fill-opacity="0.5" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="225" font-size="10.5" fill="#1e293b">D2. Industrial/Logistics (1.87 km²)</text>
+<rect x="1016" y="238" width="22" height="14" rx="2" fill="#7ec4cf" fill-opacity="0.6" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="249" font-size="10.5" fill="#1e293b">E. Waterfront / Corniche (1.76 km² bbox)</text>
+<rect x="1016" y="262" width="22" height="14" rx="2" fill="#b87344" fill-opacity="0.55" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="273" font-size="10.5" fill="#1e293b">F. Old Town Hijazi/Gulf (0.40 km²)</text>
+<rect x="1016" y="286" width="22" height="14" rx="2" fill="#2d6a4f" fill-opacity="0.7" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="297" font-size="10.5" fill="#1e293b">Major Public Parks &amp; Plazas</text>
+<rect x="1016" y="310" width="22" height="14" rx="2" fill="#1a759f" fill-opacity="0.95" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="321" font-size="10.5" fill="#1e293b">Sea, Marina Basin &amp; Port Channels</text>
+<rect x="1016" y="334" width="22" height="14" rx="2" fill="url(#expHatch)" stroke="#334e68" stroke-width="0.8"/>
+<text x="1048" y="345" font-size="10.5" fill="#1e293b">Future Expansion Reserves</text>
+<text x="1014" y="366" font-size="12.5" font-weight="bold" fill="#102a43">ROADS &amp; BOUNDARIES</text>
+<line x1="1016" y1="386" x2="1040" y2="386" stroke="#1f2933" stroke-width="5.5"/><line x1="1016" y1="386" x2="1040" y2="386" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="1048" y="390" font-size="10.5" fill="#1e293b">Highway / Ring Road (29 m, 6 lanes)</text>
+<line x1="1016" y1="408" x2="1040" y2="408" stroke="#243b53" stroke-width="3.8"/><line x1="1016" y1="408" x2="1040" y2="408" stroke="#fff" stroke-width="0.8" stroke-dasharray="3,2"/>
+<text x="1048" y="412" font-size="10.5" fill="#1e293b">Primary Blvd (25–32 m ROW)</text>
+<line x1="1016" y1="430" x2="1040" y2="430" stroke="#486581" stroke-width="2.4"/>
+<text x="1048" y="434" font-size="10.5" fill="#1e293b">Secondary Avenue (18–21.5 m ROW)</text>
+<rect x="1016" y="446" width="24" height="12" fill="#facc15" fill-opacity="0.25" stroke="#d97706" stroke-width="2" stroke-dasharray="4,2"/>
+<text x="1048" y="456" font-size="10.5" fill="#92400e" font-weight="bold">500×500 m Vertical Slice</text>
+<line x1="1016" y1="474" x2="1040" y2="474" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5,3"/>
+<text x="1048" y="478" font-size="10.5" fill="#1e293b">Playable 4×4 km Border (±2000 m)</text>
+<text x="1014" y="500" font-size="12.5" font-weight="bold" fill="#102a43">LANDMARKS — المعالم (9)</text>
+<circle cx="1026" cy="519" r="8" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="522.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">1</text>
+<text x="1042" y="522" font-size="10" fill="#1e293b">Novara Spire (260 m)</text>
+<text x="1322" y="522" text-anchor="end" font-size="8.6" fill="#64748b">(+69, +298)</text>
+<circle cx="1026" cy="542" r="8" fill="#2563eb" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="545.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">2</text>
+<text x="1042" y="545" font-size="10" fill="#1e293b">Helix Business Tower (175 m)</text>
+<text x="1322" y="545" text-anchor="end" font-size="8.6" fill="#64748b">(-340, +760)</text>
+<circle cx="1026" cy="565" r="8" fill="#0e7490" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="568.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">3</text>
+<text x="1042" y="568" font-size="10" fill="#1e293b">Crescent Marina Tower (190 m)</text>
+<text x="1322" y="568" text-anchor="end" font-size="8.6" fill="#64748b">(-680, +680)</text>
+<circle cx="1026" cy="588" r="8" fill="#0e7490" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="591.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">4</text>
+<text x="1042" y="591" font-size="10" fill="#1e293b">Corniche Sail Hotel (165 m)</text>
+<text x="1322" y="591" text-anchor="end" font-size="8.6" fill="#64748b">(-960, +180)</text>
+<circle cx="1026" cy="611" r="8" fill="#0284c7" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="614.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">5</text>
+<text x="1042" y="614" font-size="10" fill="#1e293b">Novara Pearl Pavilion (65 m)</text>
+<text x="1322" y="614" text-anchor="end" font-size="8.6" fill="#64748b">(-1020, -240)</text>
+<circle cx="1026" cy="634" r="8" fill="#d97706" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="637.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">6</text>
+<text x="1042" y="637" font-size="10" fill="#1e293b">Glass Atrium Luxury Mall (34 m)</text>
+<text x="1322" y="637" text-anchor="end" font-size="8.6" fill="#64748b">(-320, -280)</text>
+<circle cx="1026" cy="657" r="8" fill="#15803d" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="660.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">7</text>
+<text x="1042" y="660" font-size="10" fill="#1e293b">Al-Novara Grand Mosque (68 m)</text>
+<text x="1322" y="660" text-anchor="end" font-size="8.6" fill="#64748b">(+520, -280)</text>
+<circle cx="1026" cy="680" r="8" fill="#9a3412" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="683.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">8</text>
+<text x="1042" y="683" font-size="10" fill="#1e293b">Bab Novara Heritage Gate (36 m)</text>
+<text x="1322" y="683" text-anchor="end" font-size="8.6" fill="#64748b">(-520, -820)</text>
+<circle cx="1026" cy="703" r="8" fill="#334155" stroke="#fff" stroke-width="1.2"/>
+<text x="1026" y="706.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">9</text>
+<text x="1042" y="706" font-size="10" fill="#1e293b">Port Control Tower (58 m)</text>
+<text x="1322" y="706" text-anchor="end" font-size="8.6" fill="#64748b">(-980, -1480)</text>
+<rect x="1014" y="739" width="308" height="190" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1026" y="761" font-size="11" font-weight="bold" fill="#0f172a">MASTERPLAN METRICS (EXACT MATH)</text>
+<text x="1024" y="781" font-size="9.6" fill="#334155">• Playable world: 4,000 × 4,000 m (16.00 km²)</text>
+<text x="1024" y="797" font-size="9.6" fill="#334155">• Chunk grid: 16 × 16 × 256 m (4,096 × 4,096 m)</text>
+<text x="1024" y="813" font-size="9.6" fill="#334155">• 6 Districts non-overlapping (zero gap/overlap)</text>
+<text x="1024" y="829" font-size="9.6" fill="#334155">• Open Sea West band: 2.40 km² (+ bay/basins)</text>
+<text x="1024" y="845" font-size="9.6" fill="#334155">• Coast buffer (West Old Town): 0.25 km²</text>
+<text x="1024" y="861" font-size="9.6" fill="#334155">• Expansion Reserves (N/E/S): 4.36 km²</text>
+<text x="1024" y="877" font-size="9.6" fill="#334155">• Vertical Slice: X[−100,+400] Z[−100,+400]</text>
+<text x="1024" y="893" font-size="9.6" fill="#334155">  (36% Downtown, 24% Commercial, 40% Res.)</text>
+<text x="1024" y="909" font-size="9.6" fill="#334155">• Note: Planned layout — NOT built in Unity yet.</text>
+</svg>

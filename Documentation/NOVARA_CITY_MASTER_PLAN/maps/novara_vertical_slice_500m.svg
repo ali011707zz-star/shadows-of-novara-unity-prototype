@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 920" width="1320" height="920" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1320" height="920" fill="#f7f5f0"/>
+<text x="90" y="34" font-size="20" font-weight="bold" fill="#1b263b">NOVARA CITY — 500×500 m Vertical Slice Plan (Phase 1 Target)</text>
+<text x="90" y="54" font-size="11" fill="#52606d">World Bounds: X ∈ [−100, +400] m, Z ∈ [−100, +400] m (25.0 ha) | Touches 3×3 Chunks (7..9, 7..9) | Waterfront begins 500 m West (X = −600)</text>
+<rect x="90.0" y="80.0" width="456.0" height="456.0" fill="#dce6f2" stroke="#64748b" stroke-width="0.8"/>
+<rect x="90.0" y="536.0" width="456.0" height="304.0" fill="#fae6c8" stroke="#64748b" stroke-width="0.8"/>
+<rect x="546.0" y="80.0" width="304.0" height="760.0" fill="#e1eedd" stroke="#64748b" stroke-width="0.8"/>
+<line x1="242.0" y1="80.0" x2="242.0" y2="840.0" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,4" stroke-opacity="0.7"/>
+<line x1="90.0" y1="688.0" x2="850.0" y2="688.0" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,4" stroke-opacity="0.7"/>
+<line x1="631.1" y1="80.0" x2="631.1" y2="840.0" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,4" stroke-opacity="0.7"/>
+<line x1="90.0" y1="298.9" x2="850.0" y2="298.9" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,4" stroke-opacity="0.7"/>
+<text x="158.4" y="818.7" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (7,7)</text>
+<text x="158.4" y="490.4" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (7,8)</text>
+<text x="158.4" y="101.3" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (7,9)</text>
+<text x="432.0" y="818.7" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (8,7)</text>
+<text x="432.0" y="490.4" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (8,8)</text>
+<text x="432.0" y="101.3" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (8,9)</text>
+<text x="743.6" y="818.7" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (9,7)</text>
+<text x="743.6" y="490.4" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (9,8)</text>
+<text x="743.6" y="101.3" font-size="8.5" fill="#6d28d9" font-weight="bold" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Chunk (9,9)</text>
+<rect x="90.0" y="512.4" width="760.0" height="42.6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.6"/>
+<rect x="184.2" y="553.5" width="30.4" height="6.1" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+<rect x="184.2" y="548.9" width="30.4" height="4.6" fill="#475569" stroke="#f8fafc" stroke-width="0.6" stroke-dasharray="2,2"/>
+<rect x="90.0" y="518.5" width="760.0" height="3.8" fill="#0f766e" fill-opacity="0.75"/>
+<rect x="90.0" y="523.1" width="760.0" height="25.8" fill="#334155"/>
+<rect x="90.0" y="533.7" width="760.0" height="4.6" fill="#4d7c0f" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="529.7" y="80.0" width="32.7" height="760.0" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.6"/>
+<rect x="536.1" y="80.0" width="19.8" height="760.0" fill="#334155"/>
+<rect x="544.9" y="80.0" width="2.3" height="760.0" fill="#4d7c0f" stroke="#e2e8f0" stroke-width="0.5"/>
+<rect x="255.7" y="80.0" width="27.4" height="760.0" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.6"/>
+<rect x="260.2" y="80.0" width="18.2" height="760.0" fill="#334155"/>
+<line x1="269.4" y1="840.0" x2="269.4" y2="80.0" stroke="#f8fafc" stroke-width="1.1" stroke-dasharray="6,5"/>
+<rect x="693.9" y="80.0" width="23.4" height="760.0" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.6"/>
+<rect x="697.7" y="80.0" width="15.8" height="760.0" fill="#334155"/>
+<line x1="705.6" y1="840.0" x2="705.6" y2="80.0" stroke="#f8fafc" stroke-width="1.1" stroke-dasharray="6,5"/>
+<rect x="90.0" y="303.9" width="456.0" height="23.4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.6"/>
+<rect x="90.0" y="307.7" width="456.0" height="15.8" fill="#334155"/>
+<line x1="90.0" y1="315.6" x2="546.0" y2="315.6" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="6,5"/>
+<rect x="546.0" y="303.9" width="304.0" height="23.4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.6"/>
+<rect x="546.0" y="307.7" width="304.0" height="15.8" fill="#334155"/>
+<line x1="546.0" y1="315.6" x2="850.0" y2="315.6" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="6,5"/>
+<rect x="90.0" y="691.0" width="167.2" height="9.1" fill="#fde68a" stroke="#b45309" stroke-width="0.8" stroke-dasharray="3,2"/>
+<rect x="255.7" y="522.3" width="27.4" height="27.4" fill="#334155"/>
+<rect x="692.7" y="523.1" width="25.8" height="25.8" fill="#334155"/>
+<rect x="260.2" y="306.5" width="18.2" height="18.2" fill="#334155"/>
+<rect x="536.1" y="305.7" width="19.8" height="19.8" fill="#334155"/>
+<rect x="697.2" y="307.2" width="16.7" height="16.7" fill="#334155"/>
+<rect x="259.0" y="517.8" width="2.4" height="5" fill="#fff"/>
+<rect x="259.0" y="549.7" width="2.4" height="5" fill="#fff"/>
+<rect x="249.6" y="543.9" width="5" height="2.4" fill="#fff"/>
+<rect x="284.6" y="543.9" width="5" height="2.4" fill="#fff"/>
+<rect x="263.6" y="517.8" width="2.4" height="5" fill="#fff"/>
+<rect x="263.6" y="549.7" width="2.4" height="5" fill="#fff"/>
+<rect x="249.6" y="539.3" width="5" height="2.4" fill="#fff"/>
+<rect x="284.6" y="539.3" width="5" height="2.4" fill="#fff"/>
+<rect x="268.1" y="517.8" width="2.4" height="5" fill="#fff"/>
+<rect x="268.1" y="549.7" width="2.4" height="5" fill="#fff"/>
+<rect x="249.6" y="534.8" width="5" height="2.4" fill="#fff"/>
+<rect x="284.6" y="534.8" width="5" height="2.4" fill="#fff"/>
+<rect x="272.7" y="517.8" width="2.4" height="5" fill="#fff"/>
+<rect x="272.7" y="549.7" width="2.4" height="5" fill="#fff"/>
+<rect x="249.6" y="530.2" width="5" height="2.4" fill="#fff"/>
+<rect x="284.6" y="530.2" width="5" height="2.4" fill="#fff"/>
+<rect x="277.3" y="517.8" width="2.4" height="5" fill="#fff"/>
+<rect x="277.3" y="549.7" width="2.4" height="5" fill="#fff"/>
+<rect x="249.6" y="525.7" width="5" height="2.4" fill="#fff"/>
+<rect x="284.6" y="525.7" width="5" height="2.4" fill="#fff"/>
+<circle cx="546.0" cy="536.0" r="24.3" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+<circle cx="546.0" cy="536.0" r="11.4" fill="#15803d" stroke="#e2e8f0" stroke-width="1.6"/>
+<circle cx="546.0" cy="536.0" r="3.8" fill="#93c5fd" stroke="#fff" stroke-width="0.9"/>
+<rect x="102.2" y="560.3" width="149.0" height="127.7" rx="4" fill="#d1fae5" stroke="#047857" stroke-width="1.5"/>
+<circle cx="176.6" cy="624.2" r="21.3" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+<circle cx="176.6" cy="624.2" r="7.6" fill="#e0f2fe"/>
+<line x1="128.0" y1="675.8" x2="128.0" y2="572.5" stroke="#065f46" stroke-width="2" stroke-dasharray="3,3"/>
+<line x1="225.3" y1="675.8" x2="225.3" y2="572.5" stroke="#065f46" stroke-width="2" stroke-dasharray="3,3"/>
+<rect x="728.4" y="341.4" width="109.4" height="161.1" rx="4" fill="#86efac" fill-opacity="0.7" stroke="#15803d" stroke-width="1.3"/>
+<text x="783.1" y="418.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#14532d">Pocket Park</text>
+<text x="783.1" y="431.0" text-anchor="middle" font-size="8.0" fill="#166534">Al-Nakheel Green</text>
+<rect x="108.2" y="387.0" width="85.1" height="106.4" rx="2" fill="#1e3a8a" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="150.8" y="438.2" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">DT-T1</text>
+<text x="150.8" y="449.2" text-anchor="middle" font-size="7.6" fill="#f1f5f9">95m</text>
+<rect x="202.5" y="347.5" width="42.6" height="142.9" rx="2" fill="#1d4ed8" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="223.8" y="417.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">DT-O1</text>
+<text x="223.8" y="428.0" text-anchor="middle" font-size="7.6" fill="#f1f5f9">54m</text>
+<rect x="299.8" y="353.6" width="97.3" height="136.8" rx="2" fill="#2563eb" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="348.4" y="420.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">DT-T2</text>
+<text x="348.4" y="431.0" text-anchor="middle" font-size="7.6" fill="#f1f5f9">110m</text>
+<rect x="409.2" y="396.2" width="106.4" height="94.2" rx="2" fill="#3b82f6" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="462.4" y="441.3" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">DT-O2</text>
+<text x="462.4" y="452.3" text-anchor="middle" font-size="7.6" fill="#f1f5f9">48m</text>
+<rect x="409.2" y="341.4" width="106.4" height="45.6" rx="2" fill="#64748b" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="462.4" y="362.2" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">Parking</text>
+<text x="462.4" y="373.2" text-anchor="middle" font-size="7.6" fill="#f1f5f9">3F</text>
+<rect x="111.3" y="177.3" width="112.5" height="106.4" rx="2" fill="#1e40af" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="167.5" y="228.5" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">DT-T3</text>
+<text x="167.5" y="239.5" text-anchor="middle" font-size="7.6" fill="#f1f5f9">135m</text>
+<rect x="117.4" y="98.2" width="118.6" height="66.9" rx="2" fill="#334155" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="176.6" y="129.7" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">DT-Podium</text>
+<text x="176.6" y="140.7" text-anchor="middle" font-size="7.6" fill="#f1f5f9">22m</text>
+<rect x="293.7" y="180.3" width="106.4" height="109.4" rx="2" fill="#dc2626" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="346.9" y="233.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">NOVARA</text>
+<text x="346.9" y="244.0" text-anchor="middle" font-size="7.6" fill="#f1f5f9">SPIRE 260m</text>
+<rect x="415.3" y="192.5" width="103.4" height="94.2" rx="2" fill="#1d4ed8" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="467.0" y="237.6" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">DT-T4</text>
+<text x="467.0" y="248.6" text-anchor="middle" font-size="7.6" fill="#f1f5f9">120m</text>
+<rect x="305.8" y="98.2" width="206.7" height="73.0" rx="2" fill="#0284c7" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="409.2" y="132.7" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">Spire Plaza</text>
+<text x="409.2" y="143.7" text-anchor="middle" font-size="7.6" fill="#f1f5f9">&amp; Hotel 68m</text>
+<rect x="108.2" y="715.4" width="69.9" height="106.4" rx="2" fill="#d97706" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="143.2" y="766.6" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">CM-R1</text>
+<text x="143.2" y="777.6" text-anchor="middle" font-size="7.6" fill="#f1f5f9">18m</text>
+<rect x="187.3" y="715.4" width="60.8" height="106.4" rx="2" fill="#b45309" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="217.7" y="766.6" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">CM-R2</text>
+<text x="217.7" y="777.6" text-anchor="middle" font-size="7.6" fill="#f1f5f9">22m</text>
+<rect x="296.7" y="566.4" width="124.6" height="91.2" rx="2" fill="#ea580c" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="359.0" y="610.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">CM-B1</text>
+<text x="359.0" y="621.0" text-anchor="middle" font-size="7.6" fill="#f1f5f9">32m</text>
+<rect x="433.5" y="566.4" width="85.1" height="97.3" rx="2" fill="#c2410c" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="476.1" y="613.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">CM-Cafe</text>
+<text x="476.1" y="624.0" text-anchor="middle" font-size="7.6" fill="#f1f5f9">12m</text>
+<rect x="296.7" y="675.8" width="103.4" height="145.9" rx="2" fill="#d97706" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="348.4" y="746.8" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">CM-Mall</text>
+<text x="348.4" y="757.8" text-anchor="middle" font-size="7.6" fill="#f1f5f9">28m</text>
+<rect x="415.3" y="718.4" width="103.4" height="103.4" rx="2" fill="#64748b" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="467.0" y="768.1" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">CM-Park</text>
+<text x="467.0" y="779.1" text-anchor="middle" font-size="7.6" fill="#f1f5f9">4F</text>
+<rect x="573.4" y="700.2" width="106.4" height="118.6" rx="2" fill="#15803d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="626.6" y="757.4" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">RS-A1</text>
+<text x="626.6" y="768.4" text-anchor="middle" font-size="7.6" fill="#f1f5f9">24m</text>
+<rect x="573.4" y="569.4" width="106.4" height="112.5" rx="2" fill="#16a34a" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="626.6" y="623.7" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">RS-A2</text>
+<text x="626.6" y="634.7" text-anchor="middle" font-size="7.6" fill="#f1f5f9">20m</text>
+<rect x="573.4" y="347.5" width="106.4" height="149.0" rx="2" fill="#15803d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="626.6" y="420.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">RS-A3</text>
+<text x="626.6" y="431.0" text-anchor="middle" font-size="7.6" fill="#f1f5f9">28m</text>
+<rect x="573.4" y="107.4" width="106.4" height="179.4" rx="2" fill="#166534" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="626.6" y="195.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">RS-A4</text>
+<text x="626.6" y="206.0" text-anchor="middle" font-size="7.6" fill="#f1f5f9">22m</text>
+<rect x="731.4" y="761.0" width="48.6" height="57.8" rx="2" fill="#65a30d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="755.8" y="787.8" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V1</text>
+<text x="755.8" y="798.8" text-anchor="middle" font-size="7.6" fill="#f1f5f9">8m</text>
+<rect x="789.2" y="761.0" width="48.6" height="57.8" rx="2" fill="#65a30d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="813.5" y="787.8" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V2</text>
+<text x="813.5" y="798.8" text-anchor="middle" font-size="7.6" fill="#f1f5f9">9m</text>
+<rect x="731.4" y="681.9" width="48.6" height="60.8" rx="2" fill="#4d7c0f" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="755.8" y="710.3" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V3</text>
+<text x="755.8" y="721.3" text-anchor="middle" font-size="7.6" fill="#f1f5f9">8m</text>
+<rect x="789.2" y="681.9" width="48.6" height="60.8" rx="2" fill="#4d7c0f" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="813.5" y="710.3" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V4</text>
+<text x="813.5" y="721.3" text-anchor="middle" font-size="7.6" fill="#f1f5f9">9m</text>
+<rect x="731.4" y="596.8" width="48.6" height="60.8" rx="2" fill="#65a30d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="755.8" y="625.2" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V5</text>
+<text x="755.8" y="636.2" text-anchor="middle" font-size="7.6" fill="#f1f5f9">10m</text>
+<rect x="789.2" y="596.8" width="48.6" height="60.8" rx="2" fill="#65a30d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="813.5" y="625.2" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V6</text>
+<text x="813.5" y="636.2" text-anchor="middle" font-size="7.6" fill="#f1f5f9">8m</text>
+<rect x="731.4" y="213.8" width="48.6" height="73.0" rx="2" fill="#4d7c0f" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="755.8" y="248.2" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V7</text>
+<text x="755.8" y="259.2" text-anchor="middle" font-size="7.6" fill="#f1f5f9">9m</text>
+<rect x="789.2" y="213.8" width="48.6" height="73.0" rx="2" fill="#65a30d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="813.5" y="248.2" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">V8</text>
+<text x="813.5" y="259.2" text-anchor="middle" font-size="7.6" fill="#f1f5f9">10m</text>
+<rect x="731.4" y="107.4" width="103.4" height="85.1" rx="2" fill="#15803d" fill-opacity="0.82" stroke="#0f172a" stroke-width="1"/>
+<text x="783.1" y="147.9" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#fff">Local</text>
+<text x="783.1" y="158.9" text-anchor="middle" font-size="7.6" fill="#f1f5f9">Mosque 18m</text>
+<circle cx="176.6" cy="663.7" r="6" fill="#f43f5e" stroke="#fff" stroke-width="1.5"/>
+<text x="176.6" y="680.7" text-anchor="middle" font-size="8" font-weight="bold" fill="#9f1239">Player Spawn</text>
+<rect x="195.9" y="549.8" width="7.0" height="2.9" rx="1.2" fill="#eab308" stroke="#1e293b" stroke-width="0.9"/>
+<text x="199.4" y="566.8" text-anchor="middle" font-size="7.6" font-weight="bold" fill="#713f12" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">Hero Car Lay-by (−28,+90)</text>
+<polygon points="93.0,536.0 123.4,523.8 123.4,548.2" fill="#0ea5e9"/>
+<text x="152" y="510.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#0369a1" stroke="#f8fafc" stroke-width="2.5" paint-order="stroke">← 500 m to Sea</text>
+<text x="152" y="520.0" text-anchor="middle" font-size="7.6" fill="#0369a1" stroke="#f8fafc" stroke-width="2.4" paint-order="stroke">&amp; Corniche</text>
+<text x="90.0" y="858.0" text-anchor="middle" font-size="10" fill="#334e68">-100m</text>
+<text x="80.0" y="843.0" text-anchor="end" font-size="10" fill="#334e68">-100m</text>
+<text x="242.0" y="858.0" text-anchor="middle" font-size="10" fill="#334e68">+0m</text>
+<text x="80.0" y="691.0" text-anchor="end" font-size="10" fill="#334e68">+0m</text>
+<text x="394.0" y="858.0" text-anchor="middle" font-size="10" fill="#334e68">+100m</text>
+<text x="80.0" y="539.0" text-anchor="end" font-size="10" fill="#334e68">+100m</text>
+<text x="546.0" y="858.0" text-anchor="middle" font-size="10" fill="#334e68">+200m</text>
+<text x="80.0" y="387.0" text-anchor="end" font-size="10" fill="#334e68">+200m</text>
+<text x="698.0" y="858.0" text-anchor="middle" font-size="10" fill="#334e68">+300m</text>
+<text x="80.0" y="235.0" text-anchor="end" font-size="10" fill="#334e68">+300m</text>
+<text x="850.0" y="858.0" text-anchor="middle" font-size="10" fill="#334e68">+400m</text>
+<text x="80.0" y="83.0" text-anchor="end" font-size="10" fill="#334e68">+400m</text>
+<text x="470.0" y="878.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#102a43">Unity X (meters)</text>
+<text x="24" y="460.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#102a43" transform="rotate(-90 24 460.0)">Unity Z (meters)</text>
+<rect x="90.0" y="80.0" width="760.0" height="760.0" fill="none" stroke="#102a43" stroke-width="2.2"/>
+<rect x="885" y="80" width="410" height="760" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="905" y="110" font-size="14" font-weight="bold" fill="#102a43">500×500 m SLICE BREAKDOWN</text>
+<line x1="905" y1="120" x2="1275" y2="120" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="907" y="142" width="20" height="13" rx="2" fill="#1e3a8a" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="152.5" font-size="10.2" fill="#1e293b">Downtown Towers (DT-T1..T4, O1..O2): 36%</text>
+<rect x="907" y="166" width="20" height="13" rx="2" fill="#dc2626" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="176.5" font-size="10.2" fill="#1e293b">Hero Landmark: Novara Spire (260 m, +69,+298)</text>
+<rect x="907" y="190" width="20" height="13" rx="2" fill="#d97706" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="200.5" font-size="10.2" fill="#1e293b">Commercial Retail, Arcade &amp; Mall: 24%</text>
+<rect x="907" y="214" width="20" height="13" rx="2" fill="#15803d" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="224.5" font-size="10.2" fill="#1e293b">Residential Apartments (RS-A1..A4) &amp; Villas (V1..V8): 40%</text>
+<rect x="907" y="238" width="20" height="13" rx="2" fill="#d1fae5" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="248.5" font-size="10.2" fill="#1e293b">Civic Fountain Plaza (98×84 m) + Pocket Park</text>
+<rect x="907" y="262" width="20" height="13" rx="2" fill="#0f766e" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="272.5" font-size="10.2" fill="#1e293b">Dedicated 2.5 m Cycle Path along Grand Blvd</text>
+<rect x="907" y="286" width="20" height="13" rx="2" fill="#334155" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="296.5" font-size="10.2" fill="#1e293b">Asphalt Roadways + Raised Sidewalks</text>
+<rect x="907" y="310" width="20" height="13" rx="2" fill="#fde68a" stroke="#334155" stroke-width="0.7"/>
+<text x="935" y="320.5" font-size="10.2" fill="#1e293b">Pedestrian Souq / Retail Alley (no cars)</text>
+<text x="905" y="350" font-size="12.5" font-weight="bold" fill="#102a43">ROADS &amp; JUNCTIONS INCLUDED</text>
+<text x="907" y="368" font-size="10" fill="#334155">• Grand Central Blvd (Z=+100): Primary-C 28 m ROW,</text>
+<text x="907" y="385" font-size="10" fill="#334155">  14m lanes + 3m med + 0.5/2.5m bike + 2×4m sw</text>
+<text x="907" y="402" font-size="10" fill="#334155">• Civic Divider Ave (X=+200): Secondary 21.5 m ROW</text>
+<text x="907" y="419" font-size="10" fill="#334155">• Downtown West St (X=+18): Secondary-P 18 m ROW</text>
+<text x="907" y="436" font-size="10" fill="#334155">• Local Streets (X=+305, Z=+245): 15.4 m ROW</text>
+<text x="907" y="453" font-size="10" fill="#334155">• 1 Roundabout at (200, 100) — r_outer = 16 m</text>
+<text x="907" y="470" font-size="10" fill="#334155">• 1 Signalized 4-way at (18, 100) w/ zebra crosswalks</text>
+<text x="907" y="487" font-size="10" fill="#334155">• 3×3 Chunk streaming test boundary (dashed purple)</text>
+<text x="905" y="522" font-size="12.5" font-weight="bold" fill="#102a43">WATERFRONT DESIGN HONESTY</text>
+<text x="907" y="540" font-size="10" fill="#334155">• Deliberately does NOT squeeze a fake pond or coast</text>
+<text x="907" y="557" font-size="10" fill="#334155">  into 500×500 m. The real Gulf Corniche starts</text>
+<text x="907" y="574" font-size="10" fill="#334155">  at X = −600 m (500 m West down Grand Blvd).</text>
+<text x="907" y="591" font-size="10" fill="#334155">• Phase 1B extends straight West along Z=+100</text>
+<text x="907" y="608" font-size="10" fill="#334155">  to connect Waterfront Promenade &amp; Sail Hotel.</text>
+<rect x="905" y="645" width="370" height="175" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+<text x="919" y="667" font-size="11" font-weight="bold" fill="#92400e">ACCEPTANCE GATES (BEFORE EXPANDING)</text>
+<text x="917" y="687" font-size="9.7" fill="#78350f">1. Seamless driving loop: Spawn → Blvd → Roundabout</text>
+<text x="917" y="703" font-size="9.7" fill="#78350f">   → Residential → Local → Plaza with zero snags.</text>
+<text x="917" y="719" font-size="9.7" fill="#78350f">2. Zero invisible blockers across plaza &amp; alleys.</text>
+<text x="917" y="735" font-size="9.7" fill="#78350f">3. Stable 30 FPS (≤33.3 ms) on Tecno Camon 20 Pro 4G</text>
+<text x="917" y="751" font-size="9.7" fill="#78350f">   in Performance tier with 3–5 AI cars + 8–12 peds.</text>
+<text x="917" y="767" font-size="9.7" fill="#78350f">4. Readable lighting at 12:00, 18:30 &amp; 22:30.</text>
+<text x="917" y="783" font-size="9.7" fill="#78350f">5. Chunk streaming test cleanly loads/unloads (7..9).</text>
+<text x="917" y="799" font-size="9.7" fill="#78350f">6–7. Clean chunk seams, 100% licenses &amp; zero ODbL.</text>
+<text x="90" y="902" font-size="9.5" fill="#64748b">Status: ARCHITECTURAL MASTERPLAN DRAFT — Pending User Approval. Not yet implemented in Unity.</text>
+</svg>

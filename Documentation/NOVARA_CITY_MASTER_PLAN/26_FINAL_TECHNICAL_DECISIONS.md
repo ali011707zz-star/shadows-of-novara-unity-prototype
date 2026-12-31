@@ -1,0 +1,14 @@
+# 26 — القرارات التقنية النهائية والقيود والتبعيات (`Final Technical Decisions`)
+
+| المجال | القرار النهائي الموحّد | السبب / القيد الهندسي | التبعيات / المخاطر |
+|---|---|---|---|
+| **المحرك والأنابيب** | **Unity `6000.7.0f1` LTS + `URP 17.7.0` (`Forward` + `SRP Batcher`)** | متوافق مع `Vulkan` و`OpenGL ES 3` معًا (`GPU Resident Drawer` يتطلّب `Forward+` ولا يعمل على `GLES`!) | مقارنة `Vulkan` vs `GLES3` على الهاتف لاحقًا |
+| **معمارية `CityData`** | Assembly نقي **`Novara.CityCore.asmdef`** (`noEngineReferences: true` — ينتظر حسم `P-03`)، **`17` كيانًا** مع فصل **الثابت عن الديناميكي** | قابل للاختبار في `.NET 10` CI في `< 2s` دون رخصة Unity ولا يكسر `CityLayoutData.cs` الحالي | `P-03` بانتظار موافقتك |
+| **`Serialization`** | **`UnityEngine.JsonUtility`** في Unity Runtime + **`System.Text.Json`** في `.NET 10` CI (نفس الـDTO بحقول عامة `[Serializable]`) | صفر حزم خارجية، سريع وآمن **`IL2CPP`**؛ `System.Text.Json` غير مضمّن افتراضيًا في `.NET Standard 2.1` داخل Unity 6.7! | خطة بديلة: `Binary` في المرحلة 11 إن تجاوز التحليل `15 ms` |
+| **التحقق (`Validation`)** | **3 مستويات منفصلة:** `Level 1 Data` + `Level 2 Geometry` (CI نقي) + **`Level 3 UnitySceneColliderAudit`** (فيزياء Unity `EditMode/PlayMode`) | منع خلط أخطاء البيانات بتصادمات `Mesh/Collider` الفعلية | المستوى 3 يعمل فقط بعد توليد المشاهد |
+| **`HLOD` والأداء** | **`HLOD 0 → 3`** مرن حسب الفئة (يحفظ `Novara Spire` والمعالم من بعيد)، **`30 FPS`** **`[TARGET]`** فقط لا نتيجة! | تفادي تسطيح الأفق أو إجهاد `Mali-G57 MC2` | لا `Bloom` أو `Depth Pass` في `Performance` |
+| **أدوات القياس** | **`PerformanceMonitor`** + **`adb shell dumpsys battery/thermalservice`** للحرارة + `FrameTimingManager` **بجلسة تشخيص منفصلة فقط** | `Energy Usage API` لا يقيس `°C` مباشرة؛ `FrameTimingManager` يخفض الأداء وقد يبالغ بـ`GPU Time` على معالجات `TBDR/Mali`! | قياس فعلي مع `Commit Hash` واختبار **`15 & 30` دقيقة** |
+| **المكتبات الخارجية** | **`ProceduralToolkit`**, **`Unity-SplineRoadUtils`**, **`Uber-Stylized-Water`** ← **معلّقة للتجربة في `Sandbox` منفصل فقط!** | أولوية الطرق والتقاطعات قبل الماء؛ **`NOT VERIFIED`** لملفات `package.json` و`Open Issues` و`IL2CPP` | صفر تعديلات على `Packages/manifest.json` الآن |
+| **البيانات والتراخيص** | **`CC0 / MIT / CC BY 4.0 / OFL 1.1`** فقط؛ **عزل تام لـ`ODbL 1.0`**؛ حظر `Traffic-Toolkit-DOTS` | حماية حرية توزيع اللعبة مستقبلًا | تدقيق `CC-BY 3.0` للصوتيات ورابط `Gridfall` لاحقًا (`P-08`) |
+| **GitHub Actions CI** | توصية بإضافة `docs/**` وفصل `5` مراحل (`docs-validate`, `csharp-static-checks`, `unity-editor-tests`, `android-build`, `device-performance-tests`) | منع تشغيل بناء Android ثقيل عند تعديل الوثائق فقط | **مقترح فقط** — لم يُعدَّل `.github/` التزامًا بقواعد المرحلة |
+| **نظام `Pivot`** | فصل `Footprint Bounds`, `Footprint Centroid`, `Asset Pivot Offset`, `Building Rotation`, `Placement Pivot` | منع انزياح المعالم والمباني المستوردة | `Novara Spire = (+69, +298)` (`P-01`) |
