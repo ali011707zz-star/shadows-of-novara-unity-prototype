@@ -1,0 +1,532 @@
+{
+  "schemaVersion": "1.1.0",
+  "cx": 9,
+  "cz": 8,
+  "chunkKey": "chk_09_08",
+  "boundsXZ": {
+    "minX": 256.0,
+    "minZ": 0.0,
+    "maxX": 512.0,
+    "maxZ": 256.0
+  },
+  "districtIds": [
+    "B_Residential"
+  ],
+  "clippedRoadSlices": [
+    {
+      "roadSegmentId": "rs_blvd_3",
+      "startPointXZ": {
+        "x": 256.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 305.0,
+        "y": 100.0
+      },
+      "arcStartM": 56.0,
+      "arcEndM": 105.0
+    },
+    {
+      "roadSegmentId": "rs_blvd_4",
+      "startPointXZ": {
+        "x": 305.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 400.0,
+        "y": 100.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 95.0
+    },
+    {
+      "roadSegmentId": "rs_locx_1",
+      "startPointXZ": {
+        "x": 305.0,
+        "y": 0.0
+      },
+      "endPointXZ": {
+        "x": 305.0,
+        "y": 100.0
+      },
+      "arcStartM": 100.0,
+      "arcEndM": 200.0
+    },
+    {
+      "roadSegmentId": "rs_locx_2",
+      "startPointXZ": {
+        "x": 305.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 305.0,
+        "y": 245.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 145.0
+    },
+    {
+      "roadSegmentId": "rs_locx_3",
+      "startPointXZ": {
+        "x": 305.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 305.0,
+        "y": 256.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 11.0
+    },
+    {
+      "roadSegmentId": "rs_locz_3",
+      "startPointXZ": {
+        "x": 256.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 305.0,
+        "y": 245.0
+      },
+      "arcStartM": 56.0,
+      "arcEndM": 105.0
+    },
+    {
+      "roadSegmentId": "rs_locz_4",
+      "startPointXZ": {
+        "x": 305.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 400.0,
+        "y": 245.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 95.0
+    }
+  ],
+  "intersections": [
+    {
+      "id": "int_loc_blvd",
+      "centerXYZ": {
+        "x": 305.0,
+        "y": 2.5,
+        "z": 100.0
+      },
+      "type": 3,
+      "controlType": 2,
+      "outerRadiusM": 10.0,
+      "clearanceEnvelopeM": 10.0,
+      "isPlannedBoundaryExit": false,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_blvd_3",
+        "rs_blvd_4",
+        "rs_locx_1",
+        "rs_locx_2"
+      ],
+      "crosswalkRoadIds": [
+        "rs_locx_1",
+        "rs_locx_2"
+      ]
+    },
+    {
+      "id": "int_blvd_east",
+      "centerXYZ": {
+        "x": 400.0,
+        "y": 2.5,
+        "z": 100.0
+      },
+      "type": 0,
+      "controlType": 0,
+      "outerRadiusM": 6.0,
+      "clearanceEnvelopeM": 6.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_blvd_4"
+      ],
+      "crosswalkRoadIds": []
+    },
+    {
+      "id": "int_loc_cross",
+      "centerXYZ": {
+        "x": 305.0,
+        "y": 2.5,
+        "z": 245.0
+      },
+      "type": 3,
+      "controlType": 2,
+      "outerRadiusM": 9.0,
+      "clearanceEnvelopeM": 9.0,
+      "isPlannedBoundaryExit": false,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_locx_2",
+        "rs_locx_3",
+        "rs_locz_3",
+        "rs_locz_4"
+      ],
+      "crosswalkRoadIds": [
+        "rs_locz_3",
+        "rs_locz_4"
+      ]
+    },
+    {
+      "id": "int_loc_east",
+      "centerXYZ": {
+        "x": 400.0,
+        "y": 2.5,
+        "z": 245.0
+      },
+      "type": 0,
+      "controlType": 0,
+      "outerRadiusM": 6.0,
+      "clearanceEnvelopeM": 6.0,
+      "isPlannedBoundaryExit": true,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_locz_4"
+      ],
+      "crosswalkRoadIds": []
+    }
+  ],
+  "roundabouts": [],
+  "parcels": [
+    {
+      "id": "pcl_RS-V5",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_9_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 320.5,
+          "y": 18.5
+        },
+        {
+          "x": 355.5,
+          "y": 18.5
+        },
+        {
+          "x": 355.5,
+          "y": 61.5
+        },
+        {
+          "x": 320.5,
+          "y": 61.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 338.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_RS-V6",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_9_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 358.5,
+          "y": 18.5
+        },
+        {
+          "x": 393.5,
+          "y": 18.5
+        },
+        {
+          "x": 393.5,
+          "y": 61.5
+        },
+        {
+          "x": 358.5,
+          "y": 61.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 376.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_ps_al_nakheel_pocket_park",
+      "districtId": "B_Residential",
+      "blockId": "blk_park",
+      "role": 2,
+      "polygonXZ": [
+        {
+          "x": 320.0,
+          "y": 122.0
+        },
+        {
+          "x": 392.0,
+          "y": 122.0
+        },
+        {
+          "x": 392.0,
+          "y": 228.0
+        },
+        {
+          "x": 320.0,
+          "y": 228.0
+        }
+      ],
+      "frontageRoadId": "rs_blvd_4",
+      "setbackMeters": 0.0,
+      "entryPointsXZ": [
+        {
+          "x": 320.0,
+          "y": 175.0
+        },
+        {
+          "x": 356.0,
+          "y": 122.0
+        }
+      ]
+    }
+  ],
+  "buildingFootprints": [
+    {
+      "id": "fp_RS-V5",
+      "polygonXZ": [
+        {
+          "x": 322.0,
+          "y": 20.0
+        },
+        {
+          "x": 354.0,
+          "y": 20.0
+        },
+        {
+          "x": 354.0,
+          "y": 60.0
+        },
+        {
+          "x": 322.0,
+          "y": 60.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 338.0,
+        "y": 40.0
+      },
+      "boundingRectXZ": {
+        "minX": 322.0,
+        "minZ": 20.0,
+        "maxX": 354.0,
+        "maxZ": 60.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_RS-V6",
+      "polygonXZ": [
+        {
+          "x": 360.0,
+          "y": 20.0
+        },
+        {
+          "x": 392.0,
+          "y": 20.0
+        },
+        {
+          "x": 392.0,
+          "y": 60.0
+        },
+        {
+          "x": 360.0,
+          "y": 60.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 376.0,
+        "y": 40.0
+      },
+      "boundingRectXZ": {
+        "minX": 360.0,
+        "minZ": 20.0,
+        "maxX": 392.0,
+        "maxZ": 60.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "RS-V5",
+      "parcelId": "pcl_RS-V5",
+      "category": 4,
+      "footprintId": "fp_RS-V5",
+      "primaryChunkKey": "chk_09_08",
+      "heightM": 10.0,
+      "podiumHeightM": 0.0,
+      "floors": 2,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_villa_a",
+      "variantSeed": 1391,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 322.0,
+          "minZ": 20.0,
+          "maxX": 354.0,
+          "maxZ": 60.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "RS-V6",
+      "parcelId": "pcl_RS-V6",
+      "category": 4,
+      "footprintId": "fp_RS-V6",
+      "primaryChunkKey": "chk_09_08",
+      "heightM": 8.0,
+      "podiumHeightM": 0.0,
+      "floors": 2,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_villa_b",
+      "variantSeed": 1408,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 360.0,
+          "minZ": 20.0,
+          "maxX": 392.0,
+          "maxZ": 60.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    }
+  ],
+  "publicSpaces": [
+    {
+      "id": "ps_al_nakheel_pocket_park",
+      "districtId": "B_Residential",
+      "parcelId": "pcl_ps_al_nakheel_pocket_park",
+      "spaceType": 2,
+      "polygonXZ": [
+        {
+          "x": 320.0,
+          "y": 122.0
+        },
+        {
+          "x": 392.0,
+          "y": 122.0
+        },
+        {
+          "x": 392.0,
+          "y": 228.0
+        },
+        {
+          "x": 320.0,
+          "y": 228.0
+        }
+      ],
+      "surfaceElevationY": 2.55,
+      "minWalkwayClearanceM": 2.5,
+      "anchorPoints": [
+        {
+          "tag": "POI_ParkBench",
+          "posXYZ": {
+            "x": 356.0,
+            "y": 2.55,
+            "z": 175.0
+          },
+          "rotYDeg": 90.0
+        }
+      ]
+    }
+  ],
+  "parkingAreas": [],
+  "vegetation": [
+    {
+      "id": "veg_elm_01",
+      "districtId": "B_Residential",
+      "species": 1,
+      "posXYZ": {
+        "x": 336.0,
+        "y": 2.55,
+        "z": 146.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_1",
+      "chunkKey": "chk_09_08"
+    },
+    {
+      "id": "veg_elm_02",
+      "districtId": "B_Residential",
+      "species": 1,
+      "posXYZ": {
+        "x": 376.0,
+        "y": 2.55,
+        "z": 146.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_1",
+      "chunkKey": "chk_09_08"
+    },
+    {
+      "id": "veg_oak_01",
+      "districtId": "B_Residential",
+      "species": 2,
+      "posXYZ": {
+        "x": 356.0,
+        "y": 2.55,
+        "z": 200.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_2",
+      "chunkKey": "chk_09_08"
+    },
+    {
+      "id": "veg_palm_05",
+      "districtId": "B_Residential",
+      "species": 0,
+      "posXYZ": {
+        "x": 336.0,
+        "y": 2.55,
+        "z": 206.0
+      },
+      "rotYDeg": 0.0,
+      "scale": 1.0,
+      "instancingGroupId": "grp_species_0",
+      "chunkKey": "chk_09_08"
+    }
+  ],
+  "streamPriority": 1,
+  "hlodProxyKeys": [
+    "hlod1_chk_09_08",
+    "hlod2_chk_09_08"
+  ]
+}

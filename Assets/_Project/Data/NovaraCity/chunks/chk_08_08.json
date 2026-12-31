@@ -1,0 +1,991 @@
+{
+  "schemaVersion": "1.1.0",
+  "cx": 8,
+  "cz": 8,
+  "chunkKey": "chk_08_08",
+  "boundsXZ": {
+    "minX": 0.0,
+    "minZ": 0.0,
+    "maxX": 256.0,
+    "maxZ": 256.0
+  },
+  "districtIds": [
+    "A_Downtown",
+    "B_Residential",
+    "C_Commercial"
+  ],
+  "clippedRoadSlices": [
+    {
+      "roadSegmentId": "rs_blvd_1",
+      "startPointXZ": {
+        "x": 0.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 18.0,
+        "y": 100.0
+      },
+      "arcStartM": 100.0,
+      "arcEndM": 118.0
+    },
+    {
+      "roadSegmentId": "rs_blvd_2",
+      "startPointXZ": {
+        "x": 18.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 200.0,
+        "y": 100.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 182.0
+    },
+    {
+      "roadSegmentId": "rs_blvd_3",
+      "startPointXZ": {
+        "x": 200.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 256.0,
+        "y": 100.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 56.0
+    },
+    {
+      "roadSegmentId": "rs_dtw_2",
+      "startPointXZ": {
+        "x": 18.0,
+        "y": 0.0
+      },
+      "endPointXZ": {
+        "x": 18.0,
+        "y": 100.0
+      },
+      "arcStartM": 5.0,
+      "arcEndM": 105.0
+    },
+    {
+      "roadSegmentId": "rs_dtw_3",
+      "startPointXZ": {
+        "x": 18.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 18.0,
+        "y": 245.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 145.0
+    },
+    {
+      "roadSegmentId": "rs_dtw_4",
+      "startPointXZ": {
+        "x": 18.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 18.0,
+        "y": 256.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 11.0
+    },
+    {
+      "roadSegmentId": "rs_civic_1",
+      "startPointXZ": {
+        "x": 200.0,
+        "y": 0.0
+      },
+      "endPointXZ": {
+        "x": 200.0,
+        "y": 100.0
+      },
+      "arcStartM": 100.0,
+      "arcEndM": 200.0
+    },
+    {
+      "roadSegmentId": "rs_civic_2",
+      "startPointXZ": {
+        "x": 200.0,
+        "y": 100.0
+      },
+      "endPointXZ": {
+        "x": 200.0,
+        "y": 245.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 145.0
+    },
+    {
+      "roadSegmentId": "rs_civic_3",
+      "startPointXZ": {
+        "x": 200.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 200.0,
+        "y": 256.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 11.0
+    },
+    {
+      "roadSegmentId": "rs_locz_1",
+      "startPointXZ": {
+        "x": 0.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 18.0,
+        "y": 245.0
+      },
+      "arcStartM": 100.0,
+      "arcEndM": 118.0
+    },
+    {
+      "roadSegmentId": "rs_locz_2",
+      "startPointXZ": {
+        "x": 18.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 200.0,
+        "y": 245.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 182.0
+    },
+    {
+      "roadSegmentId": "rs_locz_3",
+      "startPointXZ": {
+        "x": 200.0,
+        "y": 245.0
+      },
+      "endPointXZ": {
+        "x": 256.0,
+        "y": 245.0
+      },
+      "arcStartM": 0.0,
+      "arcEndM": 56.0
+    }
+  ],
+  "intersections": [
+    {
+      "id": "int_dtw_blvd",
+      "centerXYZ": {
+        "x": 18.0,
+        "y": 2.5,
+        "z": 100.0
+      },
+      "type": 3,
+      "controlType": 3,
+      "outerRadiusM": 14.0,
+      "clearanceEnvelopeM": 14.0,
+      "isPlannedBoundaryExit": false,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_blvd_1",
+        "rs_blvd_2",
+        "rs_dtw_2",
+        "rs_dtw_3"
+      ],
+      "crosswalkRoadIds": [
+        "rs_blvd_1",
+        "rs_blvd_2",
+        "rs_dtw_2",
+        "rs_dtw_3"
+      ]
+    },
+    {
+      "id": "int_rb_civic",
+      "centerXYZ": {
+        "x": 200.0,
+        "y": 2.5,
+        "z": 100.0
+      },
+      "type": 5,
+      "controlType": 4,
+      "outerRadiusM": 16.0,
+      "clearanceEnvelopeM": 16.0,
+      "isPlannedBoundaryExit": false,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_blvd_2",
+        "rs_blvd_3",
+        "rs_civic_1",
+        "rs_civic_2"
+      ],
+      "crosswalkRoadIds": []
+    },
+    {
+      "id": "int_dtw_loc",
+      "centerXYZ": {
+        "x": 18.0,
+        "y": 2.5,
+        "z": 245.0
+      },
+      "type": 3,
+      "controlType": 2,
+      "outerRadiusM": 9.0,
+      "clearanceEnvelopeM": 9.0,
+      "isPlannedBoundaryExit": false,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_dtw_3",
+        "rs_dtw_4",
+        "rs_locz_1",
+        "rs_locz_2"
+      ],
+      "crosswalkRoadIds": [
+        "rs_dtw_3"
+      ]
+    },
+    {
+      "id": "int_civic_loc",
+      "centerXYZ": {
+        "x": 200.0,
+        "y": 2.5,
+        "z": 245.0
+      },
+      "type": 3,
+      "controlType": 2,
+      "outerRadiusM": 10.0,
+      "clearanceEnvelopeM": 10.0,
+      "isPlannedBoundaryExit": false,
+      "isCulDeSac": false,
+      "connectedRoadIds": [
+        "rs_civic_2",
+        "rs_civic_3",
+        "rs_locz_2",
+        "rs_locz_3"
+      ],
+      "crosswalkRoadIds": [
+        "rs_civic_2",
+        "rs_civic_3"
+      ]
+    }
+  ],
+  "roundabouts": [
+    {
+      "id": "rb_civic_main",
+      "intersectionId": "int_rb_civic",
+      "centerXYZ": {
+        "x": 200.0,
+        "y": 2.5,
+        "z": 100.0
+      },
+      "outerRadiusM": 16.0,
+      "innerIslandRadiusM": 7.5,
+      "apronWidthM": 1.5,
+      "entryRoadIds": [
+        "rs_blvd_2",
+        "rs_blvd_3",
+        "rs_civic_1",
+        "rs_civic_2"
+      ]
+    }
+  ],
+  "parcels": [
+    {
+      "id": "pcl_DT-T2",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_8_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 36.5,
+          "y": 128.5
+        },
+        {
+          "x": 103.5,
+          "y": 128.5
+        },
+        {
+          "x": 103.5,
+          "y": 221.5
+        },
+        {
+          "x": 36.5,
+          "y": 221.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 70.0,
+          "y": 130.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_DT-O2",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_8_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 108.5,
+          "y": 128.5
+        },
+        {
+          "x": 181.5,
+          "y": 128.5
+        },
+        {
+          "x": 181.5,
+          "y": 193.5
+        },
+        {
+          "x": 108.5,
+          "y": 193.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 145.0,
+          "y": 130.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_DT-Parking",
+      "districtId": "A_Downtown",
+      "blockId": "blk_A_Downtown_8_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 108.5,
+          "y": 196.5
+        },
+        {
+          "x": 181.5,
+          "y": 196.5
+        },
+        {
+          "x": 181.5,
+          "y": 229.5
+        },
+        {
+          "x": 108.5,
+          "y": 229.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 145.0,
+          "y": 198.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_CM-B1",
+      "districtId": "C_Commercial",
+      "blockId": "blk_C_Commercial_8_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 34.5,
+          "y": 18.5
+        },
+        {
+          "x": 119.5,
+          "y": 18.5
+        },
+        {
+          "x": 119.5,
+          "y": 81.5
+        },
+        {
+          "x": 34.5,
+          "y": 81.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 77.0,
+          "y": 20.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_CM-Cafe",
+      "districtId": "C_Commercial",
+      "blockId": "blk_C_Commercial_8_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 124.5,
+          "y": 14.5
+        },
+        {
+          "x": 183.5,
+          "y": 14.5
+        },
+        {
+          "x": 183.5,
+          "y": 81.5
+        },
+        {
+          "x": 124.5,
+          "y": 81.5
+        }
+      ],
+      "frontageRoadId": "rs_blvd_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 158.173,
+          "y": 16.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_RS-A2",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_8_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 216.5,
+          "y": 2.5
+        },
+        {
+          "x": 289.5,
+          "y": 2.5
+        },
+        {
+          "x": 289.5,
+          "y": 79.5
+        },
+        {
+          "x": 216.5,
+          "y": 79.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 253.0,
+          "y": 4.0
+        }
+      ]
+    },
+    {
+      "id": "pcl_RS-A3",
+      "districtId": "B_Residential",
+      "blockId": "blk_B_Residential_8_8",
+      "role": 0,
+      "polygonXZ": [
+        {
+          "x": 216.5,
+          "y": 124.5
+        },
+        {
+          "x": 289.5,
+          "y": 124.5
+        },
+        {
+          "x": 289.5,
+          "y": 225.5
+        },
+        {
+          "x": 216.5,
+          "y": 225.5
+        }
+      ],
+      "frontageRoadId": "rs_locx_2",
+      "setbackMeters": 1.5,
+      "entryPointsXZ": [
+        {
+          "x": 253.0,
+          "y": 126.0
+        }
+      ]
+    }
+  ],
+  "buildingFootprints": [
+    {
+      "id": "fp_DT-T2",
+      "polygonXZ": [
+        {
+          "x": 38.0,
+          "y": 130.0
+        },
+        {
+          "x": 102.0,
+          "y": 130.0
+        },
+        {
+          "x": 102.0,
+          "y": 220.0
+        },
+        {
+          "x": 38.0,
+          "y": 220.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 70.0,
+        "y": 175.0
+      },
+      "boundingRectXZ": {
+        "minX": 38.0,
+        "minZ": 130.0,
+        "maxX": 102.0,
+        "maxZ": 220.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_DT-O2",
+      "polygonXZ": [
+        {
+          "x": 110.0,
+          "y": 130.0
+        },
+        {
+          "x": 180.0,
+          "y": 130.0
+        },
+        {
+          "x": 180.0,
+          "y": 192.0
+        },
+        {
+          "x": 110.0,
+          "y": 192.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 145.0,
+        "y": 161.0
+      },
+      "boundingRectXZ": {
+        "minX": 110.0,
+        "minZ": 130.0,
+        "maxX": 180.0,
+        "maxZ": 192.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_DT-Parking",
+      "polygonXZ": [
+        {
+          "x": 110.0,
+          "y": 198.0
+        },
+        {
+          "x": 180.0,
+          "y": 198.0
+        },
+        {
+          "x": 180.0,
+          "y": 228.0
+        },
+        {
+          "x": 110.0,
+          "y": 228.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 145.0,
+        "y": 213.0
+      },
+      "boundingRectXZ": {
+        "minX": 110.0,
+        "minZ": 198.0,
+        "maxX": 180.0,
+        "maxZ": 228.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_CM-B1",
+      "polygonXZ": [
+        {
+          "x": 36.0,
+          "y": 20.0
+        },
+        {
+          "x": 118.0,
+          "y": 20.0
+        },
+        {
+          "x": 118.0,
+          "y": 80.0
+        },
+        {
+          "x": 36.0,
+          "y": 80.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 77.0,
+        "y": 50.0
+      },
+      "boundingRectXZ": {
+        "minX": 36.0,
+        "minZ": 20.0,
+        "maxX": 118.0,
+        "maxZ": 80.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_CM-Cafe",
+      "polygonXZ": [
+        {
+          "x": 126.0,
+          "y": 16.0
+        },
+        {
+          "x": 182.0,
+          "y": 16.0
+        },
+        {
+          "x": 182.0,
+          "y": 80.0
+        },
+        {
+          "x": 152.0,
+          "y": 80.0
+        },
+        {
+          "x": 152.0,
+          "y": 50.0
+        },
+        {
+          "x": 126.0,
+          "y": 50.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 158.173,
+        "y": 43.271
+      },
+      "boundingRectXZ": {
+        "minX": 126.0,
+        "minZ": 16.0,
+        "maxX": 182.0,
+        "maxZ": 80.0
+      },
+      "isConcave": true,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.278
+    },
+    {
+      "id": "fp_RS-A2",
+      "polygonXZ": [
+        {
+          "x": 218.0,
+          "y": 4.0
+        },
+        {
+          "x": 288.0,
+          "y": 4.0
+        },
+        {
+          "x": 288.0,
+          "y": 78.0
+        },
+        {
+          "x": 218.0,
+          "y": 78.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 253.0,
+        "y": 41.0
+      },
+      "boundingRectXZ": {
+        "minX": 218.0,
+        "minZ": 4.0,
+        "maxX": 288.0,
+        "maxZ": 78.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    },
+    {
+      "id": "fp_RS-A3",
+      "polygonXZ": [
+        {
+          "x": 218.0,
+          "y": 126.0
+        },
+        {
+          "x": 288.0,
+          "y": 126.0
+        },
+        {
+          "x": 288.0,
+          "y": 224.0
+        },
+        {
+          "x": 218.0,
+          "y": 224.0
+        }
+      ],
+      "centroidXZ": {
+        "x": 253.0,
+        "y": 175.0
+      },
+      "boundingRectXZ": {
+        "minX": 218.0,
+        "minZ": 126.0,
+        "maxX": 288.0,
+        "maxZ": 224.0
+      },
+      "isConcave": false,
+      "isPartyWall": false,
+      "obbToAreaRatio": 1.0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "DT-T2",
+      "parcelId": "pcl_DT-T2",
+      "category": 0,
+      "footprintId": "fp_DT-T2",
+      "primaryChunkKey": "chk_08_08",
+      "heightM": 110.0,
+      "podiumHeightM": 12.0,
+      "floors": 30,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_glass_tower_b",
+      "variantSeed": 1034,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 38.0,
+          "minZ": 130.0,
+          "maxX": 102.0,
+          "maxZ": 220.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "DT-O2",
+      "parcelId": "pcl_DT-O2",
+      "category": 1,
+      "footprintId": "fp_DT-O2",
+      "primaryChunkKey": "chk_08_08",
+      "heightM": 48.0,
+      "podiumHeightM": 6.0,
+      "floors": 12,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_office_modern_b",
+      "variantSeed": 1051,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 110.0,
+          "minZ": 130.0,
+          "maxX": 180.0,
+          "maxZ": 192.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "DT-Parking",
+      "parcelId": "pcl_DT-Parking",
+      "category": 10,
+      "footprintId": "fp_DT-Parking",
+      "primaryChunkKey": "chk_08_08",
+      "heightM": 12.0,
+      "podiumHeightM": 0.0,
+      "floors": 3,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_parking_deck",
+      "variantSeed": 1068,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 110.0,
+          "minZ": 198.0,
+          "maxX": 180.0,
+          "maxZ": 228.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "CM-B1",
+      "parcelId": "pcl_CM-B1",
+      "category": 1,
+      "footprintId": "fp_CM-B1",
+      "primaryChunkKey": "chk_08_08",
+      "heightM": 32.0,
+      "podiumHeightM": 6.0,
+      "floors": 8,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_commercial_hub",
+      "variantSeed": 1187,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 36.0,
+          "minZ": 20.0,
+          "maxX": 118.0,
+          "maxZ": 80.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "CM-Cafe",
+      "parcelId": "pcl_CM-Cafe",
+      "category": 6,
+      "footprintId": "fp_CM-Cafe",
+      "primaryChunkKey": "chk_08_08",
+      "heightM": 12.0,
+      "podiumHeightM": 0.0,
+      "floors": 2,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_cafe_terrace",
+      "variantSeed": 1204,
+      "collisionMode": 1,
+      "collisionBounds": [
+        {
+          "minX": 126.0,
+          "minZ": 16.0,
+          "maxX": 182.0,
+          "maxZ": 50.0
+        },
+        {
+          "minX": 152.0,
+          "minZ": 50.0,
+          "maxX": 182.0,
+          "maxZ": 80.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": true,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "RS-A2",
+      "parcelId": "pcl_RS-A2",
+      "category": 3,
+      "footprintId": "fp_RS-A2",
+      "primaryChunkKey": "chk_08_08",
+      "heightM": 20.0,
+      "podiumHeightM": 3.0,
+      "floors": 6,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_apt_b",
+      "variantSeed": 1272,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 218.0,
+          "minZ": 4.0,
+          "maxX": 288.0,
+          "maxZ": 78.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    },
+    {
+      "id": "RS-A3",
+      "parcelId": "pcl_RS-A3",
+      "category": 3,
+      "footprintId": "fp_RS-A3",
+      "primaryChunkKey": "chk_08_08",
+      "heightM": 28.0,
+      "podiumHeightM": 4.0,
+      "floors": 8,
+      "rotYDeg": 0.0,
+      "modularKitId": "kit_gulf_apt_a",
+      "variantSeed": 1289,
+      "collisionMode": 0,
+      "collisionBounds": [
+        {
+          "minX": 218.0,
+          "minZ": 126.0,
+          "maxX": 288.0,
+          "maxZ": 224.0
+        }
+      ],
+      "assetPivotOffsetXYZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "isEnterable": false,
+      "isMarineStructure": false,
+      "maxAllowedMaterials": 6
+    }
+  ],
+  "publicSpaces": [],
+  "parkingAreas": [],
+  "vegetation": [],
+  "streamPriority": 0,
+  "hlodProxyKeys": [
+    "hlod1_chk_08_08",
+    "hlod2_chk_08_08"
+  ]
+}
