@@ -74,10 +74,10 @@ namespace Novara.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 240f;
+            cam.farClipPlane = 950f;
             camGo.AddComponent<AudioListener>();
-            camGo.transform.position = new Vector3(-22f, 3.2f, 4.5f);
-            camGo.transform.LookAt(new Vector3(12f, 5f, 12f));
+            camGo.transform.position = new Vector3(-44.5f, 4.4f, 10.5f);
+            camGo.transform.LookAt(new Vector3(-28f, 3.5f, 90f));
 
             // Main Directional Light
             var sunGo = new GameObject("Directional Light");
@@ -94,27 +94,35 @@ namespace Novara.EditorTools
             var layout = new CityLayoutData();
             var sharedMatCache = new Dictionary<Material, Material>();
 
-            var roadGo = new GameObject("City_Roads");
-            roadGo.transform.SetParent(bootGo.transform, false);
-            var roadGen = roadGo.AddComponent<RoadGenerator>();
-            AssignRoadTextures(roadGen);
-            roadGen.Generate(layout);
-            EditorUtility.SetDirty(roadGen);
+            // Build validated 500x500m Novara City slice directly from Novara.CityCore JSONs
+            var sliceGo = new GameObject("City_Slice500m");
+            sliceGo.transform.SetParent(bootGo.transform, false);
+            var sliceBuilder = sliceGo.AddComponent<NovaraCitySliceBuilder>();
+            var manifestAsset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/NovaraCity/city_manifest.json");
+            var pedAsset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/NovaraCity/nav/pedestrian_paths.json");
+            var trafficAsset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/NovaraCity/nav/traffic_routes.json");
+            var chunkKeys = new[]
+            {
+                "chk_07_07", "chk_07_08", "chk_07_09",
+                "chk_08_07", "chk_08_08", "chk_08_09",
+                "chk_09_07", "chk_09_08", "chk_09_09"
+            };
+            var chunkAssets = new TextAsset[chunkKeys.Length];
+            for (int i = 0; i < chunkKeys.Length; i++)
+                chunkAssets[i] = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/NovaraCity/chunks/{chunkKeys[i]}.json");
 
-            var bldgGo = new GameObject("City_Buildings");
-            bldgGo.transform.SetParent(bootGo.transform, false);
-            var bldgGen = bldgGo.AddComponent<BuildingGenerator>();
-            bldgGen.SetPrefabEntries(LoadBuildingEntries());
-            bldgGen.Generate(layout, sharedMatCache);
-            EditorUtility.SetDirty(bldgGen);
-
-            var distGo = new GameObject("City_Districts");
-            distGo.transform.SetParent(bootGo.transform, false);
-            var distMgr = distGo.AddComponent<CityDistrictManager>();
-            AssignDistrictTextures(distMgr);
-            distMgr.SetPropEntries(LoadPropEntries());
-            distMgr.Generate(layout, sharedMatCache);
-            EditorUtility.SetDirty(distMgr);
+            sliceBuilder.SetJsonAssets(manifestAsset, chunkAssets, pedAsset, trafficAsset);
+            sliceBuilder.SetTextures(
+                FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "diff"),
+                FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "nor"),
+                FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff"),
+                FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "nor"),
+                FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "diff"),
+                FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff"),
+                FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "diff"));
+            sliceBuilder.SetPrefabs(LoadSliceKitEntries(), LoadPropEntries());
+            sliceBuilder.GenerateSlice500m(sharedMatCache);
+            EditorUtility.SetDirty(sliceBuilder);
 
             // Load actor prefabs with explicit logging and 3D sports-car fallback
             var playerPrefab = RequireModel("Assets/_Project/Models/Characters/player_ual1.glb");
@@ -125,9 +133,9 @@ namespace Novara.EditorTools
                 heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/sports-car-01.glb");
             }
 
-            // Pre-instantiate Player & Hero Vehicle directly inside the scene with converted URP/Lit materials
-            var playerCtrl = CreatePreBakedPlayer(layout, playerPrefab, animCtrl, sharedMatCache);
-            var heroVehicleCtrl = CreatePreBakedHeroVehicle(layout, heroCarPrefab, sharedMatCache);
+            // Pre-instantiate Player in Civic Plaza & Hero Vehicle inside dedicated Lay-by X[-38..-18], Z[88.5..91.5]
+            var playerCtrl = CreatePreBakedPlayerAt(sliceBuilder.PlayerSpawnWorld, sliceBuilder.PlayerSpawnYawDeg, playerPrefab, animCtrl, sharedMatCache);
+            var heroVehicleCtrl = CreatePreBakedHeroVehicleAt(sliceBuilder.HeroVehicleSpawnWorld, sliceBuilder.HeroVehicleYawDeg, heroCarPrefab, sharedMatCache);
 
             // Wire Traffic, Pedestrians, Audio via SerializedObject so arrays persist reliably in scene YAML
             var trafficGo = new GameObject("System_Traffic");
@@ -181,9 +189,7 @@ namespace Novara.EditorTools
             var so = new SerializedObject(bootstrap);
             so.FindProperty("config").objectReferenceValue = cfg;
             so.FindProperty("arabicFont").objectReferenceValue = arabicFont;
-            so.FindProperty("roadGenerator").objectReferenceValue = roadGen;
-            so.FindProperty("buildingGenerator").objectReferenceValue = bldgGen;
-            so.FindProperty("districtManager").objectReferenceValue = distMgr;
+            so.FindProperty("citySlice500m").objectReferenceValue = sliceBuilder;
             so.FindProperty("player").objectReferenceValue = playerCtrl;
             so.FindProperty("heroVehicle").objectReferenceValue = heroVehicleCtrl;
             so.FindProperty("mainCamera").objectReferenceValue = cam;
@@ -263,12 +269,16 @@ namespace Novara.EditorTools
 
         private static Novara.Player.PlayerController CreatePreBakedPlayer(
             CityLayoutData layout, GameObject playerPrefab, AnimatorController animCtrl, Dictionary<Material, Material> matCache)
+            => CreatePreBakedPlayerAt(new Vector3(layout.PlayerSpawn.X, layout.PlayerSpawn.Y, layout.PlayerSpawn.Z), layout.PlayerSpawnYawDeg, playerPrefab, animCtrl, matCache);
+
+        private static Novara.Player.PlayerController CreatePreBakedPlayerAt(
+            Vector3 worldPos, float yawDeg, GameObject playerPrefab, AnimatorController animCtrl, Dictionary<Material, Material> matCache)
         {
             var go = new GameObject("Player_Novara") { tag = "Player" };
             int pLayer = LayerMask.NameToLayer("Player");
             if (pLayer >= 0) go.layer = pLayer;
-            go.transform.position = new Vector3(layout.PlayerSpawn.X, layout.PlayerSpawn.Y, layout.PlayerSpawn.Z);
-            go.transform.rotation = Quaternion.Euler(0f, layout.PlayerSpawnYawDeg, 0f);
+            go.transform.position = worldPos;
+            go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
             var pc = go.AddComponent<Novara.Player.PlayerController>();
 
             if (playerPrefab != null)
@@ -291,12 +301,16 @@ namespace Novara.EditorTools
 
         private static Novara.Vehicles.VehicleController CreatePreBakedHeroVehicle(
             CityLayoutData layout, GameObject heroCarPrefab, Dictionary<Material, Material> matCache)
+            => CreatePreBakedHeroVehicleAt(new Vector3(layout.HeroVehicleSpawn.X, layout.HeroVehicleSpawn.Y, layout.HeroVehicleSpawn.Z), layout.HeroVehicleYawDeg, heroCarPrefab, matCache);
+
+        private static Novara.Vehicles.VehicleController CreatePreBakedHeroVehicleAt(
+            Vector3 worldPos, float yawDeg, GameObject heroCarPrefab, Dictionary<Material, Material> matCache)
         {
             var go = new GameObject("HeroVehicle_Roadster") { tag = "Vehicle" };
             int vLayer = LayerMask.NameToLayer("Vehicle");
             if (vLayer >= 0) go.layer = vLayer;
-            go.transform.position = new Vector3(layout.HeroVehicleSpawn.X, layout.HeroVehicleSpawn.Y, layout.HeroVehicleSpawn.Z);
-            go.transform.rotation = Quaternion.Euler(0f, layout.HeroVehicleYawDeg, 0f);
+            go.transform.position = worldPos;
+            go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
 
             var col = go.AddComponent<BoxCollider>();
             col.center = new Vector3(0f, 0.72f, 0f);
@@ -546,6 +560,39 @@ namespace Novara.EditorTools
                     return AssetDatabase.LoadAssetAtPath<Texture2D>(file.Replace('\\', '/'));
             }
             return null;
+        }
+
+        private static List<NovaraCitySliceBuilder.KitPrefabEntry> LoadSliceKitEntries()
+        {
+            // Deliberately prefer low-primitive sleek Dubai towers & clean facades (5-10 prims each instead of 25-35!)
+            var map = new (string kitId, string fn)[]
+            {
+                ("prefab_lm_novara_spire", "tower_supertall.glb"),
+                ("kit_glass_tower_a", "tower_marina_glass.glb"),
+                ("kit_glass_tower_b", "tower_twisting.glb"),
+                ("kit_glass_tower_c", "tower_crescent_dubai.glb"),
+                ("kit_office_modern_a", "tower_marina_glass.glb"),
+                ("kit_office_modern_b", "tower_crescent_dubai.glb"),
+                ("kit_hotel_luxury", "tower_twisting.glb"),
+                ("kit_retail_podium", "bldg_boulevard_row.glb"),
+                ("kit_retail_block_a", "bldg_pastel_coast.glb"),
+                ("kit_retail_block_b", "bldg_boulevard_row.glb"),
+                ("kit_commercial_hub", "bldg_glass_dome.glb"),
+                ("kit_mall_annex", "bldg_glass_dome.glb"),
+                ("kit_gulf_apt_a", "bldg_pastel_coast.glb"),
+                ("kit_gulf_apt_b", "bldg_boulevard_row.glb"),
+                ("kit_gulf_villa_a", "bldg_medina_house.glb"),
+                ("kit_gulf_villa_b", "bldg_medina_house.glb"),
+                ("kit_local_mosque", "bldg_glass_dome.glb")
+            };
+            var list = new List<NovaraCitySliceBuilder.KitPrefabEntry>();
+            foreach (var (kitId, fn) in map)
+            {
+                var go = RequireModel($"Assets/_Project/Models/Buildings/{fn}");
+                if (go != null)
+                    list.Add(new NovaraCitySliceBuilder.KitPrefabEntry { kitId = kitId, prefab = go });
+            }
+            return list;
         }
 
         private static List<BuildingGenerator.ArchetypePrefabEntry> LoadBuildingEntries()

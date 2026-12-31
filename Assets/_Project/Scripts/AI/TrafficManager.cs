@@ -24,26 +24,46 @@ namespace Novara.AI
             public WaypointLoopAgent Agent;
         }
 
+        private float _roadY = 0.02f;
+        private Vec2 _signalCenter = new Vec2(0f, 0f);
+        private bool _useSingleMainSignal;
+
         public void SetCarPrefabs(GameObject[] prefabs) => trafficCarPrefabs = prefabs;
 
-        public void Initialize(IReadOnlyList<Vector2> loopCenterline, int maxActive, Dictionary<Material, Material> materialCache = null)
+        public void Initialize(
+            IReadOnlyList<Vector2> loopCenterline,
+            int maxActive,
+            Dictionary<Material, Material> materialCache = null,
+            float roadSurfaceY = 0.02f,
+            bool alreadyLaneOffset = false,
+            Vector2? singleSignalPos = null)
         {
             ClearPool();
             _loopWaypoints.Clear();
+            _roadY = roadSurfaceY;
+            _useSingleMainSignal = singleSignalPos.HasValue;
+            if (singleSignalPos.HasValue)
+                _signalCenter = new Vec2(singleSignalPos.Value.x, singleSignalPos.Value.y);
             var sharedCache = materialCache ?? new Dictionary<Material, Material>();
 
             if (loopCenterline != null && loopCenterline.Count >= 4)
             {
-                // Offset right-hand outer lane by +2.25m
                 int n = loopCenterline.Count;
                 for (int i = 0; i < n; i++)
                 {
                     Vector2 p = loopCenterline[i];
-                    Vector2 next = loopCenterline[(i + 1) % n];
-                    Vector2 dir = (next - p).normalized;
-                    Vector2 right = new Vector2(dir.y, -dir.x);
-                    Vector2 lane = p + right * 2.2f;
-                    _loopWaypoints.Add(new Vec2(lane.x, lane.y));
+                    if (alreadyLaneOffset)
+                    {
+                        _loopWaypoints.Add(new Vec2(p.x, p.y));
+                    }
+                    else
+                    {
+                        Vector2 next = loopCenterline[(i + 1) % n];
+                        Vector2 dir = (next - p).normalized;
+                        Vector2 right = new Vector2(dir.y, -dir.x);
+                        Vector2 lane = p + right * 2.2f;
+                        _loopWaypoints.Add(new Vec2(lane.x, lane.y));
+                    }
                 }
             }
             else
@@ -69,7 +89,7 @@ namespace Novara.AI
                 if (trafficCarPrefabs != null && trafficCarPrefabs.Length > 0 && trafficCarPrefabs[i % trafficCarPrefabs.Length] != null)
                 {
                     go = Instantiate(trafficCarPrefabs[i % trafficCarPrefabs.Length], transform);
-                    AssetGroundingUtility.FitHeightAndGround(go, 1.55f, 0.02f);
+                    AssetGroundingUtility.FitHeightAndGround(go, 1.55f, _roadY);
                     AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, colors[i], 0f, true, sharedCache);
                 }
                 else
@@ -83,7 +103,7 @@ namespace Novara.AI
                 go.name = $"TrafficCar_{i}";
                 go.tag = "Traffic";
                 var agent = new WaypointLoopAgent(_loopWaypoints, i * step, 7.2f + (i % 2) * 1.4f);
-                go.transform.position = new Vector3(agent.Position.X, 0.02f, agent.Position.Y);
+                go.transform.position = new Vector3(agent.Position.X, _roadY, agent.Position.Y);
                 _pool.Add(new PooledCar { Go = go, Agent = agent });
             }
 
@@ -121,8 +141,12 @@ namespace Novara.AI
                 var car = _pool[i];
                 bool yield = false;
 
-                // Stop at central intersection stop lines when signal is Red/Yellow
-                if (TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, 50f), EastWestSignal, 7f)
+                if (_useSingleMainSignal)
+                {
+                    if (TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, _signalCenter, EastWestSignal, 16f))
+                        yield = true;
+                }
+                else if (TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, 50f), EastWestSignal, 7f)
                     || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(0f, -50f), EastWestSignal, 7f)
                     || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(54f, 0f), NorthSouthSignal, 7f)
                     || TrafficRules.ShouldStopAtSignal(car.Agent.Position, car.Agent.Forward, new Vec2(-54f, 0f), NorthSouthSignal, 7f))
@@ -145,7 +169,7 @@ namespace Novara.AI
                 }
 
                 car.Agent.Step(dt, yield);
-                car.Go.transform.position = new Vector3(car.Agent.Position.X, 0.02f, car.Agent.Position.Y);
+                car.Go.transform.position = new Vector3(car.Agent.Position.X, _roadY, car.Agent.Position.Y);
                 if (car.Agent.Forward.LengthSquared > 0.01f)
                 {
                     Vector3 fwd = new Vector3(car.Agent.Forward.X, 0f, car.Agent.Forward.Y);

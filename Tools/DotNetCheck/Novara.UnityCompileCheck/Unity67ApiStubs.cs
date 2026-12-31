@@ -238,6 +238,12 @@ namespace UnityEngine
     public class Collider : Component { public bool enabled { get; set; } = true; }
     public class BoxCollider : Collider { public Vector3 center { get; set; } public Vector3 size { get; set; } }
     public class MeshCollider : Collider { public Mesh sharedMesh { get; set; } public bool convex { get; set; } }
+    public class TextAsset : Object { public string text { get; set; } = ""; }
+    public static class JsonUtility
+    {
+        public static T FromJson<T>(string json) => default;
+        public static string ToJson(object obj) => "{}";
+    }
     public class CharacterController : Collider { public float height { get; set; } public float radius { get; set; } public Vector3 center { get; set; } public float stepOffset { get; set; } public float slopeLimit { get; set; } public bool isGrounded => true; public Vector3 velocity => Vector3.zero; public void Move(Vector3 v) { } }
     public class Rigidbody : Component { public float mass { get; set; } public float linearDamping { get; set; } public float angularDamping { get; set; } public Vector3 centerOfMass { get; set; } public Vector3 linearVelocity { get; set; } public RigidbodyInterpolation interpolation { get; set; } public void AddForceAtPosition(Vector3 f, Vector3 p) { } }
     public class WheelCollider : Collider { public float mass { get; set; } public float radius { get; set; } public float suspensionDistance { get; set; } public JointSpring suspensionSpring { get; set; } public WheelFrictionCurve forwardFriction { get; set; } public WheelFrictionCurve sidewaysFriction { get; set; } public float steerAngle { get; set; } public float motorTorque { get; set; } public float brakeTorque { get; set; } public bool GetGroundHit(out WheelHit h) { h = default; return true; } public void GetWorldPose(out Vector3 p, out Quaternion r) { p = Vector3.zero; r = Quaternion.identity; } }

@@ -19,6 +19,7 @@ namespace Novara.Core
         [SerializeField] private Font arabicFont;
 
         [Header("City Subsystems (auto-created if unassigned)")]
+        [SerializeField] private NovaraCitySliceBuilder citySlice500m;
         [SerializeField] private RoadGenerator roadGenerator;
         [SerializeField] private BuildingGenerator buildingGenerator;
         [SerializeField] private CityDistrictManager districtManager;
@@ -46,11 +47,13 @@ namespace Novara.Core
         private MobileHUD _hud;
         private CityLayoutData _layout;
         private bool _initialized;
+        private float _streamTick;
         private readonly List<string> _startupErrors = new List<string>();
 
         public CityLayoutData Layout => _layout;
         public PlayerController Player => player;
         public VehicleController HeroVehicle => heroVehicle;
+        public bool IsSlice500mActive => citySlice500m != null;
 
         private void Start()
         {
@@ -89,6 +92,16 @@ namespace Novara.Core
 
         private void Update()
         {
+            if (citySlice500m != null && mainCamera != null)
+            {
+                _streamTick -= Time.unscaledDeltaTime;
+                if (_streamTick <= 0f)
+                {
+                    _streamTick = 0.5f;
+                    citySlice500m.UpdateChunkStreaming(mainCamera.transform.position, 620f);
+                }
+            }
+
             if (_input == null || !_input.InteractPressed || player == null || heroVehicle == null)
                 return;
 
@@ -133,7 +146,7 @@ namespace Novara.Core
                 cGo.AddComponent<AudioListener>();
             }
             mainCamera.nearClipPlane = 0.2f;
-            mainCamera.farClipPlane = 240f;
+            mainCamera.farClipPlane = citySlice500m != null ? 950f : 240f;
 
             _footCam = mainCamera.GetComponent<ThirdPersonCameraController>() ?? mainCamera.gameObject.AddComponent<ThirdPersonCameraController>();
             _vehicleCam = mainCamera.GetComponent<VehicleCamera>() ?? mainCamera.gameObject.AddComponent<VehicleCamera>();
@@ -152,16 +165,26 @@ namespace Novara.Core
                 sunLight.shadows = LightShadows.Soft;
             }
 
-            if (roadGenerator == null) roadGenerator = GetOrAdd<RoadGenerator>("City_Roads");
-            if (buildingGenerator == null) buildingGenerator = GetOrAdd<BuildingGenerator>("City_Buildings");
-            if (districtManager == null) districtManager = GetOrAdd<CityDistrictManager>("City_Districts");
+            if (citySlice500m == null)
+                citySlice500m = GetComponentInChildren<NovaraCitySliceBuilder>();
 
-            // Generate city if not pre-baked by Editor script; otherwise convert any leftover GLB ShaderGraph mats to URP/Lit
-            if (roadGenerator.transform.childCount == 0) roadGenerator.Generate(_layout);
-            if (buildingGenerator.transform.childCount == 0) buildingGenerator.Generate(_layout, _materialCache);
-            else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(buildingGenerator.gameObject, null, Color.white, 0f, false, _materialCache);
-            if (districtManager.transform.childCount == 0) districtManager.Generate(_layout, _materialCache);
-            else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(districtManager.gameObject, null, Color.white, 0f, false, _materialCache);
+            if (citySlice500m != null)
+            {
+                if (citySlice500m.transform.childCount == 0)
+                    citySlice500m.GenerateSlice500m(_materialCache);
+            }
+            else
+            {
+                if (roadGenerator == null) roadGenerator = GetOrAdd<RoadGenerator>("City_Roads");
+                if (buildingGenerator == null) buildingGenerator = GetOrAdd<BuildingGenerator>("City_Buildings");
+                if (districtManager == null) districtManager = GetOrAdd<CityDistrictManager>("City_Districts");
+
+                if (roadGenerator.transform.childCount == 0) roadGenerator.Generate(_layout);
+                if (buildingGenerator.transform.childCount == 0) buildingGenerator.Generate(_layout, _materialCache);
+                else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(buildingGenerator.gameObject, null, Color.white, 0f, false, _materialCache);
+                if (districtManager.transform.childCount == 0) districtManager.Generate(_layout, _materialCache);
+                else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(districtManager.gameObject, null, Color.white, 0f, false, _materialCache);
+            }
 
             if (player == null) player = FindAnyObjectByType<PlayerController>() ?? SpawnPlayer();
             else AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(player.gameObject, null, Color.white, 0f, false, _materialCache);
@@ -193,28 +216,62 @@ namespace Novara.Core
             });
 
             QualityProfileSpec spec = LightingAndQualityProfiles.GetQualityProfile(startTier);
-            TryInit("Traffic", () => { if (_traffic != null && roadGenerator != null) _traffic.Initialize(roadGenerator.SampledLoopCenterline, spec.MaxTrafficCars, _materialCache); });
-            TryInit("Pedestrians", () => { if (_peds != null) _peds.Initialize(spec.MaxPedestrians, _materialCache); });
-
-            TryInit("Lighting", () =>
+            if (citySlice500m != null)
             {
-                if (_lighting != null && mainCamera != null)
+                TryInit("Traffic500m", () =>
                 {
-                    _lighting.Initialize(
-                        sunLight, mainCamera.transform,
-                        districtManager != null ? districtManager.StreetLampPositions : null,
-                        buildingGenerator != null ? buildingGenerator.NightWindowMaterials : null,
-                        districtManager != null ? districtManager.LampBulbMaterials : null,
-                        heroVehicle, config);
-                }
-            });
+                    if (_traffic != null)
+                        _traffic.Initialize(citySlice500m.TrafficLoopWaypoints, spec.MaxTrafficCars, _materialCache,
+                            roadSurfaceY: 2.52f, alreadyLaneOffset: true, singleSignalPos: new Vector2(18f, 100f));
+                });
+                TryInit("Pedestrians500m", () =>
+                {
+                    if (_peds != null)
+                    {
+                        Vec2[][] sliceRoutes =
+                        {
+                            new[] { new Vec2(-68f, 20f), new Vec2(-22f, 20f), new Vec2(-22f, 68f), new Vec2(-68f, 68f) },
+                            new[] { new Vec2(-90f, -5f), new Vec2(4f, -5f), new Vec2(4f, -2f), new Vec2(-90f, -2f) },
+                            new[] { new Vec2(332f, 134f), new Vec2(380f, 134f), new Vec2(380f, 210f), new Vec2(332f, 210f) }
+                        };
+                        _peds.Initialize(spec.MaxPedestrians, _materialCache, sidewalkSurfaceY: 2.65f, customRoutes: sliceRoutes);
+                    }
+                });
+                TryInit("Lighting500m", () =>
+                {
+                    if (_lighting != null && mainCamera != null)
+                        _lighting.Initialize(sunLight, mainCamera.transform,
+                            citySlice500m.StreetLampPositions,
+                            citySlice500m.NightWindowMaterials,
+                            citySlice500m.LampBulbMaterials,
+                            heroVehicle, config);
+                });
+            }
+            else
+            {
+                TryInit("Traffic", () => { if (_traffic != null && roadGenerator != null) _traffic.Initialize(roadGenerator.SampledLoopCenterline, spec.MaxTrafficCars, _materialCache); });
+                TryInit("Pedestrians", () => { if (_peds != null) _peds.Initialize(spec.MaxPedestrians, _materialCache); });
+                TryInit("Lighting", () =>
+                {
+                    if (_lighting != null && mainCamera != null)
+                        _lighting.Initialize(
+                            sunLight, mainCamera.transform,
+                            districtManager != null ? districtManager.StreetLampPositions : null,
+                            buildingGenerator != null ? buildingGenerator.NightWindowMaterials : null,
+                            districtManager != null ? districtManager.LampBulbMaterials : null,
+                            heroVehicle, config);
+                });
+            }
 
             TryInit("Quality", () => { if (_quality != null) _quality.Initialize(_lighting, _traffic, _peds, startTier); });
             TryInit("PerfMonitor", () => { if (_perf != null) _perf.Initialize(_lighting, _traffic, _peds); });
 
             string errorSummary = _startupErrors.Count > 0 ? string.Join("\n", _startupErrors) : null;
             if (_hud != null)
+            {
+                _hud.ConfigureMinimapMode(citySlice500m != null);
                 _hud.Initialize(_input, player, heroVehicle, _vehicleCam, _lighting, _quality, _perf, arabicFont, errorSummary);
+            }
         }
 
         private PlayerController SpawnPlayer()

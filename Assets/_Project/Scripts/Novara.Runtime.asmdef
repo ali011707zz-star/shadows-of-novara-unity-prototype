@@ -3,6 +3,7 @@
     "rootNamespace": "Novara",
     "references": [
         "Novara.Simulation",
+        "Novara.CityCore",
         "Unity.InputSystem",
         "Unity.Cinemachine",
         "Unity.Splines",

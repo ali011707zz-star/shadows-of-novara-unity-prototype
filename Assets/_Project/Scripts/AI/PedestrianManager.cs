@@ -21,15 +21,18 @@ namespace Novara.AI
             public WaypointLoopAgent Agent;
         }
 
+        private float _sidewalkY = 0.15f;
+
         public void SetPedestrianPrefabs(GameObject[] prefabs) => pedestrianPrefabs = prefabs;
 
-        public void Initialize(int maxActive, Dictionary<Material, Material> materialCache = null)
+        public void Initialize(int maxActive, Dictionary<Material, Material> materialCache = null,
+            float sidewalkSurfaceY = 0.15f, Vec2[][] customRoutes = null)
         {
             ClearPool();
+            _sidewalkY = sidewalkSurfaceY;
             var sharedCache = materialCache ?? new Dictionary<Material, Material>();
 
-            // 3 curated walkable sidewalk routes (Public Plaza, Business Street, Residential)
-            Vec2[][] routes =
+            Vec2[][] routes = customRoutes ?? new[]
             {
                 new[] { new Vec2(-36f, 14f), new Vec2(-13f, 14f), new Vec2(-13f, 32f), new Vec2(-36f, 32f) },
                 new[] { new Vec2(12f, -8.5f), new Vec2(44f, -8.5f), new Vec2(44f, -11.5f), new Vec2(12f, -11.5f) },
@@ -44,7 +47,7 @@ namespace Novara.AI
                 if (pedestrianPrefabs != null && pedestrianPrefabs.Length > 0 && pedestrianPrefabs[i % pedestrianPrefabs.Length] != null)
                 {
                     go = Instantiate(pedestrianPrefabs[i % pedestrianPrefabs.Length], transform);
-                    AssetGroundingUtility.FitHeightAndGround(go, 1.72f, 0.15f);
+                    AssetGroundingUtility.FitHeightAndGround(go, 1.72f, _sidewalkY);
                     AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, Color.white, 0f, true, sharedCache);
                 }
                 else
@@ -58,7 +61,7 @@ namespace Novara.AI
 
                 var anim = go.GetComponentInChildren<Animator>();
                 var agent = new WaypointLoopAgent(route, i % route.Length, 1.25f + (i % 3) * 0.22f);
-                go.transform.position = new Vector3(agent.Position.X, 0.15f, agent.Position.Y);
+                go.transform.position = new Vector3(agent.Position.X, _sidewalkY, agent.Position.Y);
                 _pool.Add(new PooledPed { Go = go, Anim = anim, Agent = agent });
             }
 
@@ -93,7 +96,7 @@ namespace Novara.AI
             {
                 var p = _pool[i];
                 p.Agent.Step(dt, false);
-                p.Go.transform.position = new Vector3(p.Agent.Position.X, 0.15f, p.Agent.Position.Y);
+                p.Go.transform.position = new Vector3(p.Agent.Position.X, _sidewalkY, p.Agent.Position.Y);
                 if (p.Agent.Forward.LengthSquared > 0.01f)
                 {
                     Vector3 fwd = new Vector3(p.Agent.Forward.X, 0f, p.Agent.Forward.Y);

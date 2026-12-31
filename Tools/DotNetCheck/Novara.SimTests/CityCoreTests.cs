@@ -4,6 +4,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Novara.CityCore.Generation;
 using Novara.CityData;
 using Novara.CityValidator;
 
@@ -277,6 +278,68 @@ namespace Novara.SimTests
                         }
                 assert(CityValidatorRunner.ValidateAll(manifest, c, pedPaths).HasRule("L2-BLDG-01"), "NEG-14: Building overlapping road corridor caught (L2-BLDG-01)");
             }
+
+            // --- CityRoadMeshBuilder 500x500m Slice Geometry Verification ---
+            Console.WriteLine("--- CityRoadMeshBuilder 500x500m Mesh Tests ---");
+            CitySliceMeshBundle bundle = CityRoadMeshBuilder.Build(manifest, chunks);
+            assert(bundle.Asphalt.TriangleCount >= 120, $"Slice Asphalt tris >= 120 (got {bundle.Asphalt.TriangleCount})");
+            assert(bundle.Sidewalks.TriangleCount > 100, $"Slice Sidewalks tris > 100 (got {bundle.Sidewalks.TriangleCount})");
+            assert(bundle.Medians.TriangleCount > 60, $"Slice Medians + Roundabout island tris > 60 (got {bundle.Medians.TriangleCount})");
+            assert(bundle.CyclePath.TriangleCount > 20, $"Slice CyclePath tris > 20 (got {bundle.CyclePath.TriangleCount})");
+            assert(bundle.SouqPaving.TriangleCount > 0, $"Slice SouqPaving tris > 0 (got {bundle.SouqPaving.TriangleCount})");
+            assert(bundle.Markings.TriangleCount > 150, $"Slice Markings tris > 150 (got {bundle.Markings.TriangleCount})");
+            assert(bundle.DistantSkyline.TriangleCount > 200, $"Slice HLOD3 DistantSkyline tris > 200 (got {bundle.DistantSkyline.TriangleCount})");
+            assert(bundle.Asphalt.HasValidUpwardNormals(0.95f), "Slice Asphalt normals strictly +Y");
+            assert(bundle.Sidewalks.HasValidUpwardNormals(0.95f), "Slice Sidewalk top normals strictly +Y");
+            assert(bundle.Medians.HasValidUpwardNormals(0.90f), "Slice Median & Roundabout island top normals strictly +Y");
+            assert(bundle.CyclePath.HasValidUpwardNormals(0.95f), "Slice CyclePath top normals strictly +Y");
+            assert(bundle.Markings.HasValidUpwardNormals(0.95f), "Slice Markings normals strictly +Y");
+            assert(bundle.TrafficLoopWaypoints.Count >= 16, $"Traffic 500m loop waypoints >= 16 (got {bundle.TrafficLoopWaypoints.Count})");
+            assert(bundle.StreetLampPositions.Count >= 16, $"Street lamp anchors >= 16 (got {bundle.StreetLampPositions.Count})");
+
+            // Critical regression test matching Screenshot 2 bug:
+            // NO sidewalk vertex may lie strictly inside ANY Roundabout asphalt ring, FourWay/TJunction pad, or Hero Car Lay-by!
+            bool noSidewalkInRoad = true;
+            for (int i = 0; i < bundle.Sidewalks.Vertices.Count; i++)
+            {
+                Vec3Dto v = bundle.Sidewalks.Vertices[i];
+                // Inside Hero Car Lay-by X(-37.8..-18.2), Z(88.7..91.3)?
+                if (v.x > -37.8f && v.x < -18.2f && v.z > 88.7f && v.z < 91.3f)
+                {
+                    Console.WriteLine($"    SIDEWALK IN LAY-BY: ({v.x:F2},{v.z:F2})");
+                    noSidewalkInRoad = false;
+                }
+                // Inside Roundabout (200,100) r < 15.8?
+                float dr = (float)Math.Sqrt((v.x - 200f) * (v.x - 200f) + (v.z - 100f) * (v.z - 100f));
+                if (dr < 15.8f)
+                {
+                    Console.WriteLine($"    SIDEWALK IN ROUNDABOUT: ({v.x:F2},{v.z:F2}) r={dr:F2}");
+                    noSidewalkInRoad = false;
+                }
+                // Strictly inside FourWay/TJunction core carriage box?
+                foreach (var inter in manifest.intersections)
+                {
+                    if (inter.type != (int)IntersectionType.FourWay && inter.type != (int)IntersectionType.TJunction) continue;
+                    float dx = Math.Abs(v.x - inter.centerXYZ.x);
+                    float dz = Math.Abs(v.z - inter.centerXYZ.z);
+                    if (dx < inter.outerRadiusM - 0.25f && dz < inter.outerRadiusM - 0.25f)
+                    {
+                        Console.WriteLine($"    SIDEWALK IN INTERSECTION {inter.id}: ({v.x:F2},{v.z:F2})");
+                        noSidewalkInRoad = false;
+                    }
+                }
+            }
+            assert(noSidewalkInRoad, "Zero sidewalk/curb vertices cut across ANY intersection, roundabout, or Hero Car Lay-by");
+
+            // Check HLOD3 skyline surrounds slice horizontally (not empty slab in N/E/S)
+            float sMinX = float.MaxValue, sMaxX = float.MinValue, sMaxZ = float.MinValue;
+            foreach (var v in bundle.DistantSkyline.Vertices)
+            {
+                if (v.x < sMinX) sMinX = v.x;
+                if (v.x > sMaxX) sMaxX = v.x;
+                if (v.z > sMaxZ) sMaxZ = v.z;
+            }
+            assert(sMinX < -200f && sMaxX > 500f && sMaxZ > 500f, $"HLOD3 skyline frames slice (X[{sMinX:F0}..{sMaxX:F0}], maxZ={sMaxZ:F0})");
         }
     }
 }
