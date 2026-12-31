@@ -85,4 +85,4 @@
 ---
 
 ## 5. توصية فنية صغيرة قبل اختبار `5e5cc92` (دون تعديل الآن)
-عندما تبدأ دورة التطوير التالية بعد اعتمادك: نوصي بإضافة قراءة `FrameTimingManager.CaptureFrameTimings` إلى `PerformanceMonitor.cs` لفصل **`CPU Frame Time`** عن **`GPU Frame Time`** (وإبراز **`RAM MB`** بوضوح أكبر) حتى لا يبقى أي عمود ناقصًا في تقارير الأداء القادمة!
+عندما تبدأ دورة التطوير التالية بعد اعتمادك: نوصي بإبراز **`RAM MB`** بوضوح داخل `PerformanceMonitor.cs` واستخدام **`FrameTimingManager` في جلسة تشخيص منفصلة فقط** (لأنه يخفض الأداء أثناء التسجيل وقد يُبلّغ `GPU Time > Frame Time` على معالجات TBDR مثل `Mali-G57 MC2` — انظر التفاصيل والطرق الحرارية البديلة في [`09_ANDROID_PERFORMANCE_PLAN.md`](09_ANDROID_PERFORMANCE_PLAN.md)).

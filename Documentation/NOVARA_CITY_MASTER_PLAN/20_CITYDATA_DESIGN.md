@@ -1,181 +1,82 @@
-# 20 — التصميم التفصيلي لنظام `Novara.CityData`
+# 20 — التصميم التفصيلي الموحّد لنظام `Novara.CityData` (الإصدار المراجع `v1.1`)
 
-> **حالة التصميم:** وثيقة تصميم هندسي **للمراجعة والاعتماد — لا يوجد أي كود C# مكتوب بعد**.  
-> **النطاق:** تغطّي نواة البيانات الموحدة التي سيتغذى منها مستقبلًا المولّد المرئي، الفيزياء، الذكاء الاصطناعي، البث (`Streaming`)، والخريطة المصغّرة.
-
----
-
-## 1. موقع `Novara.CityData` في بنية المشروع (التكامل مع الموجود)
-
-كشف فحص المستودع وجود `Assets/_Project/Scripts/Simulation/Novara.Simulation.asmdef` مضبوطًا على **`"noEngineReferences": true`** (مع `Vec2`, `Vec3`, `RectXZ` في `GeoTypes.cs` والملف القديم `CityLayoutData.cs`).
-
-**القرار الموصى به (قرار معلّق `P-03`):**
-- إنشاء Assembly شقيق نقي: **`Novara.CityCore.asmdef`** (`rootNamespace: "Novara.CityData"` و`Novara.CityValidator`، مع **`noEngineReferences: true`** ومرجع واحد فقط إلى `Novara.Simulation`).
-- **الفائدة:**
-  1. **قابل للاختبار فورًا بـ`.NET 10`** داخل `Tools/DotNetCheck/` على Linux CI خلال `< 2s` **دون الحاجة إلى Unity Editor أو رخصة!**
-  2. **لا يُزعزع** `CityLayoutData.cs` الحالي الخاص بشريحة `150×150 م` (يمكن الاحتفاظ بالقديم حتى تجتاز `500×500 م` جميع بوابات القبول).
-  3. **فصل صارم** بين «البيانات الصافية وقواعد التحقق» وبين «Mesh/Collider/URP/GameObject» داخل `Novara.Runtime` و`Novara.Editor`.
+> **حالة التصميم:** تصميم هندسي فقط — **لا يوجد كود C# مكتوب بعد**.  
+> **النطاق:** مصدر البيانات الوحيد (`Single Source of Truth`) لجميع الأنظمة، مع فصل صارم بين **البيانات الهندسية الثابتة (Baked Static)** و**البيانات الديناميكية وقت التشغيل (Runtime State)**.
 
 ---
 
-## 2. مخطط العلاقات الكامل (`Entity Relationship Diagram`)
+## 1. موقع `CityData` ونظام الإحداثيات الموحّد
+
+- **التكامل مع المشروع:** يُوصى بإنشاء Assembly نقي **`Novara.CityCore.asmdef`** (`noEngineReferences: true`، مرجعه `Novara.Simulation` — قرار معلّق `P-03`) حتى يُجمَّع ويُختبَر في `.NET 10` داخل `Tools/DotNetCheck/` دون الحاجة إلى Unity Editor.
+- **مواصفات نظام الإحداثيات (`Coordinate Conventions`):**
+  - **`World Origin (0, 0, 0)`:** قلب الساحة المدنية المركزية عند منسوب سطح البحر `Y = 0.0` (الأرض الفعلية فوق الساحة `Y = +2.50 m`).
+  - **المحاور (Unity Left-Handed, Y-Up):** `+X` = شرق، `-X` = غرب (البحر)، `+Z` = شمال، `-Z` = جنوب، `+Y` = ارتفاع.
+  - **الوحدات:** `1.00 Unity Unit = 1.00 meter` (دقة التقريب على حدود الـChunks = `0.001 m`).
+  - **إحداثيات الـChunks:** `gridOrigin = (-2048, -2048)`, `chunkSize = 256.0 m`, `gridCount = 16` (`cx, cz ∈ [0, 15]`, معادلة: `floor((worldCoord + 2048) / 256)`).
+  - **تحويل الجغرافيا إلى Unity (`Geographic-to-Unity Conversion`):** مدينة **NOVARA** أصلية بالكامل وليست مقتبسة من خريطة حقيقية؛ ولأغراض المقارنة الخارجية فقط يُحتفظ بواجهة محوّل نظري (`Local Tangential Equirectangular`: `x = (lon - lon0) * 111320 * cos(lat0)`, `z = (lat - lat0) * 110574`) **خارج نطاق وقت التشغيل تمامًا**.
+  - **اتفاقية الدوران (`Rotation Convention`):** دوران حول محور `+Y` باتجاه عقارب الساعة بالدرجات (`0° = +Z شمال`, `90° = +X شرق`, `180° = -Z جنوب`, `270° = -X غرب`)؛ يُخزَّن في البيانات كـ`float rotYDeg` أو `Quat(x, y, z, w)` مسلسَلين بقيم صريحة.
+
+---
+
+## 2. مخطط العلاقات الشامل (Static vs Runtime Separation)
 
 ```mermaid
-erDiagram
-    CITY_MANIFEST ||--|| WORLD_COORDINATES : defines
-    CITY_MANIFEST ||--o{ DISTRICT : partitions
-    CITY_MANIFEST ||--o{ LANDMARK : places
-    CITY_MANIFEST ||--o{ CITY_CHUNK : indexes
-    CITY_MANIFEST ||--o{ INTERSECTION : hosts
-    CITY_MANIFEST ||--o{ ROAD_SEGMENT : hosts
-
-    DISTRICT ||--o{ PARCEL : contains
-    DISTRICT ||--o{ PUBLIC_SPACE : contains
-    INTERSECTION ||--o{ ROAD_SEGMENT : connects
-    ROAD_SEGMENT }o--o{ CITY_CHUNK : clipped_into
-    PARCEL ||--o| BUILDING : builds
-    PARCEL ||--o| PUBLIC_SPACE : designates
-    CITY_CHUNK ||--o{ CHUNK_REF : aggregates
+flowchart TD
+    subgraph STATIC["ملفات ثابتة مُولّدة مسبقًا (Baked JSON — لا تتغيّر أثناء اللعب)"]
+        M["city_manifest.json (World, Districts, WaterBodies, Landmarks, ChunkIndex)"]
+        C["chunks/chk_XX_ZZ.json (Roads, Intersections, Roundabouts, Parcels, Buildings, PublicSpaces, Parking, Vegetation)"]
+        N["nav/traffic_routes.json & pedestrian_paths.json (ملفات توجيه منفصلة!)"]
+    end
+    subgraph RUNTIME["حالة وقت التشغيل (Runtime State — الذاكرة فقط أو SaveSystem)"]
+        R1["TrafficSpawner / Car positions & Signal phases"]
+        R2["Pedestrian agents / Active LOD / Loaded Chunks"]
+        R3["Dynamic props / Player vehicle / TimeOfDay"]
+    end
+    M --> C --> N
+    C --> R2
+    N --> R1
 ```
 
----
-
-## 3. تصميم الكيانات التسعة المطلوبة (الحقول والأنواع والعقود)
-
-> **قاعدة الدقة:** جميع الإحداثيات **`float`/`double` بالمتر** (`1 unit = 1.0 m`) وتُقرَّب نقاط حدود الـChunks إلى `0.001 m` لمنع فجوات التقريب العشري. **جميع المعرّفات (`id`) فريدة وحتمية (`deterministic snake_case`)** — ممنوع استخدام `GUID` عشوائي أو `GetInstanceID()`.
-
-### 1) `WorldCoordinates`
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `schemaVersion` | `string` (`SemVer`) | مثال `"1.0.0"` — يمنع تحميل بيانات قديمة بلا ترحيل |
-| `unit` | `string` | ثابت `"meters"` |
-| `handedness` | `string` | ثابت `"unity_left_handed_y_up"` (`+Z` شمال، `+X` شرق، `+Y` أعلى) |
-| `playableMinXZ` / `playableMaxXZ` | `Vec2` | `(-2000, -2000)` و`(+2000, +2000)` → `4000 × 4000 م` |
-| `gridOriginXZ` | `Vec2` | `(-2048, -2048)` (هامش أمان `48 م` حول العالم) |
-| `chunkSizeMeters` | `float` | `256.0f` |
-| `chunkGridCount` | `int` | `16` (`16×16 = 256` Chunk تغطي `4096×4096 م`) |
-| `seaLevelY` | `float` | `0.0f` |
-| `coastalElevationY` | `float` | `+2.0f` إلى `+2.5f` |
-| **الدوال الرياضية الموحّدة** | `Contract` | `WorldToChunk(x, z) = (floor((x - gridOriginX)/256), floor((z - gridOriginZ)/256))`؛ `IsInsidePlayable(x, z)`؛ `ChunkBounds(cx, cz)` |
-
-### 2) `Districts` (`DistrictRecord`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `id` | `string` | مثل `"A_Downtown"`, `"B_Residential"`, `"C_Commercial"`, `"D1_Port"`, `"D2_Industrial"`, `"E_Waterfront"`, `"F_OldTown"`, `"BUF_WestOldTown"`, `"EXP_*"` |
-| `displayNameAr` / `displayNameEn` | `string` | الاسم العربي والإنجليزي للواجهة والخريطة |
-| `kind` | `enum` | `Downtown, Residential, Commercial, Industrial, Port, Waterfront, OldTown, Sea, Buffer, ExpansionReserve` |
-| `boundsPolygonXZ` | `List<Vec2>` | مضلّع مغلق (`CCW`) — مستطيل أو منحني للساحل؛ **لا يُفترض أن كل حي مستطيل فقط** |
-| `boundingRectXZ` | `RectXZ` | AABB محسوب آليًا لتسريع الاستعلام المكاني |
-| `targetElevationY` | `float` | منسوب الأرض المرجعي للحي |
-| `heightRangeM` | `Vec2` (`min, max`) | نطاق الارتفاعات المسموحة (`Downtown: 60..220`, `Residential: 7..32` إلخ) |
-| `maxFar` / `minOpenSpaceRatio` | `float` | الكثافة القصوى ونسبة الفراغ المفتوح الإلزامية |
-| `profileId` | `string` | رابط منطقي إلى `DistrictConfigSO` (باليت، عائلات مباني، كثافة مرور/مشاة) |
-
-### 3) `RoadNetwork` (`RoadSegmentRecord` + `RoadProfileSpec`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `id` | `string` | مثل `"rd_grand_blvd_e1"` |
-| `roadClass` | `enum` | `Highway, Primary, Secondary, Local, Service, Pedestrian, Cycle` |
-| `fromIntersectionId` / `toIntersectionId` | `string` | مرجعان إلزاميان لعقدتي طرفَي الطريق |
-| `centerlineControlPoints` | `List<Vec3>` | نقاط التحكم للـSpline/Polyline (المستقيم ≥ 2 نقطة، المنحنى ≥ 3) |
-| `lanesForward` / `lanesBackward` | `int` | `0..3` لكل اتجاه (`Pedestrian`: `0/0`) |
-| `laneWidthM` | `float` | مثال `3.50` (`Primary/Highway`), `3.25` (`Secondary`), `3.00` (`Local`) |
-| `medianWidthM` | `float` | `0.0..3.0` |
-| `shoulderLeftM` / `shoulderRightM` | `float` | `2.0` للـ`Highway`، `0.0` لبقية الفئات |
-| `sidewalkLeftM` / `sidewalkRightM` | `float` | `4.0` (`Primary`)، `3.5` (`Secondary`)، `2.5` (`Local`)، `0.0` (`Highway`) |
-| `hasCyclePath` / `cycleSide` / `cycleWidthM` | `bool/enum/float` | مسار دراجات `2.5 م` (`North/South/East/West/None`) |
-| `curbHeightM` | `float` | `0.15f` قياسي |
-| `speedLimitKmh` | `int` | `100 / 70 / 50 / 35 / 20–30 / 5 / 25` |
-| `markingsPresetId` | `string` | مثال `"primary_double_yellow_zebra"` |
-| `streetLightSpacingM` | `float` | `28 / 22 / 20 / 0` |
-| `arcLengthStartM` | `float` | طول القوس العالمي من بداية المحور — **يضمن اتصال UVs عبر حدود `256 م`!** |
-| `derivedRightOfWayWidthM` | `float` | محسوب حتميًا = الأسفلت + الجزيرة + الأكتاف + الأرصفة + مسار الدراجات |
-| `chunkKeys` | `List<ChunkCoord>` | جميع الـChunks التي يعبرها هذا الطريق (مشتق هندسيًا وليس بالمنتصف فقط!) |
-
-### 4) `Intersections` (`IntersectionRecord`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `id` | `string` | مثل `"int_civic_roundabout"`, `"int_dt_4way"` |
-| `centerXYZ` | `Vec3` | الموضع العالمي |
-| `type` | `enum` | `DeadEnd, TwoWayCurveJoin, T_Junction, FourWay, MultiLeg, Roundabout, PedestrianCrossing` |
-| `connectedRoadIds` | `List<string>` | قائمة الطرق المتصلة مرتّبة زاويًا (`0..360°`) |
-| `outerRadiusM` | `float` | `16.0` للدوار القياسي، أو نصف قطر ركن الرصيف (`Fillet`) |
-| `innerIslandRadiusM` | `float` | `7.5` للدوار (`0` للتقاطع العادي) |
-| `controlType` | `enum` | `None, Yield, StopSign, TrafficLight, RoundaboutPriority` |
-| `crosswalkEdgeIds` | `List<string>` | الأذرع التي تحمل معبر مشاة `Zebra` ومنحدر بردورة |
-| `clearanceEnvelopeM` | `float` | المنطقة المحرَّمة على الأعمدة/المباني/حواجز الرصيف |
-
-### 5) `Parcels` (`ParcelRecord`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `id` | `string` | مثل `"prc_8_8_dt_t2"` |
-| `districtId` | `string` | الحي الذي تقع داخله الأرض |
-| `blockId` | `string` | المربع العمراني المحصور بالطرق |
-| `footprintPolygonXZ` | `List<Vec2>` | مضلّع بسيط مغلق (غير متقاطع ذاتيًا، قد يكون مقعّرًا `L/U`) |
-| `role` | `enum` | `Building, Plaza, Park, ParkingLot, ServiceAlley, GreenBuffer, CoastalPromenade, LandmarkPlot` |
-| `frontageRoadId` | `string` | الطريق الرئيسي الذي تطلّ عليه الواجهة/المدخل |
-| `setbackMeters` | `float` | ارتداد المبنى عن حد الرصيف (`≥ 0.0`) |
-| `entryPointsXZ` | `List<Vec2>` | مواقع الأبواب/مداخل السيارات — تُستخدم لفحص عدم إغلاق المداخل! |
-
-### 6) `Buildings` (`BuildingRecord`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `id` | `string` | مثل `"bldg_dt_t2"` |
-| `parcelId` | `string` | الأرض الحاضنة (`1:1` إلزامي) |
-| `category` | `enum` | الفئات الـ12 (`Skyscraper, Office, ResidentialTower, Apartment, Villa, ShopRow, Restaurant, Hotel, Warehouse, Industrial, Public, Landmark`) |
-| `footprintPolygonXZ` | `List<Vec2>` | بصمة الجدران السفلية الحقيقية (محتواة داخل `Parcel`!) |
-| `heightM` / `podiumHeightM` | `float` | الارتفاع الكلي وارتفاع القاعدة الأرضية |
-| `floors` | `int` | عدد الطوابق |
-| `rotationDegY` | `float` | زاوية التوجيه |
-| `modularKitId` / `variantSeed` | `string/int` | معرّف العائلة + بذرة حتمية لمنع التكرار |
-| `collisionMode` | `enum` | `SingleBox, CompoundBoxes, ExtrudedConvexParts` *(يُحظر `OBB` شامل للمضلعات المقعرة!)* |
-| `collisionBounds` | `List<RectXZ>` | مستطيلات التصادم الفعلية الدقيقة على الأرض (مستخرجة لتعمل خارج Unity في `CityValidator`!) |
-| `maxAllowedMaterials` | `int` | ميزانية اختيارية (مثلًا `≤ 6` للوحدات العادية) |
-| `isEnterable` | `bool` | `false` افتراضيًا في المرحلة الأولى |
-
-### 7) `Landmarks` (`LandmarkRecord`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `id` | `string` | مثل `"lm_novara_spire"` |
-| `displayNameAr` / `displayNameEn` | `string` | اسم المعلم |
-| `districtId` / `parcelId` | `string` | الحي والبقعة الحاضنة |
-| `anchorXYZ` | `Vec3` | **المركز الهندسي الموحّد للمعلم** *(انظر القرار المعلّق `P-01` حول `Novara Spire`: `(+40,+290)` مقابل `(+69,+298)`!)* |
-| `footprintPolygonXZ` | `List<Vec2>` | البصمة الحقيقية |
-| `heightM` | `float` | الارتفاع (مثال `260.0` لـ`Novara Spire`) |
-| `prefabKey` | `string` | المفتاح المنطقي للـHero Asset (غير مرتبط بمسار قرص ثابت) |
-| `isVisibleInHlod` | `bool` | `true` لجميع المعالم التسعة لحفظ الأفق |
-
-### 8) `PublicSpaces` (`PublicSpaceRecord`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `id` | `string` | مثل `"ps_civic_fountain_plaza"` |
-| `districtId` / `parcelId` | `string` | مرجع الحي والبقعة |
-| `spaceType` | `enum` | `Plaza, Park, PocketPark, ParkingLot, ArcadeTerrace, CoastalPromenade, GreenBuffer, SouqAlley` |
-| `polygonXZ` | `List<Vec2>` | الحدود |
-| `surfaceElevationY` | `float` | `+0.15` فوق سطح الطريق المجاور (مستوٍ مع الرصيف!) |
-| `minWalkwayClearanceM` | `float` | **`≥ 2.2 м`** (إلزامي لحماية مسار اللاعب والكاميرا!) |
-| `anchorPoints` | `List<AnchorRecord>` | `Spawn_Player`, `Spawn_HeroVehicle`, `Fountain_Center`, `BusStop`, إلخ |
-| `propSlots` | `List<PropSlotRecord>` | مواضع النخيل والمقاعد والإنارة والأحواض (`type, pos, rotY, scale`) |
-
-### 9) `CityChunks` (`CityChunkRecord`)
-| الحقل | النوع | الوصف والقيد |
-|---|---|---|
-| `cx` / `cz` | `int` | `0..15` |
-| `chunkKey` | `string` | `"chk_08_08"` |
-| `boundsXZ` | `RectXZ` | `256 × 256 م` بدقة |
-| `districtIds` | `List<string>` | الأحياء التي تمسّ هذا الـChunk |
-| `clippedRoadSlices` | `List<RoadSliceRef>` | مرجع الطريق + معامل القص `[tStart, tEnd]` أو `clipPolygon` + نقاط الحدود المشتركة |
-| `intersectionIds` / `parcelIds` / `buildingIds` / `landmarkIds` / `publicSpaceIds` | `List<string>` | مراجع العناصر المنتمية للـChunk (تجنّب تكرار الكائن كاملًا إلا إذا عَبر الحدود) |
-| `streamPriority` | `enum` | `HeroCore, Primary, Secondary, DistantSea, ExpansionEmpty` |
-| `hlodProxyKey` | `string` | مفتاح مجسم الأفق البعيد |
-| `estimatedMemoryKb` / `dataHashSha256` | `int/string` | للتحقق من النزاهة والتفريغ ومنع التكرار |
+> **لماذا فصلنا `TrafficRoutes` و`PedestrianPaths` عن الهندسة الثابتة؟** لمنع تضخّم ملفات الـChunks (`chk_XX_ZZ.json`) ولإتاحة تحديث قواعد السير أو سرعات الـAI دون إعادة خبز/تقطيع مباني وطرق المدينة!
 
 ---
 
-## 4. استراتيجية التسلسل (Serialization) والإصدارات
-- **صيغة الملفات:** JSON `UTF-8` منسّق حتميًا (`invariant culture`, `3` منازل عشرية للإحداثيات، ترتيب قوائم ثابت بـ`id`).
-- **التقسيم إلى ملفات:**
-  - `city_manifest.json`: البيانات الكلية (`WorldCoordinates`, `Districts`, `Landmarks`, جدول `256` chunk indices).
-  - `chunks/chk_XX_ZZ.json`: بيانات كل Chunk مستقلة لتسهيل البث والتعديل الجزئي دون تحميل `4×4 كم` دفعة واحدة!
-- **ترحيل الإصدارات:** حقل `schemaVersion` في رأس كل ملف؛ أي اختلاف في الرقم الرئيسي (`Major`) يوقف التحميل برسالة واضحة بدل استيراد صامت خاطئ.
-- **ملاحظة عزل `UnityEngine`:** لا يعتمد `Novara.CityData` على `ScriptableObject` مباشرةً في طبقة القراءة الخام؛ يمكن لاحقًا إضافة `CityDataAssetAdapter` رفيع في `Novara.Editor` لتوليد `ScriptableObjects` أو `Prefabs` منه.
+## 3. الكيانات السبعة عشر المطلوبة (`17 Domain Entities`)
+
+| # | الكيان | الحقول المفتاحية الأساسية | علاقته / قيده |
+|---|---|---|---|
+| 1 | **`Districts`** | `id, nameAr, nameEn, kind, boundsPolygonXZ, boundingRectXZ, elevationY, heightRangeM, maxFar, minOpenSpaceRatio, profileId` | مضلّعات غير متداخلة تغطي `16.0000 km²` |
+| 2 | **`RoadNetwork`** | `schemaVersion, globalProfiles[] (12 cross-section presets), roadSegmentIds[], intersectionIds[], roundaboutIds[]` | الحاوية العليا لشبكة الطرق |
+| 3 | **`RoadSegments`** | `id, roadClass, profileId, fromNodeId, toNodeId, controlPoints[], lanesFwd/Bwd, laneWidth, median, shoulders, parking, cycleWidth/Side, sidewalks, buffers, curbHeight, derivedROW, arcLengthStartM, chunkKeys[]` | تطابق صارم لمعادلة `ROW` في `04` |
+| 4 | **`Intersections`** | `id, centerXYZ, type, connectedRoadIds[], outerRadiusM, controlType, crosswalkEdgeIds[], clearanceEnvelopeM` | ترتيب الأذرع `0..360°`، خلوّ من العوائق |
+| 5 | **`Roundabouts`** | `id, intersectionId, centerXYZ, outerRadiusM (≥12), innerIslandRadiusM (≥4), ringWidthM (≥7), apronWidthM (1.5), entryRoadIds[]` | نوع متخصص مرتبط بـ`Intersection` |
+| 6 | **`Parcels`** | `id, districtId, blockId, polygonXZ, role, frontageRoadId, setbackM, entryPointsXZ[]` | غير متداخلة داخل حدود الحي |
+| 7 | **`Buildings`** | `id, parcelId, category (12), footprintId, heightM, podiumHeightM, floors, rotYDeg, modularKitId, variantSeed, collisionMode, collisionBounds[], placementPivotOffsetXYZ, isEnterable` | علاقة `1:1` مع `BuildingFootprints` |
+| 8 | **`BuildingFootprints`** | `id, polygonXZ (CCW), centroidXZ, boundingRectXZ, isConcave, isPartyWall, obbToAreaRatio` | مصدر **المركز الهندسي (`Footprint Centroid`)** الموحّد! |
+| 9 | **`Landmarks`** | `id, nameAr, nameEn, districtId, parcelId, footprintId, footprintCentroidXZ, groundY, assetPivotOffsetXYZ, rotYDeg, heightM, prefabKey, hlod3SilhouetteKey` | `PlacementPivot = Centroid - RotateY(Offset * Scale, rotY)` |
+| 10 | **`PublicSpaces`** | `id, districtId, parcelId, spaceType, polygonXZ, surfaceElevationY, minWalkwayClearanceM (≥2.2), anchorPoints[]` | يضم الساحات والحدائق والأزقة |
+| 11 | **`Waterfront`** | `id, coastlinePolylineXZ (22 pts), seawallSetbackM (12.0), promenadePolygonXZ, coastalDistrictIds[], marineStructureIds[]` | يفصل الساحل والشاطئ عن اليابسة القابلة للبناء |
+| 12 | **`WaterBodies`** | `id, kind (OpenSea/MarinaBasin/PortBasin/Fountain), polygonXZ, waterSurfaceY (0.0 للبحر), bedDepthM, isPlayable, isNavigableBoat` | يمنع البناء داخل الماء (`isMarineStructure == false`) |
+| 13 | **`Vegetation`** | `id, districtId, species (DatePalm/Elm/Oak/Shrub), posXYZ, rotYDeg, scale, instancingGroupId, chunkKey` | مُجمَّعة للـ`GPU Instancing` (لا كائنات ثقيلة فردية!) |
+| 14 | **`CityChunks`** | `cx, cz, chunkKey, boundsXZ, primaryDistrictIds[], clippedRoadSlices[], entityRefs[], streamPriority, hlodProxyKeys[0..3], dataHashSha256` | مالك وحيد (`primaryChunkKey`) لكل مبنى/معلم |
+| 15 | **`ParkingAreas`** | `id, kind (SurfaceLot/Garage/OnStreetStrip/LayBy), polygonXZ, stallCount, stallSizeXZ (2.5×5.0 or 3.0×12.0), accessRoadId, dropCurbEdges[], anchorSpawnTag` | يضم جيب **`Hero Car Lay-by (-28, 2.50, +90)`** |
+| 16 | **`PedestrianPaths`** | `id, chunkKey, nodes[], edges[] (widthM ≥ 2.2, surfaceType, hasCrosswalk, rampSlope)` | **ملف مستقل** (`nav/pedestrian_paths.json`) |
+| 17 | **`TrafficRoutes`** | `id, roadSegmentId, laneIndex, direction, waypoints[], speedLimitKmh, nextRouteIds[], stopAtIntersectionId` | **ملف مستقل** (`nav/traffic_routes.json`) |
+
+---
+
+## 4. حسم قرار الـ`Serialization` في Unity 6.7 LTS + `IL2CPP` + Android
+
+| الخيار | المزايا | العيوب / المخاطر على `Unity 6.7 + IL2CPP` | القرار |
+|---|---|---|---|
+| **`UnityEngine.JsonUtility`** | مدمج مجاني (صفر تبعيات!)، سريع جدًا بـC++ الأصلي، آمن `IL2CPP` بنسبة 100% | لا يدعم `Dictionary` ولا `Read-only Properties { get; }` ولا قوائم الجذر (`top-level arrays`) ولا التعددية الشكلية؛ يحتاج `UnityEngine` | **✅ معتمد لوقت التشغيل داخل Unity** *(بعد تغليف الجذر في كائن `CityManifestDto`)* |
+| **`System.Text.Json`** | سريع وحديث في `.NET 10` (CI) | **غير مضمَّن افتراضيًا في بيئة `.NET Standard 2.1` داخل Unity 6.7 Mono/IL2CPP** دون استيراد DLLs خارجية ومشاكل Reflection AOT! | **✅ معتمد في `Tools/DotNetCheck` CI فقط** (مع ضبط `IncludeFields = true` لقراءة نفس الـDTO تمامًا!) |
+| **`Newtonsoft.Json`** (`com.unity.nuget.newtonsoft-json`) | يدعم `Dictionary` والخصائص و`Enums` النصية بمرونة | إضافة حزمة خارجية + أبطأ وأعلى `GC Alloc` من `JsonUtility` + يحتاج حذر `link.xml` مع `Managed Stripping` | احتياطي (`Fallback`) فقط إذا احتجنا لاحقًا `Dictionary` مرن |
+| **`Binary` (`BinaryWriter`/Flat)** | أصغر حجم وأسرع قراءة في `4×4 كم` | صعب المراجعة البشرية في Git Diff وتحتاج مولّد Schema | **مؤجّل إلى المرحلة 11** *(Cache ثنائي مُولَّد من JSON إذا تجاوز التحليل `15 ms` في Profiling!)* |
+
+### كيف تتعامل الـDTOs مع الأنواع الخاصة (صفر مكتبات خارجية!)
+- **`Vector2` / `Vector3` / `Quaternion`:** تُخزَّن داخل **`Novara.CityData`** كحقول عامة صريحة `[Serializable]` (`Vec2Dto { x, y }`, `Vec3Dto { x, y, z }`, `QuatDto { x, y, z, w }`)، ثم يُضاف محوّل رفيع جدًا في `Novara.Runtime` يحوّلها إلى `UnityEngine.Vector2/3/Quaternion`.
+- **`Polygon`:** `public Vec2Dto[] vertices;` (بصيغة مصفوفة مسطّحة سهلة القراءة في `JsonUtility` و`System.Text.Json`).
+- **`Enums`:** تُسلسَل كـ**`int` صريح بثوابت موثّقة** (أو `string` متطابق في نسخة التحرير البشرية عبر محوّل `Enum.TryParse`) لضمان توافق `JsonUtility` + `IL2CPP`.
+- **`Nested objects`:** كل الكائنات غير دورية (`DAG` — استخدام `id` نصي للمراجع بدل المراجع الدائرية!).
+- **`Read-only properties`:** **الـDTO يحتوي حقولًا عامة فقط (بلا `{ get; }`)**، ثم يُبنى منه `Domain Model` غير قابل للتغيير (`Read-only`) بعد القراءة داخل الذاكرة!

@@ -1,6 +1,6 @@
 # المخطط الرئيسي الشامل لمدينة NOVARA CITY — Unity 6.7 LTS
 
-> **الحالة:** اكتملت **مرحلة التحقق ما قبل التنفيذ (A + B + C)** — **مُثبّتة على فرع التخطيط وبانتظار مراجعتك واعتمادك قبل بدء كتابة نواة `CityData` / `CityValidator`.**  
+> **الحالة:** اكتملت **المراجعة الهندسية الثانية والتصحيحات النهائية (`24–27`)** — **مُتحقّق منها رياضيًا وبانتظار اعتمادك النهائي قبل كتابة أي كود `CityData` / `CityValidator`.**  
 > **المسار:** `Documentation/NOVARA_CITY_MASTER_PLAN/` (خارج مجلد `Assets/` فلا يؤثر على حجم الـAPK إطلاقًا).
 
 ---
@@ -13,40 +13,46 @@
 4. **الهندسة والأداء والنموذج الأولي:** [`08_CITY_TECHNICAL_ARCHITECTURE.md`](08_CITY_TECHNICAL_ARCHITECTURE.md) → [`09_ANDROID_PERFORMANCE_PLAN.md`](09_ANDROID_PERFORMANCE_PLAN.md) → [`10_VERTICAL_SLICE_500M.md`](10_VERTICAL_SLICE_500M.md)
 5. **البحث والتكديس والتراخيص:** [`14_OPEN_SOURCE_RESEARCH.md`](14_OPEN_SOURCE_RESEARCH.md) → [`15_RECOMMENDED_TECH_STACK.md`](15_RECOMMENDED_TECH_STACK.md) → [`16_ASSET_CANDIDATES.md`](16_ASSET_CANDIDATES.md) → [`13_ASSET_LICENSE_REGISTER.md`](13_ASSET_LICENSE_REGISTER.md)
 6. **خارطة التنفيذ والمخاطر:** [`11_PRODUCTION_ROADMAP.md`](11_PRODUCTION_ROADMAP.md) → [`12_RISKS_AND_DECISIONS.md`](12_RISKS_AND_DECISIONS.md)
-7. **وثائق الاعتماد والتحقق ما قبل التنفيذ (A + B + C):** [`18_APPROVAL_DECISION_LOG.md`](18_APPROVAL_DECISION_LOG.md) → [`19_BASELINE_PROJECT_AND_BUILD_REPORT.md`](19_BASELINE_PROJECT_AND_BUILD_REPORT.md) → [`20_CITYDATA_DESIGN.md`](20_CITYDATA_DESIGN.md) → [`21_CITYVALIDATOR_TEST_DESIGN.md`](21_CITYVALIDATOR_TEST_DESIGN.md) → [`22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md`](22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md) → [`23_PRE_IMPLEMENTATION_PLAN.md`](23_PRE_IMPLEMENTATION_PLAN.md)
+7. **وثائق التحقق ما قبل التنفيذ (A–C):** [`18_APPROVAL_DECISION_LOG.md`](18_APPROVAL_DECISION_LOG.md) → [`19_BASELINE_PROJECT_AND_BUILD_REPORT.md`](19_BASELINE_PROJECT_AND_BUILD_REPORT.md) → [`20_CITYDATA_DESIGN.md`](20_CITYDATA_DESIGN.md) → [`21_CITYVALIDATOR_TEST_DESIGN.md`](21_CITYVALIDATOR_TEST_DESIGN.md) → [`22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md`](22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md) → [`23_PRE_IMPLEMENTATION_PLAN.md`](23_PRE_IMPLEMENTATION_PLAN.md)
+8. **التصحيحات الهندسية والاعتماد النهائي:** [`24_ENGINEERING_CORRECTIONS_REPORT.md`](24_ENGINEERING_CORRECTIONS_REPORT.md) → [`25_FINAL_GEOMETRY_VALIDATION.md`](25_FINAL_GEOMETRY_VALIDATION.md) → [`26_FINAL_TECHNICAL_DECISIONS.md`](26_FINAL_TECHNICAL_DECISIONS.md) → [`27_PRE_IMPLEMENTATION_ACCEPTANCE.md`](27_PRE_IMPLEMENTATION_ACCEPTANCE.md)
 
 ---
 
-## فهرس الوثائق الكامل (25 وثيقة + خريطتان SVG)
+## فهرس الوثائق الكامل (29 وثيقة + خريطتان SVG + أداة تحقق Python)
 
 | # | الملف | الملخص |
 |---|---|---|
 | `00` | [`00_MASTER_PLAN_OVERVIEW.md`](00_MASTER_PLAN_OVERVIEW.md) | النظرة العامة التنفيذية، الحقائق المرجعية، نطاق التخطيط |
 | `01` | [`01_CITY_IDENTITY.md`](01_CITY_IDENTITY.md) | الهوية الخليجية الساحلية المستقلة، التوجه الفني، اختيار الغرب للبحر |
-| `02` | [`02_WORLD_MASTERPLAN.md`](02_WORLD_MASTERPLAN.md) | عالم `4×4 كم` (`16.0000 km²` صفر تداخل)، شبكة `16×16` × `256 م`، المحاور، الحدائق |
-| `03` | [`03_DISTRICT_DESIGN.md`](03_DISTRICT_DESIGN.md) | بطاقات التخطيط (12 حقلًا لكل حي): `Downtown`, `Residential`, `Commercial`, `Industrial & Port`, `Waterfront`, `Old Town` |
-| `04` | [`04_ROAD_NETWORK.md`](04_ROAD_NETWORK.md) | الفئات السبع للطرق بالمتر، التقاطعات والدوارات، الطبقات الرأسية، `Road Schema` |
-| `05` | [`05_ARCHITECTURE_SYSTEM.md`](05_ARCHITECTURE_SYSTEM.md) | `Modular Building Kit` (11 وحدة × 12 فئة)، المعالم التسعة (`Novara Spire 260m` إلخ) |
+| `02` | [`02_WORLD_MASTERPLAN.md`](02_WORLD_MASTERPLAN.md) | عالم `4×4 كم` (`16.0000 km²`) + مضلعات الساحل والمياه + تصحيح طريق الكورنيش |
+| `03` | [`03_DISTRICT_DESIGN.md`](03_DISTRICT_DESIGN.md) | بطاقات التخطيط (12 حقلًا لكل حي): الأحياء الستة (`Spire = +69, +298`) |
+| `04` | [`04_ROAD_NETWORK.md`](04_ROAD_NETWORK.md) | `12` مقطعًا عرضيًا دقيقًا للفئات السبع تحقق معادلة `ROW` دون حساب مزدوج |
+| `05` | [`05_ARCHITECTURE_SYSTEM.md`](05_ARCHITECTURE_SYSTEM.md) | `Modular Kit` + نظام `Pivot` من 5 مفاهيم + المعالم التسعة (`Footprint Centroid`) |
 | `06` | [`06_PUBLIC_SPACES.md`](06_PUBLIC_SPACES.md) | الأثاث الحضري، النخيل، قواعد منع الفراغات الميتة، توزيع الفراغات لكل حي |
-| `07` | [`07_GAMEPLAY_SPACES.md`](07_GAMEPLAY_SPACES.md) | الاستكشاف مشيًا وبالسيارة، المداخل، منع الحواجز الخفية، خطوط الرؤية |
-| `08` | [`08_CITY_TECHNICAL_ARCHITECTURE.md`](08_CITY_TECHNICAL_ARCHITECTURE.md) | معمارية Unity `6000.7` (بلا كود C#)، `CityData`، هيكل المجلدات، مصفوفة سير العمل بدون PC |
-| `09` | [`09_ANDROID_PERFORMANCE_PLAN.md`](09_ANDROID_PERFORMANCE_PLAN.md) | مستويات الجودة الثلاثة، الفصل الصارم بين الميزانية المقترحة والقياس الحقيقي (`30 FPS` على `96d0890`) |
-| `10` | [`10_VERTICAL_SLICE_500M.md`](10_VERTICAL_SLICE_500M.md) | نموذج `500×500 م` المترابط (`DT 36% + CM 24% + RS 40%` + ساحة + دوار + تقاطع) وبوابات القبول |
-| `11` | [`11_PRODUCTION_ROADMAP.md`](11_PRODUCTION_ROADMAP.md) | 12 مرحلة إنتاج متسلسلة بمعايير نجاح وموانع انتقال (دون مدد زمنية تخمينية) |
-| `12` | [`12_RISKS_AND_DECISIONS.md`](12_RISKS_AND_DECISIONS.md) | سجل المخاطر (`R-01..R-09`)، الافتراضات، القرارات الهندسية، وقائمة الموافقات المطلوبة |
+| `07` | [`07_GAMEPLAY_SPACES.md`](07_GAMEPLAY_SPACES.md) | الاستكشاف مشيًا وبالسيارة + جيب **`Hero Car Lay-by (-28, 2.50, +90)`** الآمن |
+| `08` | [`08_CITY_TECHNICAL_ARCHITECTURE.md`](08_CITY_TECHNICAL_ARCHITECTURE.md) | معمارية Unity `6000.7` (بلا كود C#)، `CityData`، هيكل المجلدات، مصفوفة سير العمل |
+| `09` | [`09_ANDROID_PERFORMANCE_PLAN.md`](09_ANDROID_PERFORMANCE_PLAN.md) | 4 تصنيفات صارمة + **`HLOD 0–3`** + تحذيرات `FrameTimingManager / Energy API` + `15/30m` |
+| `10` | [`10_VERTICAL_SLICE_500M.md`](10_VERTICAL_SLICE_500M.md) | نموذج `500×500 م` المحدّث (`Primary-C 28m`, `Hero Car Lay-by`, `Spire +69,+298`) |
+| `11` | [`11_PRODUCTION_ROADMAP.md`](11_PRODUCTION_ROADMAP.md) | 12 مرحلة إنتاج متسلسلة بمعايير نجاح وموانع انتقال |
+| `12` | [`12_RISKS_AND_DECISIONS.md`](12_RISKS_AND_DECISIONS.md) | سجل المخاطر (`R-01..R-09`) والافتراضات والقرارات |
 | `13` | [`13_ASSET_LICENSE_REGISTER.md`](13_ASSET_LICENSE_REGISTER.md) | جرد أصول `v0.1.0`، سياسة `ODbL 1.0`، وقالب تسجيل أي أصل مستقبلي |
 | `14` | [`14_OPEN_SOURCE_RESEARCH.md`](14_OPEN_SOURCE_RESEARCH.md) | تقييم `15` مستودعًا حقيقيًا (7 معايير /70، فئات `A/B/C/D`) وتوثيق الفجوات بصراحة |
-| `15` | [`15_RECOMMENDED_TECH_STACK.md`](15_RECOMMENDED_TECH_STACK.md) | التكديس التقني الموصى به (البناء مقابل إعادة الاستخدام) وما رفضنا إضافته |
+| `15` | [`15_RECOMMENDED_TECH_STACK.md`](15_RECOMMENDED_TECH_STACK.md) | التكديس التقني الموصى به (البناء مقابل إعادة الاستخدام) |
 | `16` | [`16_ASSET_CANDIDATES.md`](16_ASSET_CANDIDATES.md) | المصادر المجانية المسموحة تجاريًا مع روابطها وملاحظات `CGTrader/Sketchfab` |
-| `17` | [`17_VISUAL_REFERENCE_GUIDE.md`](17_VISUAL_REFERENCE_GUIDE.md) | المراجع الخليجية (مشيرب، البلد، الكورنيش)، الألوان `HEX`، الخامات، الإضاءة `12/18:30/22:30` |
-| **`18`** | [`18_APPROVAL_DECISION_LOG.md`](18_APPROVAL_DECISION_LOG.md) | **المرحلة A:** سجل القرارات المعتمدة (`D-01..D-09`) والمعلّقة (`P-01..P-07`) وتدقيق إحداثيات SVG ↔ Unity |
-| **`19`** | [`19_BASELINE_PROJECT_AND_BUILD_REPORT.md`](19_BASELINE_PROJECT_AND_BUILD_REPORT.md) | **المرحلة B:** حالة المشروع `5e5cc92`، `6000.7.0f1`، تقرير بناء APK، وتقرير الأداء الصادق (`96d0890` مقابل `5e5cc92`) |
-| **`20`** | [`20_CITYDATA_DESIGN.md`](20_CITYDATA_DESIGN.md) | **المرحلة C:** التصميم التفصيلي لـ`Novara.CityData` (الكيانات التسعة، ERD، Serialization، عزل `noEngineReferences`) |
-| **`21`** | [`21_CITYVALIDATOR_TEST_DESIGN.md`](21_CITYVALIDATOR_TEST_DESIGN.md) | **المرحلة C:** تصميم اختبارات `Novara.CityValidator` (المجموعات الـ8 + الاختبارات العكسية) |
-| **`22`** | [`22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md`](22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md) | **المرحلة C:** جدول اعتماد المكتبات الثلاث في **Sandbox منفصل** (أولوية الطرق قبل الماء) |
-| **`23`** | [`23_PRE_IMPLEMENTATION_PLAN.md`](23_PRE_IMPLEMENTATION_PLAN.md) | **المرحلة C:** خطة التنفيذ الأولية القابلة للمراجعة لنواة `CityData` و`CityValidator` فقط |
-| `maps` | [`maps/novara_masterplan_4km.svg`](maps/novara_masterplan_4km.svg) | خريطة العالم `4×4 كم` الهندسية الدقيقة |
-| `maps` | [`maps/novara_vertical_slice_500m.svg`](maps/novara_vertical_slice_500m.svg) | خريطة الشريحة العمودية `500×500 م` التفصيلية |
+| `17` | [`17_VISUAL_REFERENCE_GUIDE.md`](17_VISUAL_REFERENCE_GUIDE.md) | المراجع الخليجية، الألوان `HEX`، الخامات، الإضاءة `12/18:30/22:30` |
+| `18` | [`18_APPROVAL_DECISION_LOG.md`](18_APPROVAL_DECISION_LOG.md) | سجل القرارات المعتمدة والمعلّقة وسجل التغييرات (`Change Log`) |
+| `19` | [`19_BASELINE_PROJECT_AND_BUILD_REPORT.md`](19_BASELINE_PROJECT_AND_BUILD_REPORT.md) | حالة المشروع `5e5cc92`، `6000.7.0f1`، تقرير APK، وتقرير الأداء الصادق |
+| `20` | [`20_CITYDATA_DESIGN.md`](20_CITYDATA_DESIGN.md) | التصميم الموحد لـ`Novara.CityData` (`17` كيانًا + فصل الثابت/الديناميكي + حسم `Serialization`) |
+| `21` | [`21_CITYVALIDATOR_TEST_DESIGN.md`](21_CITYVALIDATOR_TEST_DESIGN.md) | تحقق 3 مستويات (`Data`, `Geometry`, و`UnitySceneColliderAudit` المستقل!) |
+| `22` | [`22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md`](22_EXTERNAL_LIBRARIES_SANDBOX_PLAN.md) | تدقيق المكتبات الثلاث بـ10 حقول وفصل Unity عن Android/IL2CPP |
+| `23` | [`23_PRE_IMPLEMENTATION_PLAN.md`](23_PRE_IMPLEMENTATION_PLAN.md) | خطة التنفيذ الأولية المعزولة لنواة `CityData` و`CityValidator` فقط |
+| **`24`** | [`24_ENGINEERING_CORRECTIONS_REPORT.md`](24_ENGINEERING_CORRECTIONS_REPORT.md) | **تقرير التصحيحات الهندسية `C-01..C-08` ومراجعة CI `.github/workflows/`** |
+| **`25`** | [`25_FINAL_GEOMETRY_VALIDATION.md`](25_FINAL_GEOMETRY_VALIDATION.md) | **نتائج التحقق الهندسي للخرائط والطرق والمعالم والساحل** |
+| **`26`** | [`26_FINAL_TECHNICAL_DECISIONS.md`](26_FINAL_TECHNICAL_DECISIONS.md) | **ملخص القرارات التقنية النهائية والتبعيات والقيود** |
+| **`27`** | [`27_PRE_IMPLEMENTATION_ACCEPTANCE.md`](27_PRE_IMPLEMENTATION_ACCEPTANCE.md) | **قائمة قبول معايير النجاح الإثني عشر (`PASS / PARTIAL`)** |
+| `tools` | [`tools/validate_masterplan.py`](tools/validate_masterplan.py) | أداة التحقق المستقلة (Python stdlib) للروابط وXML والهندسة والخرائط SVG |
+| `maps` | [`maps/novara_masterplan_4km.svg`](maps/novara_masterplan_4km.svg) | خريطة العالم `4×4 كم` الهندسية المصححة |
+| `maps` | [`maps/novara_vertical_slice_500m.svg`](maps/novara_vertical_slice_500m.svg) | خريطة الشريحة العمودية `500×500 م` المصححة |
 
 ---
 

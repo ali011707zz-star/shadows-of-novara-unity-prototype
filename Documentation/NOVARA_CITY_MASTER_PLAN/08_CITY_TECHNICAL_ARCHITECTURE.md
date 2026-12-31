@@ -112,7 +112,7 @@ shadows_of_novara_unity_prototype/
   "schemaVersion": "1.0.0",
   "world": { "sizeMeters": 4000, "chunkSizeMeters": 256, "gridCount": 16, "originOffset": -2048 },
   "districts": [{ "id": "A_Downtown", "bounds": [-600, 200, 100, 1200], "configRef": "District_Downtown" }],
-  "landmarks": [{ "id": "lm_novara_spire", "pos": [40, 2.5, 290], "rotY": 0, "height": 260, "prefabKey": "Landmark_NovaraSpire" }],
+  "landmarks": [{ "id": "lm_novara_spire", "footprintCentroid": [69.0, 298.0], "groundY": 2.5, "assetPivotOffset": [0, 0, 0], "rotY": 0, "height": 260, "prefabKey": "Landmark_NovaraSpire" }],
   "chunks": [
     {
       "cx": 8, "cz": 8,
