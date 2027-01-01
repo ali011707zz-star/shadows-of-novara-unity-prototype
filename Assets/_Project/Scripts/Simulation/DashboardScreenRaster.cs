@@ -71,7 +71,7 @@ namespace Novara.Simulation
             FillRect(px, width, height, 0, 0, width - 1, height - 1, 9, 13, 20, 255);
 
             MapUvRectToPixels(uMin, uMax, vMin, vMax, width, height, out int x0, out int y0, out int x1, out int y1);
-            if (x1 - x0 < 24 || y1 - y0 < 14)
+            if (x1 - x0 < 24 || y1 - y0 < 12)
             {
                 x0 = 0; y0 = 0; x1 = width - 1; y1 = height - 1;
             }
@@ -85,23 +85,52 @@ namespace Novara.Simulation
 
             int speed = Math.Clamp(speedKmh, 0, 999);
             string speedText = speed.ToString();
-            int digitScale = ChooseScale(speedText, rectW, rectH, 0.52f, 0.72f);
-            int unitScale = Math.Max(1, digitScale / 2);
-            int gearScale = Math.Max(1, digitScale);
-
-            int speedW = TextWidth(speedText, digitScale);
-            int unitW = TextWidth("KM/H", unitScale);
-            int speedTop = y1 - margin;
-            int speedLeft = x0 + Math.Max(margin, (rectW - Math.Max(speedW, unitW)) / 2);
-            DrawText(px, width, height, speedText, speedLeft, speedTop, digitScale, 242, 247, 255, 255);
-
-            int unitTop = speedTop - (GlyphHeight * digitScale) - margin;
-            DrawText(px, width, height, "KM/H", speedLeft, unitTop, unitScale, 127, 180, 255, 255);
-
+            string unitText = "KM/H";
             string gearText = GearText(gear, reverse);
-            int gearLeft = x1 - margin - TextWidth(gearText, gearScale);
-            int gearTop = speedTop;
-            DrawText(px, width, height, gearText, gearLeft, gearTop, gearScale, 255, 190, 90, 255);
+
+            // Glyphs are drawn with square cells; the texture is sized to the physical panel in
+            // VehicleDashboardDisplay, so the window's pixels are square and the digits keep their shape.
+            int scaleY = Math.Max(1, (int)MathF.Round(rectH * 0.58f / GlyphHeight));
+            int scaleX = scaleY;
+            int unitScaleY = Math.Max(1, scaleY / 2);
+            int unitScaleX = unitScaleY;
+            int gap = Math.Max(2, scaleX * 2);
+
+            for (int guard = 0; guard < 24; guard++)
+            {
+                int total = TextWidth(speedText, scaleX) + gap + TextWidth(unitText, unitScaleX) + gap
+                    + TextWidth(gearText, scaleX);
+                if (total <= rectW - margin * 2) break;
+                if (scaleY > 1)
+                {
+                    scaleY--;
+                    scaleX = scaleY;
+                    unitScaleY = Math.Max(1, scaleY / 2);
+                    unitScaleX = unitScaleY;
+                    gap = Math.Max(2, scaleX * 2);
+                }
+                else if (scaleX > 1)
+                {
+                    scaleX--;
+                    gap = Math.Max(1, scaleX);
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            int speedW = TextWidth(speedText, scaleX);
+            int unitW = TextWidth(unitText, unitScaleX);
+            int gearW = TextWidth(gearText, scaleX);
+            int totalW = speedW + gap + unitW + gap + gearW;
+            int left = x0 + Math.Max(margin, (rectW - totalW) / 2);
+            int speedTop = y0 + (rectH + GlyphHeight * scaleY) / 2;
+            int unitTop = y0 + (rectH + GlyphHeight * unitScaleY) / 2;
+
+            DrawText(px, width, height, speedText, left, speedTop, scaleX, scaleY, 242, 247, 255, 255);
+            DrawText(px, width, height, unitText, left + speedW + gap, unitTop, unitScaleX, unitScaleY, 127, 180, 255, 255);
+            DrawText(px, width, height, gearText, left + speedW + gap + unitW + gap, speedTop, scaleX, scaleY, 255, 190, 90, 255);
 
             return px;
         }
@@ -113,34 +142,26 @@ namespace Novara.Simulation
             return gear.ToString();
         }
 
-        public static int TextWidth(string text, int scale)
+        public static int TextWidth(string text, int scaleX)
         {
-            if (string.IsNullOrEmpty(text) || scale < 1) return 0;
-            return text.Length * (GlyphWidth + 1) * scale - scale;
-        }
-
-        private static int ChooseScale(string text, int rectW, int rectH, float heightFraction, float widthFraction)
-        {
-            int byHeight = (int)(rectH * heightFraction / GlyphHeight);
-            int byWidth = (int)(rectW * widthFraction / Math.Max(1, text.Length * (GlyphWidth + 1)));
-            int scale = Math.Min(byHeight, byWidth);
-            return Math.Max(1, scale);
+            if (string.IsNullOrEmpty(text) || scaleX < 1) return 0;
+            return text.Length * (GlyphWidth + 1) * scaleX - scaleX;
         }
 
         private static void DrawText(byte[] px, int width, int height, string text, int left, int topRow,
-            int scale, byte r, byte g, byte b, byte a)
+            int scaleX, int scaleY, byte r, byte g, byte b, byte a)
         {
             if (string.IsNullOrEmpty(text)) return;
             int x = left;
             for (int i = 0; i < text.Length; i++)
             {
-                DrawGlyph(px, width, height, text[i], x, topRow, scale, r, g, b, a);
-                x += (GlyphWidth + 1) * scale;
+                DrawGlyph(px, width, height, text[i], x, topRow, scaleX, scaleY, r, g, b, a);
+                x += (GlyphWidth + 1) * scaleX;
             }
         }
 
         private static void DrawGlyph(byte[] px, int width, int height, char c, int left, int topRow,
-            int scale, byte r, byte g, byte b, byte a)
+            int scaleX, int scaleY, byte r, byte g, byte b, byte a)
         {
             int idx = IndexOfKey(c);
             if (idx < 0) return;
@@ -151,12 +172,12 @@ namespace Novara.Simulation
                 for (int col = 0; col < GlyphWidth; col++)
                 {
                     if (bits[col] != '1') continue;
-                    for (int sy = 0; sy < scale; sy++)
+                    for (int sy = 0; sy < scaleY; sy++)
                     {
-                        for (int sx = 0; sx < scale; sx++)
+                        for (int sx = 0; sx < scaleX; sx++)
                         {
-                            int x = left + col * scale + sx;
-                            int y = topRow - (row + 1) * scale + sy + 1;
+                            int x = left + col * scaleX + sx;
+                            int y = topRow - (row + 1) * scaleY + sy + 1;
                             SetPixel(px, width, height, x, y, r, g, b, a);
                         }
                     }

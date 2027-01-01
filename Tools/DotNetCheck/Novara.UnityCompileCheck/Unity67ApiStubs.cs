@@ -245,7 +245,7 @@ namespace UnityEngine
         public void DisableKeyword(string k) { }
         public void SetOverrideTag(string tag, string val) { }
     }
-    public class Mesh : Object { public Rendering.IndexFormat indexFormat { get; set; } public Vector3[] vertices { get; set; } public Vector3[] normals { get; set; } public Vector2[] uv { get; set; } public int[] triangles { get; set; } public void RecalculateBounds() { } }
+    public class Mesh : Object { public Bounds bounds { get; set; } public Rendering.IndexFormat indexFormat { get; set; } public Vector3[] vertices { get; set; } public Vector3[] normals { get; set; } public Vector2[] uv { get; set; } public int[] triangles { get; set; } public void RecalculateBounds() { } }
     public class MeshFilter : Component { public Mesh sharedMesh { get; set; } }
     public class Renderer : Component { public Bounds bounds { get; set; } public Material sharedMaterial { get; set; } public Material[] sharedMaterials { get; set; } = Array.Empty<Material>(); public Rendering.ShadowCastingMode shadowCastingMode { get; set; } public bool receiveShadows { get; set; } }
     public class MeshRenderer : Renderer { }

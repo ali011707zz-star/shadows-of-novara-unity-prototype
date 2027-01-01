@@ -15,8 +15,8 @@ namespace Novara.Vehicles
     {
         [SerializeField] private VehicleController vehicle;
         [SerializeField] private string screenMaterialToken = "Screens";
-        [SerializeField] private int textureWidth = 256;
-        [SerializeField] private int textureHeight = 128;
+        [SerializeField] private int textureHeight = 256;
+        [SerializeField] private int maxTextureWidth = 1024;
         [SerializeField] private float refreshHz = 6f;
 
         private Renderer _screen;
@@ -27,6 +27,7 @@ namespace Novara.Vehicles
         private float _accum;
         private int _lastSpeed = int.MinValue;
         private int _lastGear = int.MinValue;
+        private int _textureWidth = 512;
         private float _uMin;
         private float _uMax = 1f;
         private float _vMin;
@@ -61,12 +62,13 @@ namespace Novara.Vehicles
             if (_screen == null || _materialIndex < 0) return;
 
             ReadScreenUvBounds(_screen);
+            _textureWidth = ResolveTextureWidth(_screen);
 
-            _texture = new Texture2D(textureWidth, textureHeight, TextureFormat.RGBA32, false)
+            _texture = new Texture2D(_textureWidth, textureHeight, TextureFormat.RGBA32, false)
             {
                 name = "Novara_LiveDashboardScreen"
             };
-            _pixels = new Color32[textureWidth * textureHeight];
+            _pixels = new Color32[_textureWidth * textureHeight];
 
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null) shader = Shader.Find("Unlit/Texture");
@@ -105,6 +107,25 @@ namespace Novara.Vehicles
             _vMax = vMax;
         }
 
+        /// <summary>
+        /// Sizes the texture so the UV window the mesh samples has the same aspect ratio as the
+        /// physical screen, which keeps the digits from being stretched on a wide, short dash.
+        /// </summary>
+        private int ResolveTextureWidth(Renderer renderer)
+        {
+            float panelAspect = 4f;
+            var filter = renderer.GetComponent<MeshFilter>();
+            Mesh mesh = filter != null ? filter.sharedMesh : null;
+            if (mesh != null)
+            {
+                Vector3 size = mesh.bounds.size;
+                if (size.y > 0.001f && size.x > 0.001f) panelAspect = Mathf.Clamp(size.x / size.y, 1.2f, 8f);
+            }
+            float vSpan = Mathf.Clamp(_vMax - _vMin, 0.05f, 1f);
+            int w = Mathf.RoundToInt(vSpan * textureHeight * panelAspect);
+            return Mathf.Clamp(w, 64, maxTextureWidth);
+        }
+
         private void Update()
         {
             if (_screen == null)
@@ -134,7 +155,7 @@ namespace Novara.Vehicles
             _lastGear = gear;
 
             byte[] rgba = DashboardScreenRaster.RenderSpeedPanel(shown, gear, reverse,
-                textureWidth, textureHeight, _uMin, _uMax, _vMin, _vMax);
+                _textureWidth, textureHeight, _uMin, _uMax, _vMin, _vMax);
             for (int i = 0; i < _pixels.Length; i++)
             {
                 int b = i * 4;

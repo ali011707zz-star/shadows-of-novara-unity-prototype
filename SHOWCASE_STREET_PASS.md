@@ -36,10 +36,11 @@ decks, villas) keep their authored proportions.
 - Cockpit camera eye point moved up and back (`+0.62` up, `+0.02` forward from the seat anchor,
   1.5° down) with a 0.12 m near clip while in cockpit, so the wheel and dash frame the view.
 - New `VehicleDashboardDisplay` replaces the car's static dashboard atlas with a generated,
-  live texture. The old atlas is a fixed cluster frozen at `0 km/h` (and one pale beige tile that
-  reads as a white block from the driver's seat). The component finds the material named
-  `Screens`, reads the UV rectangle that mesh actually samples, and draws the live speed, `KM/H`
-  and gear into exactly that window — so it works whatever tile the atlas pointed at.
+  live texture. The atlas is a fixed set of clusters frozen at `0 km/h`; the screen mesh samples
+  the top strip of it (u 0.00-1.00, v 0.00-0.25), so the dash could never show real speed. The
+  component finds the material named `Screens`, reads the UV rectangle that mesh actually
+  samples, sizes its texture to the physical panel so the pixels are square, and draws live
+  speed, `KM/H` and gear into exactly that window.
   Rasterizer: `Assets/_Project/Scripts/Simulation/DashboardScreenRaster.cs` (pure C#, 5×7 font,
   no font asset or new texture shipped).
 
@@ -58,6 +59,7 @@ decks, villas) keep their authored proportions.
 - **No screenshot was rendered.** Nothing here has been seen running: no cockpit view, no street
   view, no FPS or draw-call measurement. The visual result of the lighting and prop pass is
   unconfirmed until a build exists.
-- The white block in the cockpit is inferred to be the dashboard screen mesh (its atlas tile is
-  pale beige). If a build shows a white block that is a different mesh, this change will not
-  remove it.
+- The white block in the cockpit is NOT identified. It is not the dashboard screen mesh: that
+  mesh samples a dark gauge strip of the atlas, not a pale tile. Raising the cockpit eye point
+  changes the framing but does not prove the block is gone. A screenshot from inside the car is
+  needed to find it.
