@@ -2,6 +2,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Novara.Core;
 using Novara.Simulation;
 
 namespace Novara.Tests.EditMode
@@ -54,6 +55,14 @@ namespace Novara.Tests.EditMode
             Assert.AreEqual(ScriptingImplementation.IL2CPP,
                 PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android));
             Assert.AreEqual(AndroidArchitecture.ARM64, PlayerSettings.Android.targetArchitectures);
+        }
+
+        [Test]
+        public void AndroidConfig_DefaultsToBalancedVisualQuality()
+        {
+            var config = ScriptableObject.CreateInstance<NovaraConfigAsset>();
+            Assert.AreEqual(QualityTier.Balanced, config.defaultAndroidQuality);
+            Object.DestroyImmediate(config);
         }
 
         [Test]

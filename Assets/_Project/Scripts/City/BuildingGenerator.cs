@@ -59,6 +59,7 @@ namespace Novara.City
         public void Generate(CityLayoutData layout, Dictionary<Material, Material> materialCache = null)
         {
             Clear();
+            transform.gameObject.isStatic = true;
             var sharedCache = materialCache ?? new Dictionary<Material, Material>();
             int bldgLayer = LayerMask.NameToLayer("Building");
             if (bldgLayer < 0) bldgLayer = 0;

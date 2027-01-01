@@ -12,11 +12,13 @@ namespace Novara.Player
         private static readonly int AnimVertical = Animator.StringToHash("VerticalSpeed");
         private static readonly int AnimDriving = Animator.StringToHash("IsDriving");
         private static readonly int AnimJump = Animator.StringToHash("Jump");
+        private static readonly int AnimEnterVehicle = Animator.StringToHash("EnterVehicle");
+        private static readonly int AnimExitVehicle = Animator.StringToHash("ExitVehicle");
 
-        [SerializeField] private float walkSpeed = 2.4f;
-        [SerializeField] private float runSpeed = 5.0f;
-        [SerializeField] private float sprintSpeed = 7.8f;
-        [SerializeField] private float jumpHeight = 1.35f;
+        [SerializeField] private float walkSpeed = 2.8f;
+        [SerializeField] private float runSpeed = 6.2f;
+        [SerializeField] private float sprintSpeed = 9.0f;
+        [SerializeField] private float jumpHeight = 1.55f;
         [SerializeField] private float gravity = -19.62f;
         [SerializeField] private float turnSmoothTime = 0.10f;
         [SerializeField] private Transform visualRoot;
@@ -30,8 +32,19 @@ namespace Novara.Player
         private float _coyoteTimer;
         private float _turnVelocity;
         private bool _inVehicle;
+        private bool _transitioning;
+        private bool _transitionIntoVehicle;
+        private float _transitionElapsed;
+        private const float VehicleTransitionDuration = 0.58f;
+        private Transform _transitionSeat;
+        private Vector3 _transitionStartPosition;
+        private Vector3 _transitionTargetPosition;
+        private Quaternion _transitionStartRotation;
+        private Quaternion _transitionTargetRotation;
+        private Quaternion _visualBaseRotation = Quaternion.identity;
 
         public bool IsInVehicle => _inVehicle;
+        public bool IsTransitioning => _transitioning;
         public float CurrentHorizontalSpeed { get; private set; }
 
         private void Awake()
@@ -76,43 +89,52 @@ namespace Novara.Player
         public void BindVisual(Transform visual, Animator anim)
         {
             visualRoot = visual;
+            _visualBaseRotation = visualRoot != null ? visualRoot.localRotation : Quaternion.identity;
             animator = anim;
         }
 
         public void EnterVehicleSeat(Transform seatAnchor)
         {
             EnsureCharacterController();
-            _inVehicle = true;
+            if (seatAnchor == null || _inVehicle || _transitioning) return;
+
+            _transitionSeat = seatAnchor;
+            _transitionIntoVehicle = true;
+            _transitionElapsed = 0f;
+            _transitionStartPosition = transform.position;
+            _transitionStartRotation = transform.rotation;
+            _transitionTargetPosition = seatAnchor.position + seatAnchor.rotation * new Vector3(0f, -0.60f, 0f);
+            _transitionTargetRotation = seatAnchor.rotation;
             if (_cc != null) _cc.enabled = false;
-            _verticalVelocity = 0f;
-            CurrentHorizontalSpeed = 0f;
-            transform.SetParent(seatAnchor, false);
-            transform.localPosition = new Vector3(0f, -0.60f, 0f);
-            transform.localRotation = Quaternion.identity;
-            if (animator != null)
-            {
-                animator.SetBool(AnimDriving, true);
-                animator.SetFloat(AnimSpeed, 0f);
-                animator.SetBool(AnimGrounded, true);
-            }
-            GameState.SetDriving(true);
+            transform.SetParent(null, true);
+            if (animator != null) animator.SetTrigger(AnimEnterVehicle);
+            _transitioning = true;
         }
 
         public void ExitVehicleTo(Vector3 exitWorldPosition, float yawDeg)
         {
             EnsureCharacterController();
+            if (!_inVehicle || _transitioning) return;
+
+            _transitionSeat = null;
+            _transitionIntoVehicle = false;
+            _transitionElapsed = 0f;
+            _transitionStartPosition = transform.position;
+            _transitionStartRotation = transform.rotation;
+            _transitionTargetPosition = exitWorldPosition;
+            _transitionTargetRotation = Quaternion.Euler(0f, yawDeg, 0f);
             transform.SetParent(null, true);
-            transform.position = exitWorldPosition;
-            transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
-            if (_cc != null) _cc.enabled = true;
-            _inVehicle = false;
-            if (animator != null)
-                animator.SetBool(AnimDriving, false);
-            GameState.SetDriving(false);
+            if (animator != null) animator.SetTrigger(AnimExitVehicle);
+            _transitioning = true;
         }
 
         private void Update()
         {
+            if (_transitioning)
+            {
+                AdvanceVehicleTransition();
+                return;
+            }
             if (_inVehicle || _input == null) return;
             if (_cc == null) EnsureCharacterController();
             if (_cc == null) return;
@@ -173,6 +195,52 @@ namespace Novara.Player
 
             if (_audio != null)
                 _audio.TickFootsteps(CurrentHorizontalSpeed, _cc.isGrounded);
+        }
+
+        private void AdvanceVehicleTransition()
+        {
+            _transitionElapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(_transitionElapsed / VehicleTransitionDuration);
+            float eased = t * t * (3f - 2f * t);
+            transform.position = _transitionStartPosition + (_transitionTargetPosition - _transitionStartPosition) * eased;
+            transform.rotation = Quaternion.Slerp(_transitionStartRotation, _transitionTargetRotation, eased);
+
+            if (visualRoot != null)
+            {
+                float lean = 12f * 4f * eased * (1f - eased);
+                visualRoot.localRotation = _visualBaseRotation * Quaternion.Euler(lean, 0f, 0f);
+            }
+
+            if (t < 1f) return;
+
+            if (_transitionIntoVehicle)
+            {
+                transform.SetParent(_transitionSeat, false);
+                transform.localPosition = new Vector3(0f, -0.60f, 0f);
+                transform.localRotation = Quaternion.identity;
+                _inVehicle = true;
+                _verticalVelocity = 0f;
+                if (animator != null)
+                {
+                    animator.SetBool(AnimDriving, true);
+                    animator.SetFloat(AnimSpeed, 0f);
+                    animator.SetBool(AnimGrounded, true);
+                }
+                GameState.SetDriving(true);
+            }
+            else
+            {
+                _inVehicle = false;
+                if (_cc != null) _cc.enabled = true;
+                _verticalVelocity = -2f;
+                _coyoteTimer = 0f;
+                if (animator != null) animator.SetBool(AnimDriving, false);
+                GameState.SetDriving(false);
+            }
+
+            if (visualRoot != null) visualRoot.localRotation = _visualBaseRotation;
+            CurrentHorizontalSpeed = 0f;
+            _transitioning = false;
         }
     }
 }

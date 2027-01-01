@@ -41,6 +41,19 @@ namespace Novara.Performance
                 urp.shadowDistance = spec.ShadowDistance;
                 urp.shadowCascadeCount = spec.ShadowCascades;
                 urp.maxAdditionalLightsCount = spec.MaxRealtimePointLights;
+                urp.mainLightShadowmapResolution = spec.ShadowResolution;
+                urp.supportsSoftShadows = spec.Tier != QualityTier.Performance;
+                urp.supportsHDR = spec.Tier != QualityTier.Performance;
+                urp.msaaSampleCount = spec.Tier == QualityTier.Performance ? 1
+                    : (spec.Tier == QualityTier.Balanced ? 2 : 4);
+            }
+
+            Camera camera = Camera.main;
+            if (camera != null)
+            {
+                camera.allowHDR = spec.Tier != QualityTier.Performance;
+                camera.allowMSAA = spec.Tier != QualityTier.Performance;
+                camera.allowDynamicResolution = spec.Tier != QualityTier.Quality;
             }
 
             if (_lighting != null) _lighting.SetMaxRealtimeLights(spec.MaxRealtimePointLights);

@@ -30,7 +30,8 @@ namespace Novara.Player
         private bool _virtualCamSwitchQueued;
         private float _virtualGas;
         private float _virtualBrake;
-        private float _virtualSteer;
+        private bool _virtualSteerLeft;
+        private bool _virtualSteerRight;
         private bool _virtualHandbrake;
 
         public void SetVirtualMove(Vector2 move) => _virtualMove = Vector2.ClampMagnitude(move, 1f);
@@ -41,7 +42,8 @@ namespace Novara.Player
         public void TriggerVirtualCameraSwitch() => _virtualCamSwitchQueued = true;
         public void SetVirtualGas(float v) => _virtualGas = Mathf.Clamp01(v);
         public void SetVirtualBrake(float v) => _virtualBrake = Mathf.Clamp01(v);
-        public void SetVirtualSteer(float v) => _virtualSteer = Mathf.Clamp(v, -1f, 1f);
+        public void SetVirtualSteerLeft(bool held) => _virtualSteerLeft = held;
+        public void SetVirtualSteerRight(bool held) => _virtualSteerRight = held;
         public void SetVirtualHandbrake(bool held) => _virtualHandbrake = held;
 
         private void Update()
@@ -96,7 +98,10 @@ namespace Novara.Player
 
             VehicleThrottle = Mathf.Max(_virtualGas, kbGas);
             VehicleBrake = Mathf.Max(_virtualBrake, kbBrake);
-            VehicleSteer = Mathf.Abs(_virtualSteer) > 0.01f ? _virtualSteer : kbSteer;
+            bool hasVirtualSteer = _virtualSteerLeft || _virtualSteerRight;
+            VehicleSteer = hasVirtualSteer
+                ? (_virtualSteerRight ? 1f : 0f) - (_virtualSteerLeft ? 1f : 0f)
+                : kbSteer;
             HandbrakeHeld = _virtualHandbrake || kbHandbrake;
         }
     }

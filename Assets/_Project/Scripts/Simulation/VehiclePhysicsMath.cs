@@ -58,8 +58,16 @@ namespace Novara.Simulation
             return maxTorqueNm * factor;
         }
 
+        public static float ComputeDriveInput(float speedMs, float throttle, float brake)
+        {
+            float safeBrake = Math.Clamp(brake, 0f, 1f);
+            if (safeBrake > 0.05f)
+                return MathF.Abs(speedMs) < 1.2f ? -safeBrake * 0.65f : 0f;
+            return Math.Clamp(throttle, -1f, 1f);
+        }
+
         public static VehicleDrivetrainState ComputeDrivetrain(float speedMs, float throttle,
-            float steerInput, int currentGear, float maxSpeedKmh = 115f)
+            float steerInput, int currentGear, float maxSpeedKmh = 165f)
         {
             float speedKmh = speedMs * 3.6f;
             int gear = SelectAutomaticGear(speedKmh, currentGear);
@@ -69,12 +77,14 @@ namespace Novara.Simulation
             if (MathF.Abs(speedMs) < 1.0f && MathF.Abs(throttle) > 0.1f)
                 rpm = MathF.Min(RedlineRpm, IdleRpm + MathF.Abs(throttle) * 2600f);
 
-            float speedLimitFade = Math.Clamp(1f - (MathF.Abs(speedKmh) / maxSpeedKmh) * 0.85f, 0.1f, 1f);
-            float torque = EvaluateTorqueCurve(rpm) * Math.Clamp(throttle, -1f, 1f) * speedLimitFade;
+            float speedLimitFade = Math.Clamp(
+                1f - (MathF.Abs(speedKmh) / MathF.Max(1f, maxSpeedKmh)) * 0.95f, 0.05f, 1f);
+            float wheelTorque = EvaluateTorqueCurve(rpm) * gearRatio * FinalDrive * 0.82f
+                * Math.Clamp(throttle, -1f, 1f) * speedLimitFade * 0.5f;
             float steerDeg = ComputeSpeedSensitiveSteerDeg(steerInput, speedMs);
             float pitch = 0.72f + (rpm - IdleRpm) / (RedlineRpm - IdleRpm) * 1.15f;
 
-            return new VehicleDrivetrainState(speedKmh, gear, rpm, pitch, torque, steerDeg);
+            return new VehicleDrivetrainState(speedKmh, gear, rpm, pitch, wheelTorque, steerDeg);
         }
 
         public static float ComputeAntiRollForce(float leftCompression, float rightCompression, float antiRollStiffness)

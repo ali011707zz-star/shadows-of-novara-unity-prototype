@@ -86,6 +86,10 @@ namespace Novara.EditorTools
             sun.intensity = 2.1f;
             sun.color = new Color(1.0f, 0.96f, 0.89f);
             sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.88f;
+            sun.shadowResolution = UnityEngine.Rendering.LightShadowResolution.VeryHigh;
+            sun.shadowBias = 0.03f;
+            sun.shadowNormalBias = 0.18f;
             sunGo.transform.rotation = Quaternion.Euler(54f, -38f, 0f);
 
             // Bootstrap root + shared GLB->URP material cache
@@ -430,6 +434,8 @@ namespace Novara.EditorTools
             asset.shadowDistance = spec.ShadowDistance;
             asset.shadowCascadeCount = spec.ShadowCascades;
             asset.maxAdditionalLightsCount = spec.MaxRealtimePointLights;
+            asset.mainLightShadowmapResolution = spec.ShadowResolution;
+            asset.supportsSoftShadows = tier != QualityTier.Performance;
             asset.supportsHDR = tier != QualityTier.Performance;
             asset.msaaSampleCount = tier == QualityTier.Performance ? 1 : (tier == QualityTier.Balanced ? 2 : 4);
             asset.useSRPBatcher = true;
@@ -465,6 +471,8 @@ namespace Novara.EditorTools
             ctrl.AddParameter("VerticalSpeed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("IsDriving", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("EnterVehicle", AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("ExitVehicle", AnimatorControllerParameterType.Trigger);
 
             var sm = ctrl.layers[0].stateMachine;
             var loco = sm.AddState("Locomotion");
@@ -485,6 +493,10 @@ namespace Novara.EditorTools
             if (clips.TryGetValue("Jump_Land", out var jd)) land.motion = jd;
             var driving = sm.AddState("Driving");
             if (clips.TryGetValue("Driving_Loop", out var dr)) driving.motion = dr;
+            var enterVehicle = sm.AddState("EnterVehicle");
+            if (clips.TryGetValue("Sitting_Enter", out var enterClip)) enterVehicle.motion = enterClip;
+            var exitVehicle = sm.AddState("ExitVehicle");
+            if (clips.TryGetValue("Sitting_Exit", out var exitClip)) exitVehicle.motion = exitClip;
 
             var tJump = sm.AddAnyStateTransition(jumpStart);
             tJump.AddCondition(AnimatorConditionMode.If, 0, "Jump");
@@ -499,6 +511,22 @@ namespace Novara.EditorTools
 
             var tRecover = land.AddTransition(loco);
             tRecover.hasExitTime = true; tRecover.exitTime = 0.7f; tRecover.duration = 0.12f;
+
+            var tEnterVehicle = sm.AddAnyStateTransition(enterVehicle);
+            tEnterVehicle.AddCondition(AnimatorConditionMode.If, 0, "EnterVehicle");
+            tEnterVehicle.duration = 0.12f;
+
+            var tExitVehicle = sm.AddAnyStateTransition(exitVehicle);
+            tExitVehicle.AddCondition(AnimatorConditionMode.If, 0, "ExitVehicle");
+            tExitVehicle.duration = 0.12f;
+
+            var tEntryComplete = enterVehicle.AddTransition(driving);
+            tEntryComplete.AddCondition(AnimatorConditionMode.If, 0, "IsDriving");
+            tEntryComplete.duration = 0.12f;
+
+            var tExitComplete = exitVehicle.AddTransition(loco);
+            tExitComplete.AddCondition(AnimatorConditionMode.IfNot, 0, "IsDriving");
+            tExitComplete.duration = 0.12f;
 
             var tEnterDrive = loco.AddTransition(driving);
             tEnterDrive.AddCondition(AnimatorConditionMode.If, 0, "IsDriving");

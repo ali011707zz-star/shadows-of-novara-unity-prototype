@@ -46,6 +46,8 @@ namespace Novara.Core
         private MobileHUD _hud;
         private CityLayoutData _layout;
         private bool _initialized;
+        private bool _vehicleTransitionPending;
+        private bool _transitionEnteringVehicle;
         private readonly List<string> _startupErrors = new List<string>();
 
         public CityLayoutData Layout => _layout;
@@ -89,27 +91,48 @@ namespace Novara.Core
 
         private void Update()
         {
-            if (_input == null || !_input.InteractPressed || player == null || heroVehicle == null)
+            if (player == null || heroVehicle == null)
+                return;
+
+            if (_vehicleTransitionPending)
+            {
+                if (player.IsTransitioning) return;
+                _vehicleTransitionPending = false;
+                if (_transitionEnteringVehicle)
+                {
+                    heroVehicle.SetPlayerInside(true);
+                    _footCam?.SetActive(false);
+                    _vehicleCam?.SetActive(true);
+                }
+                else
+                {
+                    _vehicleCam?.SetActive(false);
+                    _footCam?.SetActive(true);
+                }
+                return;
+            }
+
+            if (_input == null || !_input.InteractPressed)
                 return;
 
             if (player.IsInVehicle)
             {
+                if (heroVehicle.SpeedKmh > 2.5f) return;
                 heroVehicle.PulseDoorAnimation();
                 heroVehicle.SetPlayerInside(false);
                 player.ExitVehicleTo(heroVehicle.ExitWorldPosition, heroVehicle.transform.eulerAngles.y);
-                _vehicleCam.SetActive(false);
-                _footCam.SetActive(true);
+                _transitionEnteringVehicle = false;
+                _vehicleTransitionPending = true;
             }
             else
             {
                 float dist = Vector3.Distance(player.transform.position, heroVehicle.transform.position);
-                if (dist <= 4.8f)
+                if (dist <= 2.8f && heroVehicle.SpeedKmh <= 3f && heroVehicle.DriverSeatAnchor != null)
                 {
                     heroVehicle.PulseDoorAnimation();
                     player.EnterVehicleSeat(heroVehicle.DriverSeatAnchor);
-                    heroVehicle.SetPlayerInside(true);
-                    _footCam.SetActive(false);
-                    _vehicleCam.SetActive(true);
+                    _transitionEnteringVehicle = true;
+                    _vehicleTransitionPending = player.IsTransitioning;
                 }
             }
         }

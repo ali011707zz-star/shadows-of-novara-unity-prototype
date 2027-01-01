@@ -241,8 +241,8 @@ namespace UnityEngine
     public class CharacterController : Collider { public float height { get; set; } public float radius { get; set; } public Vector3 center { get; set; } public float stepOffset { get; set; } public float slopeLimit { get; set; } public bool isGrounded => true; public Vector3 velocity => Vector3.zero; public void Move(Vector3 v) { } }
     public class Rigidbody : Component { public float mass { get; set; } public float linearDamping { get; set; } public float angularDamping { get; set; } public Vector3 centerOfMass { get; set; } public Vector3 linearVelocity { get; set; } public RigidbodyInterpolation interpolation { get; set; } public void AddForceAtPosition(Vector3 f, Vector3 p) { } }
     public class WheelCollider : Collider { public float mass { get; set; } public float radius { get; set; } public float suspensionDistance { get; set; } public JointSpring suspensionSpring { get; set; } public WheelFrictionCurve forwardFriction { get; set; } public WheelFrictionCurve sidewaysFriction { get; set; } public float steerAngle { get; set; } public float motorTorque { get; set; } public float brakeTorque { get; set; } public bool GetGroundHit(out WheelHit h) { h = default; return true; } public void GetWorldPose(out Vector3 p, out Quaternion r) { p = Vector3.zero; r = Quaternion.identity; } }
-    public class Light : Behaviour { public LightType type { get; set; } public Color color { get; set; } public float range { get; set; } public float spotAngle { get; set; } public float intensity { get; set; } public LightShadows shadows { get; set; } }
-    public class Camera : Behaviour { public static Camera main => null; public CameraClearFlags clearFlags { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; } public float fieldOfView { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { } }
+    public class Light : Behaviour { public LightType type { get; set; } public Color color { get; set; } public float range { get; set; } public float spotAngle { get; set; } public float intensity { get; set; } public float shadowStrength { get; set; } public float shadowBias { get; set; } public float shadowNormalBias { get; set; } public Rendering.LightShadowResolution shadowResolution { get; set; } public LightShadows shadows { get; set; } }
+    public class Camera : Behaviour { public static Camera main => null; public CameraClearFlags clearFlags { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; } public float fieldOfView { get; set; } public bool allowHDR { get; set; } public bool allowMSAA { get; set; } public bool allowDynamicResolution { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { } }
     public class LODGroup : Component { public void SetLODs(LOD[] l) { } public void RecalculateBounds() { } }
     public class AnimationClip : Object { }
     public class RuntimeAnimatorController : Object { }
@@ -257,6 +257,7 @@ namespace UnityEngine
         public enum IndexFormat { UInt16, UInt32 }
         public enum AmbientMode { Skybox, Trilight, Flat }
         public enum ShadowCastingMode { Off, On }
+        public enum LightShadowResolution { FromQualitySettings, Low, Medium, High, VeryHigh }
         public class RenderPipelineAsset : ScriptableObject { }
         public static class GraphicsSettings { public static RenderPipelineAsset defaultRenderPipeline { get; set; } public static RenderPipelineAsset currentRenderPipeline { get; set; } public static Object GetGraphicsSettings() => null; }
         namespace Universal
@@ -270,6 +271,8 @@ namespace UnityEngine
                 public int shadowCascadeCount { get; set; }
                 public int maxAdditionalLightsCount { get; set; }
                 public bool supportsHDR { get; set; }
+                public bool supportsSoftShadows { get; set; }
+                public int mainLightShadowmapResolution { get; set; }
                 public int msaaSampleCount { get; set; }
                 public bool useSRPBatcher { get; set; }
                 public static UniversalRenderPipelineAsset Create(ScriptableRendererData r) => new UniversalRenderPipelineAsset();

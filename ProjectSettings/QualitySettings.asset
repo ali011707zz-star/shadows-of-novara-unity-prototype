@@ -112,5 +112,5 @@ QualitySettings:
     resolutionScalingFixedDPIFactor: 1.0
     excludedTargetPlatforms: []
   m_PerPlatformDefaultQuality:
-    Android: 0
+    Android: 1
     Standalone: 1

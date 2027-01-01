@@ -5,7 +5,11 @@ An independent **Unity 6.7 LTS (`6000.7.0f1`) + URP `17.7.0`** Android open-worl
 - **Engine:** Unity 6.7 LTS (`6000.7.0f1`), C# only, Universal Render Pipeline (URP) Forward Mobile
 - **Target Platform:** Android (`ARM64`, `IL2CPP`, `Vulkan` with `OpenGL ES 3` fallback, `minSdk 26`, `targetSdk 35`)
 - **Package Identifier:** `com.novara.shadows.unity`
-- **Reference Device:** Tecno Camon 20 Pro 4G (`Helio G99` / `Mali-G57 MC2`, `30 FPS` / `33.3 ms` target in `Performance`)
+- **Reference Device:** Tecno Camon 20 Pro 4G (`Helio G99` / `Mali-G57 MC2`, `30 FPS` / `33.3 ms` target in `Balanced`)
+
+Android now starts in **Balanced** quality instead of **Performance**: render scale rises from `0.72` to `0.85`, shadow distance from `36 m` to `62 m`, and main-light shadows from `512` to `1024` with two cascades. **Performance** remains available in Settings for slower devices; **Quality** remains an optional higher-cost tier.
+
+The Unity prototype also uses a faster arcade roadster tune (`165 km/h` target with gear-multiplied wheel torque), quicker run/sprint/jump movement, touch steering that supports both directions independently, press feedback on circular controls, and eased vehicle entry/exit with sitting transition clips. Exiting is restricted to near-stop speed.
 
 ## Playable Vertical Slice (`150×150 m`)
 - **Downtown (NE):** 4 distinct towers/annexes (`tower_supertall` Novara Spire 64m, `tower_twisting` 50m, `tower_crescent_dubai` 44m, `bldg_office` podium)

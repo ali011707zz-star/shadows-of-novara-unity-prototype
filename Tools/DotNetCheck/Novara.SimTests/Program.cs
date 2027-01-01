@@ -87,6 +87,11 @@ namespace Novara.SimTests
             var high = VehiclePhysicsMath.ComputeDrivetrain(26f, 1f, 1f, 3);
             Assert(low.SteerAngleDeg > high.SteerAngleDeg, $"Speed-sensitive steering reduces at speed ({low.SteerAngleDeg:F1}° > {high.SteerAngleDeg:F1}°)");
             Assert(high.Gear >= 4, $"Auto gearbox upshifts at 93 km/h (got D{high.Gear})");
+            Assert(low.WheelTorqueNm > high.WheelTorqueNm, "Gear reduction multiplies launch torque and torque fades near the speed limit");
+            Assert(VehiclePhysicsMath.ComputeDriveInput(0f, 1f, 1f) < 0f
+                && VehiclePhysicsMath.ComputeDriveInput(2f, 1f, 1f) == 0f
+                && VehiclePhysicsMath.ComputeDriveInput(-2f, 1f, 1f) == 0f,
+                "Brake reverses only from a stop and stops the vehicle in either direction");
             Assert(VehiclePhysicsMath.ComputeAntiRollForce(0.8f, 0.2f, 5000f) > 0f, "Anti-roll pushes loaded side");
 
             // 5. Lighting & Android Quality profiles

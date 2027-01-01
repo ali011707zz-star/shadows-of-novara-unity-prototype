@@ -28,6 +28,7 @@ namespace Novara.City
         public void Generate(CityLayoutData layout)
         {
             ClearChildren();
+            gameObject.isStatic = true;
             EnsureMaterials();
 
             RoadNetworkMeshBundle bundle = RoadMeshDataBuilder.Build(layout);

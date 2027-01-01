@@ -28,9 +28,9 @@ namespace Novara.Vehicles
         [SerializeField] private Light[] headlights;
 
         [Header("Tuning")]
-        [SerializeField] private float maxMotorTorque = 520f;
+        [SerializeField] private float maxMotorTorque = 900f;
         [SerializeField] private float maxBrakeTorque = 2400f;
-        [SerializeField] private float maxSpeedKmh = 115f;
+        [SerializeField] private float maxSpeedKmh = 165f;
         [SerializeField] private float antiRollStiffness = 5200f;
 
         private Rigidbody _rb;
@@ -136,8 +136,7 @@ namespace Novara.Vehicles
             float steer = _playerInside && _input != null ? _input.VehicleSteer : 0f;
             bool handbrake = !_playerInside || (_input != null && _input.HandbrakeHeld);
 
-            // Reverse when stationary/moving slow and holding brake
-            float netDrive = throttle - (fwdSpeed < 1.2f ? brake * 0.65f : 0f);
+            float netDrive = VehiclePhysicsMath.ComputeDriveInput(fwdSpeed, throttle, brake);
             VehicleDrivetrainState dt = VehiclePhysicsMath.ComputeDrivetrain(fwdSpeed, netDrive, steer, _currentGear, maxSpeedKmh);
             _currentGear = dt.Gear;
             EngineRpm = dt.EngineRpm;
@@ -156,7 +155,7 @@ namespace Novara.Vehicles
 
                 float bTorque = 0f;
                 if (handbrake) bTorque = maxBrakeTorque;
-                else if (brake > 0.05f && fwdSpeed > 1.2f) bTorque = brake * maxBrakeTorque;
+                else if (brake > 0.05f && Mathf.Abs(fwdSpeed) > 1.2f) bTorque = brake * maxBrakeTorque;
                 ApplyBrake(bTorque);
 
                 ApplyAntiRoll(wheelFL, wheelFR);
@@ -225,7 +224,7 @@ namespace Novara.Vehicles
             {
                 var exit = new GameObject("ExitAnchorLeft").transform;
                 exit.SetParent(transform, false);
-                exit.localPosition = new Vector3(-2.1f, 0.25f, 0.0f);
+                exit.localPosition = new Vector3(-2.1f, 0.04f, 0.0f);
                 exitAnchorLeft = exit;
             }
         }

@@ -37,7 +37,7 @@ namespace Novara.UI
         private RectTransform _minimapCarDot;
         private Text _enterExitLabel;
         private float _uiTick;
-        private bool _showPerf = true;
+        private bool _showPerf;
 
         public void Initialize(InputController input, PlayerController player, VehicleController heroVehicle,
             VehicleCamera vehicleCam, LightingManager lighting, QualitySettingsManager quality,
@@ -197,6 +197,7 @@ namespace Novara.UI
             _perfPanel = CreatePanel("PerfOverlay", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(560, 108), new Color(0.03f, 0.05f, 0.08f, 0.74f)).gameObject;
             _perfPanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1);
             _perfText = CreateText("PerfText", _perfPanel.GetComponent<RectTransform>(), "FPS: --", 18, new Vector2(0.5f, 0.5f), new Vector2(540, 96), new Color(0.86f, 0.96f, 0.88f), TextAnchor.MiddleCenter);
+            _perfPanel.SetActive(_showPerf);
 
             // Enter / Exit Vehicle button (right middle, right-aligned pivot so never clipped)
             var enterBtn = CreateActionButton("EnterExitBtn", root, "ركوب", new Vector2(1, 0.36f), new Vector2(-24, 0), new Vector2(150, 72),
@@ -220,9 +221,9 @@ namespace Novara.UI
             _drivingPanel = CreatePanel("DrivingPanel", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0)).gameObject;
             var drvRect = _drivingPanel.GetComponent<RectTransform>();
             CreateHoldButton("SteerLeft", drvRect, "◀", new Vector2(0, 0), new Vector2(125, 125), new Vector2(135, 115),
-                down => _input?.SetVirtualSteer(down ? -1f : 0f));
+                down => _input?.SetVirtualSteerLeft(down));
             CreateHoldButton("SteerRight", drvRect, "▶", new Vector2(0, 0), new Vector2(285, 125), new Vector2(135, 115),
-                down => _input?.SetVirtualSteer(down ? 1f : 0f));
+                down => _input?.SetVirtualSteerRight(down));
 
             CreateHoldButton("GasPedal", drvRect, "وقود", new Vector2(1, 0), new Vector2(-110, 145), new Vector2(130, 145),
                 down => _input?.SetVirtualGas(down ? 1f : 0f));
@@ -359,8 +360,17 @@ namespace Novara.UI
         private void CreateHoldButton(string name, RectTransform parent, string labelAr, Vector2 anchor,
             Vector2 offset, Vector2 size, System.Action<bool> onHoldChanged)
         {
-            var rt = CreatePanel(name, parent, anchor, anchor, offset, size, new Color(0.14f, 0.24f, 0.36f, 0.80f));
-            rt.gameObject.AddComponent<HoldButtonTrigger>().Bind(onHoldChanged);
+            Color buttonColor = name switch
+            {
+                "JumpBtn" => new Color(0.10f, 0.58f, 0.78f, 0.78f),
+                "SprintBtn" => new Color(0.84f, 0.43f, 0.12f, 0.78f),
+                "GasPedal" => new Color(0.14f, 0.58f, 0.32f, 0.78f),
+                "BrakePedal" => new Color(0.72f, 0.18f, 0.18f, 0.78f),
+                "HandbrakeBtn" => new Color(0.76f, 0.48f, 0.12f, 0.78f),
+                _ => new Color(0.12f, 0.28f, 0.42f, 0.76f)
+            };
+            var rt = CreateCirclePanel(name, parent, anchor, offset, size, buttonColor);
+            rt.gameObject.AddComponent<HoldButtonTrigger>().Bind(onHoldChanged, rt.GetComponent<Image>());
             CreateText("Label", rt, labelAr, 25, new Vector2(0.5f, 0.5f), size, Color.white, TextAnchor.MiddleCenter);
         }
     }
@@ -401,10 +411,29 @@ namespace Novara.UI
     public sealed class HoldButtonTrigger : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         private System.Action<bool> _callback;
-        public void Bind(System.Action<bool> cb) => _callback = cb;
-        public void OnPointerDown(PointerEventData eventData) => _callback?.Invoke(true);
-        public void OnPointerUp(PointerEventData eventData) => _callback?.Invoke(false);
-        public void OnPointerExit(PointerEventData eventData) => _callback?.Invoke(false);
+        private Image _image;
+        private Color _normalColor;
+
+        public void Bind(System.Action<bool> cb, Image image)
+        {
+            _callback = cb;
+            _image = image;
+            if (_image != null) _normalColor = _image.color;
+        }
+
+        public void OnPointerDown(PointerEventData eventData) => SetPressed(true);
+        public void OnPointerUp(PointerEventData eventData) => SetPressed(false);
+        public void OnPointerExit(PointerEventData eventData) => SetPressed(false);
+
+        private void OnDisable() => SetPressed(false);
+
+        private void SetPressed(bool pressed)
+        {
+            _callback?.Invoke(pressed);
+            if (_image != null)
+                _image.color = pressed ? Color.Lerp(_normalColor, Color.white, 0.28f) : _normalColor;
+            transform.localScale = pressed ? Vector3.one * 0.94f : Vector3.one;
+        }
     }
 
     public sealed class TouchLookDragZone : MonoBehaviour, IDragHandler
