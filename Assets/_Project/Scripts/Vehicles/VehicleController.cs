@@ -95,6 +95,8 @@ namespace Novara.Vehicles
             AutoBindNamedParts();
             EnsureWheelColliders();
             ConfigureHeadlights();
+            if (GetComponent<VehicleDashboardDisplay>() == null)
+                gameObject.AddComponent<VehicleDashboardDisplay>();
             if (_dormant) ApplyDormantState(true);
         }
 

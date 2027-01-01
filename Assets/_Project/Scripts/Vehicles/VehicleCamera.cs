@@ -54,13 +54,18 @@ namespace Novara.Vehicles
 
             if (_mode == Mode.Cockpit)
             {
+                // Eye point sits above the seat cushion and behind the wheel: far enough back that the
+                // dash and steering wheel frame the view instead of filling it.
                 Vector3 seat = targetVehicle.DriverSeatAnchor != null
-                    ? targetVehicle.DriverSeatAnchor.position + vt.up * 0.52f + vt.forward * 0.14f
+                    ? targetVehicle.DriverSeatAnchor.position + vt.up * 0.62f + vt.forward * 0.02f
                     : vt.position + vt.up * 1.15f + vt.forward * 0.1f;
                 transform.position = seat;
-                transform.rotation = Quaternion.LookRotation(vt.forward + Vector3.down * 0.04f, Vector3.up);
+                transform.rotation = Quaternion.LookRotation(vt.forward + Vector3.down * 0.015f, Vector3.up);
+                if (_cam != null) _cam.nearClipPlane = 0.12f;
                 return;
             }
+
+            if (_cam != null && _cam.nearClipPlane < 0.19f) _cam.nearClipPlane = 0.2f;
 
             if (_input != null && _input.LookDelta.sqrMagnitude > 0.01f)
             {

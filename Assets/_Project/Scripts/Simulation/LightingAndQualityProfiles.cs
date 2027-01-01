@@ -82,7 +82,7 @@ namespace Novara.Simulation
             QualityTier.Performance => new QualityProfileSpec(
                 QualityTier.Performance, "أداء (Performance)",
                 renderScale: 0.72f,
-                shadowDistance: 36f,
+                shadowDistance: 40f,
                 shadowResolution: 512,
                 shadowCascades: 1,
                 maxRealtimePointLights: 2,
@@ -95,7 +95,7 @@ namespace Novara.Simulation
             QualityTier.Balanced => new QualityProfileSpec(
                 QualityTier.Balanced, "متوازن (Balanced)",
                 renderScale: 0.85f,
-                shadowDistance: 62f,
+                shadowDistance: 70f,
                 shadowResolution: 1024,
                 shadowCascades: 2,
                 maxRealtimePointLights: 4,
@@ -108,7 +108,7 @@ namespace Novara.Simulation
             _ => new QualityProfileSpec(
                 QualityTier.Quality, "جودة عالية (Quality)",
                 renderScale: 1.0f,
-                shadowDistance: 92f,
+                shadowDistance: 100f,
                 shadowResolution: 2048,
                 shadowCascades: 2,
                 maxRealtimePointLights: 6,
@@ -134,12 +134,12 @@ namespace Novara.Simulation
             if (h >= 10f && h <= 16f)
             {
                 return new LightingState(
-                    h, 54f, -38f,
-                    new ColorRGB(1.0f, 0.96f, 0.89f), 2.1f,
+                    h, 34f, -46f,
+                    new ColorRGB(1.0f, 0.93f, 0.82f), 2.35f,
                     new ColorRGB(0.55f, 0.72f, 0.95f),
-                    new ColorRGB(0.76f, 0.74f, 0.68f),
-                    new ColorRGB(0.45f, 0.40f, 0.34f),
-                    new ColorRGB(0.76f, 0.82f, 0.88f), 0.00145f,
+                    new ColorRGB(0.82f, 0.77f, 0.68f),
+                    new ColorRGB(0.42f, 0.38f, 0.32f),
+                    new ColorRGB(0.79f, 0.84f, 0.90f), 0.00110f,
                     windowEmissionFactor: 0.0f,
                     streetLampFactor: 0.0f,
                     nightFactor: 0.0f);
@@ -169,7 +169,7 @@ namespace Novara.Simulation
         }
 
         private static LightingState CreateSunsetState(float h) => new LightingState(
-            h, 13f, -82f,
+            h, 9f, -82f,
             new ColorRGB(1.0f, 0.62f, 0.34f), 1.45f,
             new ColorRGB(0.48f, 0.38f, 0.56f),
             new ColorRGB(0.86f, 0.56f, 0.40f),

@@ -84,10 +84,20 @@ namespace Novara.EditorTools
             var sunGo = new GameObject("Directional Light");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 2.1f;
-            sun.color = new Color(1.0f, 0.96f, 0.89f);
+            sun.intensity = 2.35f;
+            sun.color = new Color(1.0f, 0.93f, 0.82f);
             sun.shadows = LightShadows.Soft;
-            sunGo.transform.rotation = Quaternion.Euler(54f, -38f, 0f);
+            // Lower sun (34 deg) so buildings, palms and cars throw long readable shadows down the street
+            sunGo.transform.rotation = Quaternion.Euler(34f, -46f, 0f);
+
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.72f, 0.95f);
+            RenderSettings.ambientEquatorColor = new Color(0.82f, 0.77f, 0.68f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.38f, 0.32f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.79f, 0.84f, 0.90f);
+            RenderSettings.fogDensity = 0.0011f;
 
             // Bootstrap root + shared GLB->URP material cache
             var bootGo = new GameObject("NovaraBootstrap");

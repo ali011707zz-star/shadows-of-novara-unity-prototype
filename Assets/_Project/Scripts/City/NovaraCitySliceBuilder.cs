@@ -306,6 +306,10 @@ namespace Novara.City
             BuildStreetLamps(bundle.StreetLampPositions, sharedCache);
             BuildIntersectionSignalsAndRoundabout(sharedCache);
             BuildStreetFurnitureAndParkedCars(sharedCache, bldgLayer);
+
+            // 6. Dress the hero street (Grand Central Blvd) so the street the player spawns on reads as a
+            //    finished place: lamps, palms, benches, planters, bollards, bins, hydrants, a bus shelter.
+            DressShowcaseStreet(sharedCache);
         }
 
         public void UpdateChunkStreaming(Vector3 focusWorldPos, float activeRadiusMeters = 650f)
@@ -431,8 +435,9 @@ namespace Novara.City
             var mBeacon = new CoreMeshData();
 
             const float baseY = 2.50f;
-            foreach (var b in chk.buildings)
+            for (int bIdx = 0; bIdx < chk.buildings.Length; bIdx++)
             {
+                BuildingDto b = chk.buildings[bIdx];
                 if (!fpMap.TryGetValue(b.footprintId, out var fp)) continue;
                 RectXZDto br = fp.boundingRectXZ;
                 float cx = fp.centroidXZ.x;
@@ -440,6 +445,14 @@ namespace Novara.City
                 float w = br.Width * 0.90f;
                 float d = br.Depth * 0.90f;
                 float h = b.heightM;
+
+                // Deterministic per-building variety: height, facade family and rooftop clutter.
+                // Landmark / hand-tuned buildings keep their authored proportions.
+                BuildingVariant variant = BuildingVarietyPlan.For(b.variantSeed, bIdx);
+                if (b.category == (int)BuildingCategory.Apartment) h *= variant.HeightScale;
+                CoreMeshData facadeMesh = variant.FacadeClass == 0 ? mGlass
+                    : variant.FacadeClass == 1 ? mRes
+                    : variant.FacadeClass == 2 ? mVilla : mShop;
 
                 // Dedicated collider holder matching the exact parcel footprint
                 var colGo = new GameObject($"Col_{b.id}");
@@ -530,14 +543,17 @@ namespace Novara.City
                     {
                         // Twin 26-34m deep apartment wings flanking a landscaped central courtyard!
                         float wingD = (d - 16f) * 0.5f;
-                        AddApartmentBlock(mShop, mRes, mStone, mRoof, minX, minZ, maxX, minZ + wingD, baseY, h);
-                        AddApartmentBlock(mShop, mRes, mStone, mRoof, minX, maxZ - wingD, maxX, maxZ, baseY, h + 4f);
+                        AddApartmentBlock(mShop, facadeMesh, mStone, mRoof, minX, minZ, maxX, minZ + wingD, baseY, h);
+                        AddApartmentBlock(mShop, facadeMesh, mStone, mRoof, minX, maxZ - wingD, maxX, maxZ, baseY, h + 4f);
+                        AddRoofClutter(mStone, minX, minZ, maxX, minZ + wingD, baseY + h + 0.9f, variant.RoofClutter, b.variantSeed);
+                        AddRoofClutter(mStone, minX, maxZ - wingD, maxX, maxZ, baseY + h + 4.9f, variant.RoofClutter, b.variantSeed + 7);
                         SpawnProp(PropKind.DatePalm, parent, new Vector3(cx - w * 0.22f, CityRoadMeshBuilder.ApronY, cz), 25f, 9.0f, sharedCache);
                         SpawnProp(PropKind.DatePalm, parent, new Vector3(cx + w * 0.22f, CityRoadMeshBuilder.ApronY, cz), 140f, 8.6f, sharedCache);
                     }
                     else
                     {
-                        AddApartmentBlock(mShop, mRes, mStone, mRoof, minX, minZ, maxX, maxZ, baseY, h);
+                        AddApartmentBlock(mShop, facadeMesh, mStone, mRoof, minX, minZ, maxX, maxZ, baseY, h);
+                        AddRoofClutter(mStone, minX, minZ, maxX, maxZ, baseY + h + 0.9f, variant.RoofClutter, b.variantSeed);
                     }
                     continue;
                 }
@@ -847,8 +863,128 @@ namespace Novara.City
             }
         }
 
+        /// <summary>Rooftop mechanical clutter: water tanks / AC units that break up a flat roofline.</summary>
+        private static void AddRoofClutter(CoreMeshData mStone, float minX, float minZ, float maxX, float maxZ,
+            float y, int count, int seed)
+        {
+            if (count <= 0 || maxX - minX < 8f || maxZ - minZ < 8f) return;
+            for (int i = 0; i < count; i++)
+            {
+                float fx = ShowcaseStreetPlan.Hash01(seed, i * 11 + 1);
+                float fz = ShowcaseStreetPlan.Hash01(seed, i * 11 + 2);
+                float sx = 1.8f + ShowcaseStreetPlan.Hash01(seed, i * 11 + 3) * 2.6f;
+                float sz = 1.8f + ShowcaseStreetPlan.Hash01(seed, i * 11 + 4) * 2.6f;
+                float hh = 0.9f + ShowcaseStreetPlan.Hash01(seed, i * 11 + 5) * 1.5f;
+                float cx = Mathf.Lerp(minX + 4f, maxX - 4f, fx);
+                float cz = Mathf.Lerp(minZ + 4f, maxZ - 4f, fz);
+                AddBoxSolid(mStone, cx - sx * 0.5f, y, cz - sz * 0.5f, cx + sx * 0.5f, y + hh, cz + sz * 0.5f, 0.2f);
+            }
+        }
+
+        /// <summary>
+        /// Dresses Grand Central Blvd — the street the player and the hero car spawn on — with the props
+        /// that make a street read as lived-in. Offsets come from the road profile in the city manifest,
+        /// so props sit on the sidewalk band instead of the asphalt.
+        /// </summary>
+        private void DressShowcaseStreet(Dictionary<Material, Material> sharedCache)
+        {
+            if (_manifest == null || _manifest.roadSegments == null || _manifest.roadSegments.Length == 0) return;
+
+            var line = new List<Vec2>();
+            float rowWidth = 0f;
+            float sidewalk = 0f;
+            for (int i = 0; i < _manifest.roadSegments.Length; i++)
+            {
+                RoadSegmentDto seg = _manifest.roadSegments[i];
+                if (seg == null || string.IsNullOrEmpty(seg.id) || !seg.id.StartsWith("rs_blvd", StringComparison.Ordinal)) continue;
+                for (int c = 0; c < seg.controlPoints.Length; c++)
+                {
+                    Vec3Dto cp = seg.controlPoints[c];
+                    var v = new Vec2(cp.x, cp.z);
+                    if (line.Count == 0 || (line[line.Count - 1] - v).Length > 0.5f) line.Add(v);
+                }
+                if (rowWidth <= 0f) rowWidth = seg.derivedRowWidthM;
+                if (sidewalk <= 0f) sidewalk = LookupSidewalkWidth(seg.profileId);
+            }
+            if (line.Count < 2) return;
+
+            // Grand Central Blvd runs west -> east at a constant Z, so ordering by X gives a clean centerline.
+            line.Sort((a, c) => a.X.CompareTo(c.X));
+
+            var spec = new ShowcaseStreetSpec
+            {
+                RowHalfWidthM = rowWidth > 1f ? rowWidth * 0.5f : 14f,
+                SidewalkWidthM = sidewalk > 0.5f ? sidewalk : 4f,
+                LengthM = 210f,
+                Seed = 20270101,
+                MaxPlacements = 150,
+                AvoidStationsM = BuildAvoidStations(line, _manifest)
+            };
+
+            List<StreetPropPlacement> placements = ShowcaseStreetPlan.Build(line, spec);
+            float y = CityRoadMeshBuilder.SidewalkY + 0.02f;
+            for (int i = 0; i < placements.Count; i++)
+            {
+                StreetPropPlacement pl = placements[i];
+                SpawnProp(pl.Kind, transform, new Vector3(pl.X, y, pl.Z), pl.YawDeg, pl.HeightM, sharedCache,
+                    pl.Kind == PropKind.LampStreet);
+            }
+            Debug.Log($"[NovaraCitySliceBuilder] Showcase street dressed: {placements.Count} props along {spec.LengthM:F0}m of Grand Central Blvd.");
+        }
+
+        private float LookupSidewalkWidth(string profileId)
+        {
+            if (_manifest == null || _manifest.roadProfiles == null) return 0f;
+            for (int i = 0; i < _manifest.roadProfiles.Length; i++)
+            {
+                RoadProfileDto prof = _manifest.roadProfiles[i];
+                if (prof == null || prof.profileId != profileId) continue;
+                return Mathf.Max(prof.sidewalkLeftM, prof.sidewalkRightM);
+            }
+            return 0f;
+        }
+
+        private static float[] BuildAvoidStations(List<Vec2> line, CityManifestDto manifest)
+        {
+            if (manifest == null || manifest.intersections == null || manifest.intersections.Length == 0)
+                return Array.Empty<float>();
+
+            var stations = new List<float>();
+            for (int i = 0; i < manifest.intersections.Length; i++)
+            {
+                IntersectionDto inter = manifest.intersections[i];
+                if (inter == null) continue;
+                var p = new Vec2(inter.centerXYZ.x, inter.centerXYZ.z);
+                float station = ProjectStation(line, p);
+                if (station > 0f) stations.Add(station);
+            }
+            return stations.ToArray();
+        }
+
+        private static float ProjectStation(List<Vec2> line, Vec2 point)
+        {
+            float best = -1f;
+            float bestSqr = float.MaxValue;
+            float acc = 0f;
+            for (int i = 1; i < line.Count; i++)
+            {
+                Vec2 a = line[i - 1];
+                Vec2 b = line[i];
+                Vec2 ab = b - a;
+                float segLen = ab.Length;
+                if (segLen <= 1e-4f) continue;
+                Vec2 ap = point - a;
+                float t = Mathf.Clamp01((ap.X * ab.X + ap.Y * ab.Y) / (segLen * segLen));
+                Vec2 proj = a + ab * t;
+                float dSqr = (proj - point).LengthSquared;
+                if (dSqr < bestSqr) { bestSqr = dSqr; best = acc + segLen * t; }
+                acc += segLen;
+            }
+            return best;
+        }
+
         private static void AddApartmentBlock(
-            CoreMeshData mShop, CoreMeshData mRes, CoreMeshData mStone, CoreMeshData mRoof,
+            CoreMeshData mShop, CoreMeshData mFacade, CoreMeshData mStone, CoreMeshData mRoof,
             float minX, float minZ, float maxX, float maxZ, float baseY, float totalH)
         {
             const float shopH = 4.6f;
@@ -856,7 +992,7 @@ namespace Novara.City
             AddBoxSolid(mStone, minX - 0.35f, baseY + shopH, minZ - 0.35f, maxX + 0.35f, baseY + shopH + 0.65f, maxZ + 0.35f, 0.1f);
             float yUp = baseY + shopH + 0.65f;
             float resH = Mathf.Max(8f, totalH - shopH - 0.65f);
-            AddFacadeBox(mRes, minX + 0.5f, yUp, minZ + 0.5f, maxX - 0.5f, yUp + resH, maxZ - 0.5f, 16f, 20f);
+            AddFacadeBox(mFacade, minX + 0.5f, yUp, minZ + 0.5f, maxX - 0.5f, yUp + resH, maxZ - 0.5f, 16f, 20f);
             AddParapetAndRoof(mStone, mRoof, minX + 0.5f, minZ + 0.5f, maxX - 0.5f, maxZ - 0.5f, yUp + resH, 0.85f);
             // Rooftop mechanical room
             float cx = 0.5f * (minX + maxX), cz = 0.5f * (minZ + maxZ);
