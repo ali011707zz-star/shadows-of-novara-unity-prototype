@@ -72,6 +72,21 @@ namespace Novara.EditorTools
             var worldGo = new GameObject("CoastalWorld");
             worldGo.transform.SetParent(bootGo.transform, false);
             var worldBuilder = worldGo.AddComponent<Novara.Adventure.CoastalAdventureWorldBuilder>();
+            worldBuilder.SetVisualAssets(
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/Procedural/desert_sand_albedo.png")
+                    ?? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/PBR/beige_wall_001/beige_wall_001_color_1k.jpg"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/PBR/leafy_grass/leafy_grass_color_1k.jpg"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/PBR/beige_wall_001/beige_wall_001_color_1k.jpg"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/PBR/floor_tiles_06/floor_tiles_06_color_1k.jpg")
+                    ?? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving/hexagonal_concrete_paving_color_1k.jpg"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/PBR/painted_plaster_wall/painted_plaster_wall_color_1k.jpg"),
+                RequireModel("Assets/_Project/Models/Trees/date_palm.glb"),
+                RequireModel("Assets/_Project/Models/Trees/elm_tree.glb"),
+                RequireModel("Assets/_Project/Models/Trees/oak_tree.glb"),
+                RequireModel("Assets/_Project/Models/Props/lamp_classic.glb"),
+                RequireModel("Assets/_Project/Models/Props/bench_park.glb"),
+                RequireModel("Assets/_Project/Models/Props/fountain.glb"),
+                RequireModel("Assets/_Project/Models/Props/planter_round.glb"));
             worldBuilder.GenerateWorld();
             EditorUtility.SetDirty(worldBuilder);
 

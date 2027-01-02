@@ -81,16 +81,16 @@ namespace Novara.Simulation
         {
             QualityTier.Performance => new QualityProfileSpec(
                 QualityTier.Performance, "أداء (Performance)",
-                renderScale: 0.72f,
-                shadowDistance: 36f,
-                shadowResolution: 512,
-                shadowCascades: 1,
+                renderScale: 0.80f,
+                shadowDistance: 58f,
+                shadowResolution: 1024,
+                shadowCascades: 2,
                 maxRealtimePointLights: 2,
                 maxTrafficCars: 3,
                 maxPedestrians: 5,
-                lodBias: 0.70f,
+                lodBias: 0.85f,
                 enableBloom: false,
-                targetFps: 30),
+                targetFps: 60),
 
             QualityTier.Balanced => new QualityProfileSpec(
                 QualityTier.Balanced, "متوازن (Balanced)",

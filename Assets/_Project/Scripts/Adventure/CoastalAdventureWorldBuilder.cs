@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Novara.Core;
 
 namespace Novara.Adventure
 {
@@ -197,6 +198,41 @@ namespace Novara.Adventure
         [SerializeField] private Material archMaterial;
         [SerializeField] private Material vegetationMaterial;
 
+        [Header("Real Poly Haven PBR Textures")]
+        [SerializeField] private Texture2D sandTex;
+        [SerializeField] private Texture2D grassTex;
+        [SerializeField] private Texture2D cliffTex;
+        [SerializeField] private Texture2D stoneTex;
+        [SerializeField] private Texture2D plasterTex;
+
+        [Header("Real Sculpted GLB Prefabs")]
+        [SerializeField] private GameObject datePalmPrefab;
+        [SerializeField] private GameObject elmTreePrefab;
+        [SerializeField] private GameObject oakTreePrefab;
+        [SerializeField] private GameObject lampClassicPrefab;
+        [SerializeField] private GameObject benchParkPrefab;
+        [SerializeField] private GameObject fountainPrefab;
+        [SerializeField] private GameObject planterRoundPrefab;
+
+        public void SetVisualAssets(
+            Texture2D sand, Texture2D grass, Texture2D cliff, Texture2D stone, Texture2D plaster,
+            GameObject datePalm, GameObject elmTree, GameObject oakTree,
+            GameObject lampClassic, GameObject benchPark, GameObject fountain, GameObject planterRound)
+        {
+            sandTex = sand;
+            grassTex = grass;
+            cliffTex = cliff;
+            stoneTex = stone;
+            plasterTex = plaster;
+            datePalmPrefab = datePalm;
+            elmTreePrefab = elmTree;
+            oakTreePrefab = oakTree;
+            lampClassicPrefab = lampClassic;
+            benchParkPrefab = benchPark;
+            fountainPrefab = fountain;
+            planterRoundPrefab = planterRound;
+        }
+
         public Vector3 PlayerSpawnWorld => new Vector3(CoastalWorldMath.PlayerSpawnX, CoastalWorldMath.QuayY + 0.14f, CoastalWorldMath.PlayerSpawnZ);
         public float PlayerSpawnYawDeg => CoastalWorldMath.PlayerSpawnYawDeg;
         public BoatController HeroBoat => heroBoat;
@@ -315,6 +351,18 @@ namespace Novara.Adventure
             terrainMaterial = MakeMat("Custom/CoastalTerrain", "Mat_CoastalTerrain");
             archMaterial = MakeMat("Custom/StylizedArchitecture", "Mat_StylizedArchitecture");
             vegetationMaterial = MakeMat("Custom/CoastalVegetation", "Mat_CoastalVegetation");
+
+            if (terrainMaterial != null)
+            {
+                if (sandTex != null && terrainMaterial.HasProperty("_SandTex")) terrainMaterial.SetTexture("_SandTex", sandTex);
+                if (grassTex != null && terrainMaterial.HasProperty("_GrassTex")) terrainMaterial.SetTexture("_GrassTex", grassTex);
+                if (cliffTex != null && terrainMaterial.HasProperty("_CliffTex")) terrainMaterial.SetTexture("_CliffTex", cliffTex);
+                if (stoneTex != null && terrainMaterial.HasProperty("_StoneTex")) terrainMaterial.SetTexture("_StoneTex", stoneTex);
+            }
+            if (archMaterial != null && plasterTex != null && archMaterial.HasProperty("_PlasterTex"))
+            {
+                archMaterial.SetTexture("_PlasterTex", plasterTex);
+            }
         }
 
         private static Material MakeSkyMat(string shaderName, string matName)
@@ -539,9 +587,23 @@ namespace Novara.Adventure
                 b.AddOrientedBox(new Vector3(x, archY + 0.42f, brZ - brW * 0.5f + 0.18f), new Vector3(segLen + 0.12f, 0.85f, 0.36f), rot, coping);
             }
             AddBoxCollider(cols, "Col_StoneBridgeDeck", new Vector3(-70f, CoastalWorldMath.QuayY + 0.25f, brZ), new Vector3(19f, 0.5f, brW));
-            // Stone bridge abutments
+            // Solid parapet guardrails along both sides of Stone Arch Bridge
+            AddBoxCollider(cols, "Col_BridgeRailN", new Vector3(-70f, CoastalWorldMath.QuayY + 1.15f, brZ + brW * 0.5f), new Vector3(19.5f, 1.8f, 0.4f));
+            AddBoxCollider(cols, "Col_BridgeRailS", new Vector3(-70f, CoastalWorldMath.QuayY + 1.15f, brZ - brW * 0.5f), new Vector3(19.5f, 1.8f, 0.4f));
+            // Smooth stone approach ramps connecting bridge cleanly onto west beach sand & east quay!
+            b.AddOrientedBox(new Vector3(-83.0f, 1.85f, brZ), new Vector3(6.4f, 0.85f, brW + 0.2f), Quaternion.Euler(0f, 0f, 13.5f), stone);
+            var wrGo = new GameObject("Col_BridgeWestRamp");
+            wrGo.transform.SetParent(cols, false);
+            wrGo.transform.position = new Vector3(-83.0f, 1.85f, brZ);
+            wrGo.transform.rotation = Quaternion.Euler(0f, 0f, 13.5f);
+            wrGo.AddComponent<BoxCollider>().size = new Vector3(6.4f, 0.85f, brW + 0.2f);
             b.AddOrientedBox(new Vector3(-79.5f, 1.0f, brZ), new Vector3(2.8f, 3.8f, brW + 0.8f), Quaternion.identity, stoneDark);
             b.AddOrientedBox(new Vector3(-60.5f, 1.0f, brZ), new Vector3(2.8f, 3.8f, brW + 0.8f), Quaternion.identity, stoneDark);
+
+            // Seawall invisible safety barrier along z = -12.3 leaving wide clear openings at Main Pier (-24) and Market Pier (+28)
+            AddBoxCollider(cols, "Col_SeawallRailW", new Vector3(-45.5f, CoastalWorldMath.QuayY + 1.0f, -12.3f), new Vector3(36.0f, 2.0f, 0.55f));
+            AddBoxCollider(cols, "Col_SeawallRailM", new Vector3(2.0f, CoastalWorldMath.QuayY + 1.0f, -12.3f), new Vector3(46.5f, 2.0f, 0.55f));
+            AddBoxCollider(cols, "Col_SeawallRailE", new Vector3(49.5f, CoastalWorldMath.QuayY + 1.0f, -12.3f), new Vector3(37.5f, 2.0f, 0.55f));
         }
 
         private void BuildTimberPier(MeshBuilder b, Transform cols, float cx, float zStart, float zEnd, float width, float deckY,
@@ -698,7 +760,7 @@ namespace Novara.Adventure
                         AddWindowOnFace(b, basePos, rot * Quaternion.Euler(0f, 180f, 0f), new Vector3(wx, wy, frontZ + 0.05f), 0.96f, 1.24f, glassTint, trimCream, shutter);
                     }
 
-                    // Upper-floor Juliet wrought-iron balconies!
+                    // Upper-floor Juliet wrought-iron balconies + French glass balcony door!
                     if (h.HasBalcony && fl >= 1)
                     {
                         float by = fl * h.FloorHeight + 0.22f;
@@ -706,6 +768,7 @@ namespace Novara.Adventure
                         b.AddOrientedBox(basePos + rot * new Vector3(0f, by + 0.88f, frontZ + 1.05f), new Vector3(2.8f, 0.08f, 0.08f), rot, iron);
                         for (int r = -2; r <= 2; r++)
                             b.AddOrientedBox(basePos + rot * new Vector3(r * 0.62f, by + 0.44f, frontZ + 1.05f), new Vector3(0.06f, 0.82f, 0.06f), rot, iron);
+                        AddWindowOnFace(b, basePos, rot, new Vector3(0f, by + 1.15f, frontZ + 0.06f), 1.38f, 2.05f, glassTint, trimCream, shutter);
                     }
                 }
 
@@ -833,25 +896,28 @@ namespace Novara.Adventure
             b.AddOrientedBox(wp + new Vector3(0f, 17.4f, 0f), new Vector3(0.95f, 1.2f, 0.95f), Quaternion.identity, glowGlass, uvX: 0.85f, aoBot: 0.95f, aoTop: 1.0f);
             AddBoxCollider(cols, "Col_Watchtower", wp + new Vector3(0f, 8.5f, 0f), new Vector3(7.5f, 17f, 7.5f));
 
-            // 4. Central Piazza Octagonal Fountain (0, 12.0, 82)
+            // 4. Central Piazza Fountain (0, 12.0, 82) — prefers real sculpted fountain.glb!
             Vector3 fp = new Vector3(0f, CoastalWorldMath.PiazzaY, 82f);
-            b.AddCylinder(fp, 3.9f, 3.9f, 0.95f, 8, cream);
-            b.AddCylinder(fp + new Vector3(0f, 0.72f, 0f), 3.35f, 3.35f, 0.16f, 8, water, uvX: 0.76f, aoBot: 0.92f, aoTop: 1.0f);
-            b.AddCylinder(fp + new Vector3(0f, 0.8f, 0f), 0.72f, 0.56f, 2.2f, 8, stone);
-            b.AddCylinder(fp + new Vector3(0f, 2.8f, 0f), 1.45f, 1.45f, 0.32f, 8, cream);
-            AddBoxCollider(cols, "Col_Fountain", fp + new Vector3(0f, 0.6f, 0f), new Vector3(6.8f, 1.2f, 6.8f));
+            if (fountainPrefab == null)
+            {
+                b.AddCylinder(fp, 3.9f, 3.9f, 0.95f, 8, cream);
+                b.AddCylinder(fp + new Vector3(0f, 0.72f, 0f), 3.35f, 3.35f, 0.16f, 8, water, uvX: 0.76f, aoBot: 0.92f, aoTop: 1.0f);
+                b.AddCylinder(fp + new Vector3(0f, 0.8f, 0f), 0.72f, 0.56f, 2.2f, 8, stone);
+                b.AddCylinder(fp + new Vector3(0f, 2.8f, 0f), 1.45f, 1.45f, 0.32f, 8, cream);
+            }
+            AddBoxCollider(cols, "Col_Fountain", fp + new Vector3(0f, 0.9f, 0f), new Vector3(5.6f, 1.8f, 5.6f));
         }
 
         private void BuildHarborProps(MeshBuilder b)
         {
             Color wood = new Color(0.46f, 0.30f, 0.18f);
-            Color woodCrate = new Color(0.66f, 0.48f, 0.28f);
+            Color woodCrate = new Color(0.60f, 0.44f, 0.26f);
             Color[] stallCols =
             {
-                new Color(0.84f, 0.24f, 0.20f),
-                new Color(0.16f, 0.46f, 0.70f),
-                new Color(0.20f, 0.56f, 0.34f),
-                new Color(0.88f, 0.62f, 0.18f)
+                new Color(0.76f, 0.24f, 0.20f),
+                new Color(0.16f, 0.40f, 0.62f),
+                new Color(0.20f, 0.48f, 0.32f),
+                new Color(0.78f, 0.54f, 0.18f)
             };
 
             // 4 Colorful coastal market stalls along quay promenade
@@ -882,19 +948,15 @@ namespace Novara.Adventure
                 b.AddCylinder(p + new Vector3(1.1f, 0f, 0.3f), 0.36f, 0.36f, 0.95f, 8, wood);
             }
 
-            // Warm glowing harbor & town lantern posts
-            for (float x = -54f; x <= 58f; x += 18f)
-                AddLanternPost(b, new Vector3(x, CoastalWorldMath.QuayY, -9.8f), 3.6f);
-            for (float z = 28f; z <= 60f; z += 16f)
+            // Only emit procedural lamp posts if lamp_classic.glb wasn't wired
+            if (lampClassicPrefab == null)
             {
-                AddLanternPost(b, new Vector3(-7.5f, CoastalWorldMath.OldTownY, z), 3.5f);
-                AddLanternPost(b, new Vector3(7.5f, CoastalWorldMath.OldTownY, z), 3.5f);
+                for (float x = -54f; x <= 58f; x += 18f)
+                    AddLanternPost(b, new Vector3(x, CoastalWorldMath.QuayY, -9.8f), 3.6f);
             }
-            for (int a = 0; a < 6; a++)
-            {
-                float ang = a * Mathf.PI / 3f + 0.5f;
-                AddLanternPost(b, new Vector3(Mathf.Cos(ang) * 14f, CoastalWorldMath.PiazzaY, 89f + Mathf.Sin(ang) * 12f), 3.7f);
-            }
+
+            // Spawn real sculpted GLB trees, palms, classic lamps, benches, planters & fountain!
+            SpawnRealGlbPropsAndTrees();
         }
 
         private static void AddLanternPost(MeshBuilder b, Vector3 basePos, float height)
@@ -906,54 +968,92 @@ namespace Novara.Adventure
             b.AddPyramidRoof(basePos + new Vector3(0f, height + 0.52f, 0f), 0.34f, 0.30f, Quaternion.identity, iron);
         }
 
-        private void BuildVegetation(MeshBuilder v)
+        private void SpawnRealGlbPropsAndTrees()
         {
-            Color trunk = new Color(0.42f, 0.29f, 0.18f);
-            Color cypress = new Color(0.16f, 0.42f, 0.22f);
-            Color pine = new Color(0.22f, 0.50f, 0.24f);
-            Color palmLeaf = new Color(0.28f, 0.58f, 0.22f);
-            Color grass = new Color(0.32f, 0.64f, 0.24f);
-            Color[] bougainvillea = { new Color(0.88f, 0.20f, 0.50f), new Color(0.94f, 0.36f, 0.32f), new Color(0.92f, 0.58f, 0.18f) };
+            var glbRoot = new GameObject("Coastal_GLB_PropsAndFlora").transform;
+            glbRoot.SetParent(transform, false);
+            var matCache = new Dictionary<Material, Material>();
 
-            // 1. Coastal Date Palms along Quay, Western Beach & Pine Island
-            Vector2[] palmSpots =
+            // 1. Real sculpted Fountain centerpiece in Campanile Piazza
+            if (fountainPrefab != null)
+                SpawnGroundedGlb(fountainPrefab, glbRoot, "Piazza_Fountain", new Vector3(0f, CoastalWorldMath.PiazzaY, 82f), 0f, 2.75f, matCache, castShadows: true);
+
+            // 2. Real classic coastal lantern posts along Quay, Old Town & Piazza
+            if (lampClassicPrefab != null)
             {
-                new Vector2(-50f, -6f), new Vector2(-32f, -6f), new Vector2(-2f, -6f), new Vector2(20f, -6f), new Vector2(52f, -6f),
-                new Vector2(-88f, -10f), new Vector2(-102f, -6f), new Vector2(-114f, -12f), new Vector2(-94f, 4f),
-                new Vector2(6f, -106f), new Vector2(24f, -110f), new Vector2(-96f, -128f), new Vector2(114f, -128f)
-            };
-            for (int i = 0; i < palmSpots.Length; i++)
-            {
-                float x = palmSpots[i].x, z = palmSpots[i].y;
-                float y = CoastalWorldMath.SampleHeight(x, z);
-                if (y < 0.2f) continue;
-                AddPalm(v, new Vector3(x, y - 0.1f, z), 7.5f + (i % 3) * 1.4f, i * 1.7f, trunk, palmLeaf);
+                for (float x = -54f; x <= 58f; x += 18f)
+                    SpawnGroundedGlb(lampClassicPrefab, glbRoot, $"Lamp_Q_{x:F0}", new Vector3(x, CoastalWorldMath.QuayY, -9.8f), 0f, 4.1f, matCache, castShadows: false);
+                for (float z = 30f; z <= 58f; z += 14f)
+                {
+                    SpawnGroundedGlb(lampClassicPrefab, glbRoot, $"Lamp_OTW_{z:F0}", new Vector3(-7.6f, CoastalWorldMath.OldTownY, z), 90f, 3.8f, matCache, castShadows: false);
+                    SpawnGroundedGlb(lampClassicPrefab, glbRoot, $"Lamp_OTE_{z:F0}", new Vector3(7.6f, CoastalWorldMath.OldTownY, z), -90f, 3.8f, matCache, castShadows: false);
+                }
+                for (int a = 0; a < 6; a++)
+                {
+                    float ang = a * Mathf.PI / 3f + 0.5f;
+                    SpawnGroundedGlb(lampClassicPrefab, glbRoot, $"Lamp_PZ_{a}", new Vector3(Mathf.Cos(ang) * 14f, CoastalWorldMath.PiazzaY, 89f + Mathf.Sin(ang) * 12f), 0f, 4.0f, matCache, castShadows: false);
+                }
             }
 
-            // 2. Deterministic hillsides, town terraces & islands: Cypress, Umbrella Pines, Bougainvillea & Grass
+            // 3. Park benches & round stone planters along promenade & Piazza!
+            if (benchParkPrefab != null)
+            {
+                float[] bx = { -48f, -18f, 6f, 34f, 50f };
+                for (int i = 0; i < bx.Length; i++)
+                    SpawnGroundedGlb(benchParkPrefab, glbRoot, $"Bench_Q_{i}", new Vector3(bx[i], CoastalWorldMath.QuayY, -7.8f), 180f, 0.95f, matCache, castShadows: true);
+                SpawnGroundedGlb(benchParkPrefab, glbRoot, "Bench_PZ_W", new Vector3(-8.5f, CoastalWorldMath.PiazzaY, 82f), 90f, 0.95f, matCache, castShadows: true);
+                SpawnGroundedGlb(benchParkPrefab, glbRoot, "Bench_PZ_E", new Vector3(8.5f, CoastalWorldMath.PiazzaY, 82f), -90f, 0.95f, matCache, castShadows: true);
+            }
+            if (planterRoundPrefab != null)
+            {
+                float[] px = { -55f, -33f, -14f, 16f, 38f, 55f };
+                for (int i = 0; i < px.Length; i++)
+                    SpawnGroundedGlb(planterRoundPrefab, glbRoot, $"Planter_Q_{i}", new Vector3(px[i], CoastalWorldMath.QuayY, -1.2f), i * 37f, 1.35f, matCache, castShadows: false);
+                SpawnGroundedGlb(planterRoundPrefab, glbRoot, "Planter_PZ_SW", new Vector3(-11f, CoastalWorldMath.PiazzaY, 76f), 12f, 1.45f, matCache, castShadows: false);
+                SpawnGroundedGlb(planterRoundPrefab, glbRoot, "Planter_PZ_SE", new Vector3(11f, CoastalWorldMath.PiazzaY, 76f), 42f, 1.45f, matCache, castShadows: false);
+            }
+
+            // 4. Real sculpted Date Palms (date_palm.glb) along Quay, Beach & Islands!
+            if (datePalmPrefab != null)
+            {
+                Vector2[] palmSpots =
+                {
+                    new Vector2(-50f, -5.8f), new Vector2(-32f, -5.8f), new Vector2(-2f, -5.8f), new Vector2(20f, -5.8f), new Vector2(52f, -5.8f),
+                    new Vector2(-92f, -8f), new Vector2(-104f, -4f), new Vector2(-115f, -10f), new Vector2(-96f, 8f),
+                    new Vector2(6f, -106f), new Vector2(24f, -110f), new Vector2(-96f, -128f), new Vector2(114f, -128f)
+                };
+                for (int i = 0; i < palmSpots.Length; i++)
+                {
+                    float x = palmSpots[i].x, z = palmSpots[i].y;
+                    float y = CoastalWorldMath.SampleHeight(x, z);
+                    if (y < 0.25f) continue;
+                    SpawnGroundedGlb(datePalmPrefab, glbRoot, $"DatePalm_{i}", new Vector3(x, y - 0.12f, z), i * 53f, 7.6f + (i % 3) * 1.4f, matCache, castShadows: true);
+                }
+            }
+
+            // 5. Real lush Elm & Oak Trees (elm_tree.glb / oak_tree.glb) across Piazza, Hills, Headlands & Pine Island!
             int seed = 1337;
             float Rand01() { seed = seed * 1664525 + 1013904223; return ((seed >> 8) & 0xFFFF) / 65535f; }
 
-            // Cypress accents framing Piazza & Old Town lanes
-            Vector2[] cypressSpots =
+            Vector2[] heroTrees =
             {
-                new Vector2(-13f, 82f), new Vector2(13f, 82f), new Vector2(-16f, 98f), new Vector2(16f, 98f),
-                new Vector2(-46f, 68f), new Vector2(46f, 68f), new Vector2(-60f, 36f), new Vector2(62f, 36f),
-                new Vector2(102f, -20f), new Vector2(122f, -18f), new Vector2(-124f, -20f)
+                new Vector2(-14f, 82f), new Vector2(14f, 82f), new Vector2(-16f, 99f), new Vector2(16f, 99f),
+                new Vector2(-46f, 67f), new Vector2(46f, 67f), new Vector2(-59f, 36f), new Vector2(61f, 36f),
+                new Vector2(100f, -18f), new Vector2(124f, -18f), new Vector2(-124f, -20f)
             };
-            foreach (Vector2 pt in cypressSpots)
+            for (int i = 0; i < heroTrees.Length; i++)
             {
-                float y = CoastalWorldMath.SampleHeight(pt.x, pt.y);
-                AddCypress(v, new Vector3(pt.x, y - 0.15f, pt.y), 7.5f + Rand01() * 3.0f, trunk, cypress);
+                GameObject pf = (i % 2 == 0) ? (elmTreePrefab ?? oakTreePrefab) : (oakTreePrefab ?? elmTreePrefab);
+                if (pf == null) continue;
+                float y = CoastalWorldMath.SampleHeight(heroTrees[i].x, heroTrees[i].y);
+                SpawnGroundedGlb(pf, glbRoot, $"TownTree_{i}", new Vector3(heroTrees[i].x, y - 0.18f, heroTrees[i].y), i * 71f, 7.2f + Rand01() * 2.8f, matCache, castShadows: true);
             }
 
-            // Scattered Umbrella Stone Pines across hills & offshore Pine Island!
-            for (int i = 0; i < 65; i++)
+            for (int i = 0; i < 42; i++)
             {
                 float x, z;
-                if (i < 10)
+                if (i < 9)
                 {
-                    // Pine Island lush grove
                     float a = Rand01() * Mathf.PI * 2f;
                     float r = 4f + Rand01() * 22f;
                     x = 18f + Mathf.Cos(a) * r;
@@ -961,83 +1061,64 @@ namespace Novara.Adventure
                 }
                 else
                 {
-                    x = Mathf.Lerp(-210f, 210f, Rand01());
-                    z = Mathf.Lerp(118f, 250f, Rand01());
+                    x = Mathf.Lerp(-205f, 205f, Rand01());
+                    z = Mathf.Lerp(120f, 245f, Rand01());
                 }
                 float y = CoastalWorldMath.SampleHeight(x, z);
-                if (y < 1.2f || y > 48f) continue;
-                AddUmbrellaPine(v, new Vector3(x, y - 0.25f, z), 7.5f + Rand01() * 4.5f, trunk, pine);
+                if (y < 1.2f || y > 46f) continue;
+                GameObject pf = (i % 3 == 0) ? (oakTreePrefab ?? elmTreePrefab) : (elmTreePrefab ?? oakTreePrefab);
+                if (pf == null) continue;
+                SpawnGroundedGlb(pf, glbRoot, $"HillTree_{i}", new Vector3(x, y - 0.25f, z), Rand01() * 360f, 8.2f + Rand01() * 4.2f, matCache, castShadows: false);
             }
+        }
 
-            // Vibrant flowering Bougainvillea shrubs near stairways & plaza walls
-            for (int i = 0; i < 28; i++)
+        private static void SpawnGroundedGlb(GameObject prefab, Transform parent, string name,
+            Vector3 worldPos, float yawDeg, float targetHeight, Dictionary<Material, Material> matCache, bool castShadows)
+        {
+            var go = Instantiate(prefab, parent);
+            go.name = name;
+            go.transform.position = worldPos;
+            go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+            AssetGroundingUtility.FitHeightAndGround(go, targetHeight, worldPos.y);
+            AssetGroundingUtility.EnableGpuInstancingAndCollectEmissives(go, null, Color.white, 0f, false, matCache);
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
-                float x = (i < 14) ? Mathf.Lerp(-54f, 54f, i / 13f) : Mathf.Lerp(-40f, 40f, (i - 14) / 13f);
-                float z = (i < 14) ? 24.0f : 69.5f;
-                if (Mathf.Abs(x) < 10f) continue;
-                float y = CoastalWorldMath.SampleHeight(x, z);
-                v.AddCanopyPuff(new Vector3(x, y + 0.75f, z), 1.35f, 0.95f, 1.25f, bougainvillea[i % 3], 0.1f, 0.9f);
+                r.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                r.receiveShadows = true;
+                var mats = r.sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    if (mats[m] != null && mats[m].HasProperty("_Smoothness"))
+                        mats[m].SetFloat("_Smoothness", Mathf.Min(mats[m].GetFloat("_Smoothness"), 0.22f));
+                }
             }
+        }
 
-            // Lush wind-swaying emerald grass tufts across meadows & headland cliffs
-            for (int i = 0; i < 110; i++)
+        private void BuildVegetation(MeshBuilder v)
+        {
+            // Keep CoastalVegetation.shader strictly for lush, low, swaying meadow grass blades rooted flush on terrain!
+            Color grass = new Color(0.32f, 0.48f, 0.20f);
+            int seed = 4099;
+            float Rand01() { seed = seed * 1664525 + 1013904223; return ((seed >> 8) & 0xFFFF) / 65535f; }
+
+            for (int i = 0; i < 160; i++)
             {
-                float x = Mathf.Lerp(-175f, 175f, Rand01());
-                float z = Mathf.Lerp(-35f, 185f, Rand01());
+                float x = Mathf.Lerp(-170f, 170f, Rand01());
+                float z = Mathf.Lerp(-32f, 185f, Rand01());
                 CoastalPathSample pm = CoastalWorldMath.SamplePathMask(x, z);
-                if (pm.Cobble > 0.25f || pm.Plaza > 0.25f) continue;
+                if (pm.Cobble > 0.20f || pm.Plaza > 0.20f) continue;
                 float y = CoastalWorldMath.SampleHeight(x, z);
-                if (y < 2.2f || y > 38f) continue;
-                Vector3 gp = new Vector3(x, y, z);
-                float h = 0.65f + Rand01() * 0.55f;
-                float w = 0.28f;
+                if (y < 2.2f || y > 36f) continue;
+                Vector3 gp = new Vector3(x, y - 0.05f, z);
+                float h = 0.55f + Rand01() * 0.48f;
+                float w = 0.22f;
                 for (int b = 0; b < 2; b++)
                 {
-                    float a = b * 1.1f + Rand01();
+                    float a = b * 1.15f + Rand01();
                     Vector3 dx = new Vector3(Mathf.Cos(a) * w, 0f, Mathf.Sin(a) * w);
-                    v.AddTri(gp - dx, gp + dx, gp + new Vector3(0.08f, h, -0.05f), Vector3.up,
+                    v.AddTri(gp - dx, gp + dx, gp + new Vector3(0.06f, h, -0.04f), Vector3.up,
                         new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 1), grass);
                 }
-            }
-        }
-
-        private static void AddCypress(MeshBuilder v, Vector3 p, float h, Color trunk, Color leaf)
-        {
-            v.AddCylinder(p, 0.26f, 0.16f, h * 0.26f, 5, trunk, uvX: 0f, aoBot: 0f, aoTop: 0.15f);
-            v.AddCanopyPuff(p + new Vector3(0f, h * 0.42f, 0f), 1.05f, h * 0.26f, 1.05f, leaf, 0.15f, 0.55f);
-            v.AddCanopyPuff(p + new Vector3(0f, h * 0.68f, 0f), 0.78f, h * 0.25f, 0.78f, leaf, 0.35f, 0.85f);
-            v.AddCanopyPuff(p + new Vector3(0f, h * 0.90f, 0f), 0.44f, h * 0.18f, 0.44f, leaf, 0.65f, 1.0f);
-        }
-
-        private static void AddUmbrellaPine(MeshBuilder v, Vector3 p, float h, Color trunk, Color leaf)
-        {
-            v.AddCylinder(p, 0.42f, 0.24f, h * 0.68f, 6, trunk, uvX: 0f, aoBot: 0f, aoTop: 0.18f);
-            v.AddCanopyPuff(p + new Vector3(0f, h * 0.78f, 0f), h * 0.46f, h * 0.22f, h * 0.44f, leaf, 0.35f, 0.95f);
-            v.AddCanopyPuff(p + new Vector3(1.1f, h * 0.82f, 0.5f), h * 0.28f, h * 0.16f, h * 0.26f, leaf, 0.45f, 1.0f);
-        }
-
-        private static void AddPalm(MeshBuilder v, Vector3 p, float h, float yaw, Color trunk, Color leaf)
-        {
-            Vector3 lean = new Vector3(Mathf.Cos(yaw) * 0.22f, 1f, Mathf.Sin(yaw) * 0.22f);
-            Vector3 cur = p;
-            const int segs = 5;
-            for (int i = 0; i < segs; i++)
-            {
-                Vector3 next = cur + lean * (h / segs);
-                float r0 = Mathf.Lerp(0.32f, 0.17f, i / (float)segs);
-                float r1 = Mathf.Lerp(0.32f, 0.17f, (i + 1) / (float)segs);
-                v.AddCylinder(cur, r0, r1, h / segs, 6, trunk, uvX: 0f, aoBot: i * 0.04f, aoTop: (i + 1) * 0.04f, capTop: false);
-                cur = next;
-            }
-            for (int f = 0; f < 6; f++)
-            {
-                float a = f * (Mathf.PI * 2f / 6f) + yaw;
-                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                Vector3 side = new Vector3(-dir.z, 0f, dir.x) * 0.46f;
-                Vector3 mid = cur + dir * 1.65f + Vector3.up * 0.55f;
-                Vector3 tip = cur + dir * 3.35f - Vector3.up * 0.65f;
-                v.AddTri(cur - side * 0.5f, cur + side * 0.5f, mid, Vector3.up, new Vector2(0, 0.2f), new Vector2(0, 0.2f), new Vector2(0, 0.65f), leaf);
-                v.AddTri(mid - side, mid + side, tip, Vector3.up, new Vector2(0, 0.65f), new Vector2(0, 0.65f), new Vector2(0, 1.0f), leaf);
             }
         }
 

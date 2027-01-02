@@ -188,6 +188,13 @@ namespace Novara.Adventure
             }
             else
             {
+                // Safety clamp: prevent player from falling into seabed and walking underneath beach/quay meshes!
+                Vector3 pp = player.transform.position;
+                if (pp.y < CoastalWorldMath.SeaLevel - 0.1f)
+                {
+                    player.transform.position = new Vector3(CoastalWorldMath.PlayerSpawnX, CoastalWorldMath.QuayY + 0.2f, CoastalWorldMath.PlayerSpawnZ);
+                }
+
                 BoatController nearest = BoatController.FindNearest(player.transform.position, 8.5f);
                 SetPromptVisible(nearest != null, "ركوب القارب");
                 if (nearest != null && _input.InteractPressed)
@@ -305,29 +312,29 @@ namespace Novara.Adventure
             var lookPad = MakePanel("TouchLookPad", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0));
             lookPad.gameObject.AddComponent<TouchLookDragZone>().Bind(_input);
 
-            // Top-left stylized coastal minimap showing bay, town terraces, Lighthouse & 3 offshore islands!
-            var map = MakePanel("CoastalMinimap", root, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -20), new Vector2(160, 160), new Color(0.06f, 0.24f, 0.42f, 0.84f));
+            // Top-left stylized coastal minimap (padded clear of Android status bar/notch)
+            var map = MakePanel("CoastalMinimap", root, new Vector2(0, 1), new Vector2(0, 1), new Vector2(36, -54), new Vector2(154, 154), new Color(0.05f, 0.16f, 0.30f, 0.86f));
             map.pivot = new Vector2(0, 1);
-            MakePanel("MapLandMain", map, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WorldToMap(0f, 70f), new Vector2(138f, 64f), new Color(0.32f, 0.62f, 0.30f, 0.86f));
-            MakePanel("MapTown", map, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WorldToMap(0f, 45f), new Vector2(58f, 42f), new Color(0.86f, 0.72f, 0.56f, 0.90f));
-            MakeCircle("MapPineIsle", map, WorldToMap(18f, -122f), new Vector2(20f, 20f), new Color(0.32f, 0.68f, 0.34f, 0.92f));
-            MakeCircle("MapReefIsle", map, WorldToMap(122f, -138f), new Vector2(16f, 16f), new Color(0.68f, 0.62f, 0.52f, 0.92f));
-            MakeCircle("MapAtollIsle", map, WorldToMap(-104f, -136f), new Vector2(16f, 16f), new Color(0.88f, 0.78f, 0.54f, 0.92f));
+            MakePanel("MapLandMain", map, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WorldToMap(0f, 70f), new Vector2(132f, 60f), new Color(0.30f, 0.54f, 0.28f, 0.90f));
+            MakePanel("MapTown", map, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WorldToMap(0f, 45f), new Vector2(56f, 40f), new Color(0.76f, 0.62f, 0.48f, 0.92f));
+            MakeCircle("MapPineIsle", map, WorldToMap(18f, -122f), new Vector2(18f, 18f), new Color(0.30f, 0.58f, 0.30f, 0.92f));
+            MakeCircle("MapReefIsle", map, WorldToMap(122f, -138f), new Vector2(15f, 15f), new Color(0.62f, 0.56f, 0.46f, 0.92f));
+            MakeCircle("MapAtollIsle", map, WorldToMap(-104f, -136f), new Vector2(15f, 15f), new Color(0.80f, 0.70f, 0.50f, 0.92f));
             MakeCircle("MapLighthouse", map, WorldToMap(112f, -26f), new Vector2(8f, 8f), new Color(0.95f, 0.28f, 0.24f, 1f));
             _mapBoatDot = MakeCircle("BoatDot", map, Vector2.zero, new Vector2(10f, 10f), new Color(1.0f, 0.86f, 0.28f, 1f));
             _mapPlayerDot = MakeCircle("PlayerDot", map, Vector2.zero, new Vector2(9f, 9f), new Color(0.24f, 0.95f, 1.0f, 1f));
 
             // Top-center compact FPS readout
-            var perfBox = MakePanel("PerfBox", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(460, 44), new Color(0.04f, 0.08f, 0.14f, 0.56f));
+            var perfBox = MakePanel("PerfBox", root, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -54), new Vector2(440, 42), new Color(0.04f, 0.08f, 0.14f, 0.64f));
             perfBox.pivot = new Vector2(0.5f, 1);
-            _perfText = MakeText("PerfText", perfBox, "FPS: --", 16, new Vector2(0.5f, 0.5f), new Vector2(440, 38), new Color(0.88f, 0.98f, 0.90f), TextAnchor.MiddleCenter);
+            _perfText = MakeText("PerfText", perfBox, "FPS: --", 16, new Vector2(0.5f, 0.5f), new Vector2(420, 36), new Color(0.88f, 0.98f, 0.90f), TextAnchor.MiddleCenter);
 
-            // Top-right clock + quick Settings button
-            var clockBox = MakePanel("ClockBox", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -20), new Vector2(150, 56), new Color(0.05f, 0.10f, 0.18f, 0.76f));
+            // Top-right clock + quick Settings button (padded clear of Android status clock!)
+            var clockBox = MakePanel("ClockBox", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-42, -54), new Vector2(138, 54), new Color(0.05f, 0.12f, 0.22f, 0.84f));
             clockBox.pivot = new Vector2(1, 1);
-            _clockText = MakeText("ClockText", clockBox, "13:30", 24, new Vector2(0.5f, 0.5f), new Vector2(130, 44), Color.white, TextAnchor.MiddleCenter);
+            _clockText = MakeText("ClockText", clockBox, "13:30", 24, new Vector2(0.5f, 0.5f), new Vector2(124, 42), Color.white, TextAnchor.MiddleCenter);
 
-            var setBtn = MakeButton("SettingsBtn", root, "الوقت والجو", new Vector2(1, 1), new Vector2(-190, -20), new Vector2(168, 56),
+            var setBtn = MakeButton("SettingsBtn", root, "الوقت والجو", new Vector2(1, 1), new Vector2(-194, -54), new Vector2(168, 54),
                 () => { if (_settingsPanel != null) _settingsPanel.SetActive(!_settingsPanel.activeSelf); });
             setBtn.GetComponent<RectTransform>().pivot = new Vector2(1, 1);
 
