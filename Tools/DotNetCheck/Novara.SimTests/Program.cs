@@ -117,6 +117,9 @@ namespace Novara.SimTests
             // 8. Novara.CityCore (CityData + CityValidator L1/L2)
             CityCoreTests.Run(Assert);
 
+            // 9. Port Novara Coastal Adventure World Math
+            CoastalWorldTests.Run(Assert);
+
             Console.WriteLine($"=== SUMMARY: {_passed} PASSED / {_failed} FAILED ===");
             return _failed == 0 ? 0 : 1;
         }

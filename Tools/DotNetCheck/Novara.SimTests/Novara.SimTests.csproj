@@ -9,5 +9,6 @@
   <ItemGroup>
     <Compile Include="..\..\..\Assets\_Project\Scripts\Simulation\**\*.cs" />
     <Compile Include="..\..\..\Assets\_Project\Scripts\CityCore\**\*.cs" />
+    <Compile Include="..\..\..\Assets\_Project\Scripts\Adventure\CoastalWorldMath.cs" />
   </ItemGroup>
 </Project>

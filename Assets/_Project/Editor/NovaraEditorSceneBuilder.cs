@@ -43,194 +43,77 @@ namespace Novara.EditorTools
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // Skybox material from Poly Haven CC0 HDR
-            var hdr = AssetDatabase.LoadAssetAtPath<Texture>("Assets/_Project/Art/Skybox/sky_1k.hdr");
-            if (hdr != null)
-            {
-                string skyPath = "Assets/_Project/Materials/Mat_Novara_Sky.mat";
-                var skyMat = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
-                if (skyMat == null)
-                {
-                    Shader skyShader = Shader.Find("Skybox/Panoramic");
-                    if (skyShader != null)
-                    {
-                        skyMat = new Material(skyShader) { name = "Mat_Novara_Sky" };
-                        AssetDatabase.CreateAsset(skyMat, skyPath);
-                    }
-                }
-                if (skyMat != null)
-                {
-                    skyMat.SetTexture("_MainTex", hdr);
-                    EditorUtility.SetDirty(skyMat);
-                    RenderSettings.skybox = skyMat;
-                }
-            }
-            else
-            {
-                Debug.LogError("[NovaraBuilder] Missing skybox HDR at Assets/_Project/Art/Skybox/sky_1k.hdr");
-            }
+            // Custom/CoastalSky skybox is created by CoastalAdventureWorldBuilder and assigned/persisted by CoastalAtmosphereController
 
-            // Main Camera framed behind new PlayerSpawn looking across Hero Roadster toward Grand Central Blvd & Luxury Mall
+            // Main Camera framed on sunlit Harbor Quay looking across main boat pier, Hero Sailboat, turquoise bay, town terraces & Lighthouse
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.Skybox;
-            cam.nearClipPlane = 0.2f;
-            cam.farClipPlane = 1100f;
+            cam.nearClipPlane = 0.25f;
+            cam.farClipPlane = 1350f;
             camGo.AddComponent<AudioListener>();
-            camGo.transform.position = new Vector3(-36.4f, 4.4f, 87.6f);
-            camGo.transform.LookAt(new Vector3(-24.0f, 3.8f, 92.0f));
+            camGo.transform.position = new Vector3(-47.5f, 5.2f, -6.2f);
+            camGo.transform.LookAt(new Vector3(-16.0f, 3.0f, -18.0f));
 
-            // Main Directional Light
+            // Main Directional Sun Light (driven at runtime & Edit-mode by CoastalAtmosphereController)
             var sunGo = new GameObject("Directional Light");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 2.1f;
-            sun.color = new Color(1.0f, 0.96f, 0.89f);
+            sun.intensity = 2.05f;
+            sun.color = new Color(1.0f, 0.96f, 0.80f);
             sun.shadows = LightShadows.Soft;
-            sunGo.transform.rotation = Quaternion.Euler(54f, -38f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(46f, -36f, 0f);
 
-            // Bootstrap root + shared GLB->URP material cache
-            var bootGo = new GameObject("NovaraBootstrap");
-            var bootstrap = bootGo.AddComponent<GameBootstrap>();
-            var layout = new CityLayoutData();
-            var sharedMatCache = new Dictionary<Material, Material>();
+            // Port Novara Coastal Adventure Root
+            var bootGo = new GameObject("PortNovaraAdventure");
+            var adventureBoot = bootGo.AddComponent<Novara.Adventure.AdventureBootstrap>();
 
-            // Build validated 500x500m Novara City slice directly from Novara.CityCore JSONs
-            var sliceGo = new GameObject("City_Slice500m");
-            sliceGo.transform.SetParent(bootGo.transform, false);
-            var sliceBuilder = sliceGo.AddComponent<NovaraCitySliceBuilder>();
-            var manifestAsset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/NovaraCity/city_manifest.json");
-            var pedAsset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/NovaraCity/nav/pedestrian_paths.json");
-            var trafficAsset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/NovaraCity/nav/traffic_routes.json");
-            var chunkKeys = new[]
-            {
-                "chk_07_07", "chk_07_08", "chk_07_09",
-                "chk_08_07", "chk_08_08", "chk_08_09",
-                "chk_09_07", "chk_09_08", "chk_09_09"
-            };
-            var chunkAssets = new TextAsset[chunkKeys.Length];
-            for (int i = 0; i < chunkKeys.Length; i++)
-                chunkAssets[i] = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/NovaraCity/chunks/{chunkKeys[i]}.json");
+            var worldGo = new GameObject("CoastalWorld");
+            worldGo.transform.SetParent(bootGo.transform, false);
+            var worldBuilder = worldGo.AddComponent<Novara.Adventure.CoastalAdventureWorldBuilder>();
+            worldBuilder.GenerateWorld();
+            EditorUtility.SetDirty(worldBuilder);
 
-            const string procDir = "Assets/_Project/Art/Textures/Procedural";
-            var desertTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/desert_sand_albedo.png");
-            var contactShadow = AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/contact_shadow.png");
+            var atmoGo = new GameObject("System_Atmosphere");
+            atmoGo.transform.SetParent(bootGo.transform, false);
+            var atmosphere = atmoGo.AddComponent<Novara.Adventure.CoastalAtmosphereController>();
+            atmosphere.Initialize(sun, worldBuilder.SkyMaterial, worldBuilder.WaterMaterial,
+                worldBuilder.ArchMaterial, worldBuilder.LighthouseBeacon);
+            EditorUtility.SetDirty(atmosphere);
 
-            sliceBuilder.SetJsonAssets(manifestAsset, chunkAssets, pedAsset, trafficAsset);
-            sliceBuilder.SetTextures(
-                FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "diff"),
-                FindFirstTex("Assets/_Project/Art/Textures/PBR/asphalt_02", "nor"),
-                FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff"),
-                FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "nor"),
-                desertTex ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/beige_wall_001", "color"),
-                FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/hexagonal_concrete_paving", "diff"),
-                FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "color") ?? FindFirstTex("Assets/_Project/Art/Textures/PBR/leafy_grass", "diff"));
-            sliceBuilder.SetProceduralTextures(
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_glass_tower_albedo.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_glass_tower_emission.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_residential_gulf_albedo.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_residential_gulf_emission.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_villa_stucco_albedo.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_villa_stucco_emission.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_retail_shopfront_albedo.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_retail_shopfront_emission.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_parking_deck_albedo.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/facade_parking_deck_emission.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/skyline_hlod3_albedo.png"),
-                AssetDatabase.LoadAssetAtPath<Texture2D>($"{procDir}/skyline_hlod3_emission.png"),
-                contactShadow);
-
-            var luxuryCars = LoadModels(new[]
-            {
-                "Assets/_Project/Models/Vehicles/coupe_champagne.glb",
-                "Assets/_Project/Models/Vehicles/supercar_slate.glb",
-                "Assets/_Project/Models/Vehicles/supercar_pearl.glb",
-                "Assets/_Project/Models/Vehicles/cabriolet_bronze.glb",
-                "Assets/_Project/Models/Vehicles/fastback_blue.glb"
-            });
-            var trafficCars = luxuryCars.Length > 0 ? luxuryCars : LoadModels(new[]
-            {
-                "Assets/_Project/Models/Vehicles/sports-car-01.glb"
-            });
-            sliceBuilder.SetPrefabs(LoadSliceKitEntries(), LoadPropEntries(), trafficCars);
-            sliceBuilder.GenerateSlice500m(sharedMatCache);
-            EditorUtility.SetDirty(sliceBuilder);
-
-            // Load actor prefabs: textured casual-man.glb (9 PBR textures) + red Hero Roadster
+            // Load textured casual-man.glb player character (9 PBR textures, Idle/Walk/Run clips)
             var playerPrefab = RequireModel(playerModelPath);
             if (playerPrefab == null)
                 playerPrefab = RequireModel("Assets/_Project/Models/Characters/player_ual1.glb");
-            var heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/hero_roadster.glb");
-            if (heroCarPrefab == null)
-            {
-                Debug.LogError("[NovaraBuilder] Falling back from hero_roadster.glb to coupe_champagne.glb for HeroVehicle_Roadster.");
-                heroCarPrefab = RequireModel("Assets/_Project/Models/Vehicles/coupe_champagne.glb");
-            }
-
-            // Pre-instantiate Player right beside Hero Vehicle inside dedicated Lay-by X[-38..-18], Z[88.5..91.5]
-            var playerCtrl = CreatePreBakedPlayerAt(sliceBuilder.PlayerSpawnWorld, sliceBuilder.PlayerSpawnYawDeg, playerPrefab, animCtrl, sharedMatCache, contactShadow);
-            var heroVehicleCtrl = CreatePreBakedHeroVehicleAt(sliceBuilder.HeroVehicleSpawnWorld, sliceBuilder.HeroVehicleYawDeg, heroCarPrefab, sharedMatCache, contactShadow);
-
-            // Wire Traffic, Pedestrians, Audio via SerializedObject so arrays persist reliably in scene YAML
-            var trafficGo = new GameObject("System_Traffic");
-            trafficGo.transform.SetParent(bootGo.transform, false);
-            var traffic = trafficGo.AddComponent<TrafficManager>();
-            traffic.SetCarPrefabs(trafficCars);
-            SetObjectArrayProperty(traffic, "trafficCarPrefabs", trafficCars);
-
-            var pedsGo = new GameObject("System_Pedestrians");
-            pedsGo.transform.SetParent(bootGo.transform, false);
-            var peds = pedsGo.AddComponent<PedestrianManager>();
-            string[] pedPaths =
-            {
-                "Assets/_Project/Models/Characters/casual-man.glb",
-                "Assets/_Project/Models/Characters/casual-woman.glb",
-                "Assets/_Project/Models/Characters/business-man.glb",
-                "Assets/_Project/Models/Characters/business-woman.glb",
-                "Assets/_Project/Models/Characters/runner-woman.glb"
-            };
-            var pedModels = LoadModels(pedPaths);
-            var pedCtrls = CreatePedestrianAnimatorControllers(pedPaths);
-            peds.SetPedestrianPrefabs(pedModels);
-            peds.SetPedestrianControllers(pedCtrls);
-            SetObjectArrayProperty(peds, "pedestrianPrefabs", pedModels);
-            SetObjectArrayProperty(peds, "pedestrianControllers", pedCtrls);
+            var sharedMatCache = new Dictionary<Material, Material>();
+            var playerCtrl = CreatePreBakedPlayerAt(worldBuilder.PlayerSpawnWorld, worldBuilder.PlayerSpawnYawDeg, playerPrefab, animCtrl, sharedMatCache);
 
             var audioGo = new GameObject("System_Audio");
             audioGo.transform.SetParent(bootGo.transform, false);
             var audioCtrl = audioGo.AddComponent<AudioController>();
-            var engStart = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Engine/engine_start.wav");
-            var engLoops = LoadAudioClips("Assets/_Project/Audio/Engine/loop_", ".wav", 6);
-            var squeal = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Engine/tire_squeal.wav");
             var steps = LoadAudioClips("Assets/_Project/Audio/Footsteps/boot_", ".ogg", 6);
-            audioCtrl.SetClips(engStart, engLoops, squeal, steps);
-            var audioSo = new SerializedObject(audioCtrl);
-            audioSo.FindProperty("engineStartClip").objectReferenceValue = engStart;
-            audioSo.FindProperty("tireSquealClip").objectReferenceValue = squeal;
-            audioSo.ApplyModifiedPropertiesWithoutUndo();
-            SetObjectArrayProperty(audioCtrl, "engineLoopClips", engLoops);
+            audioCtrl.SetClips(null, null, null, steps);
             SetObjectArrayProperty(audioCtrl, "footstepClips", steps);
 
             var arabicFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/Art/Fonts/IBMPlexSansArabic-SemiBold.ttf");
             if (arabicFont == null)
                 Debug.LogError("[NovaraBuilder] Missing Arabic font asset: Assets/_Project/Art/Fonts/IBMPlexSansArabic-SemiBold.ttf");
 
-            // Wire serialized refs on GameBootstrap
-            var so = new SerializedObject(bootstrap);
-            so.FindProperty("config").objectReferenceValue = cfg;
-            so.FindProperty("arabicFont").objectReferenceValue = arabicFont;
-            so.FindProperty("citySlice500m").objectReferenceValue = sliceBuilder;
+            // Wire AdventureBootstrap serialized references
+            var so = new SerializedObject(adventureBoot);
+            so.FindProperty("worldBuilder").objectReferenceValue = worldBuilder;
+            so.FindProperty("atmosphere").objectReferenceValue = atmosphere;
             so.FindProperty("player").objectReferenceValue = playerCtrl;
-            so.FindProperty("heroVehicle").objectReferenceValue = heroVehicleCtrl;
             so.FindProperty("mainCamera").objectReferenceValue = cam;
             so.FindProperty("sunLight").objectReferenceValue = sun;
-            so.FindProperty("playerCharacterPrefab").objectReferenceValue = playerPrefab;
-            so.FindProperty("heroVehiclePrefab").objectReferenceValue = heroCarPrefab;
+            so.FindProperty("arabicFont").objectReferenceValue = arabicFont;
+            so.FindProperty("config").objectReferenceValue = cfg;
             so.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(bootstrap);
+            EditorUtility.SetDirty(adventureBoot);
 
-            // Persist all generated/converted URP/Lit materials as real .mat assets so Android bundles shaders & textures
+            // Persist all generated materials AND procedural meshes as real .mat / .asset files so Android APK keeps every surface!
             PersistAllSceneMaterials();
+            PersistAllSceneMeshes();
 
             if (animCtrl != null)
                 Debug.Log($"[NovaraBuilder] PlayerAnimator ready at {AnimControllerPath}");
@@ -239,7 +122,35 @@ namespace Novara.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[NovaraBuilder] Vertical Slice 150x150m scene built and saved successfully.");
+            Debug.Log("[NovaraBuilder] Port Novara Coastal Adventure scene built and saved successfully.");
+        }
+
+        private static void PersistAllSceneMeshes()
+        {
+            const string meshDir = "Assets/_Project/Meshes/Generated";
+            Directory.CreateDirectory(meshDir);
+            var saved = new HashSet<Mesh>();
+            int count = 0;
+
+            var filters = Object.FindObjectsByType<MeshFilter>();
+            for (int i = 0; i < filters.Length; i++)
+            {
+                var mesh = filters[i].sharedMesh;
+                if (mesh == null || saved.Contains(mesh)) continue;
+                string existingPath = AssetDatabase.GetAssetPath(mesh);
+                if (!string.IsNullOrEmpty(existingPath))
+                {
+                    saved.Add(mesh);
+                    continue;
+                }
+                string safeName = SanitizeFileName(string.IsNullOrEmpty(mesh.name) ? $"Mesh_{count}" : mesh.name);
+                string path = AssetDatabase.GenerateUniqueAssetPath($"{meshDir}/{safeName}.asset");
+                AssetDatabase.CreateAsset(mesh, path);
+                saved.Add(mesh);
+                count++;
+            }
+            if (count > 0)
+                Debug.Log($"[NovaraBuilder] Persisted {count} generated coastal mesh asset(s) into {meshDir}.");
         }
 
         public static void EnsureAlwaysIncludedShaders()
@@ -257,7 +168,12 @@ namespace Novara.EditorTools
                 "Universal Render Pipeline/Unlit",
                 "UI/Default",
                 "Sprites/Default",
-                "Skybox/Panoramic"
+                "Skybox/Panoramic",
+                "Custom/CoastalSky",
+                "Custom/CoastalWater",
+                "Custom/CoastalTerrain",
+                "Custom/StylizedArchitecture",
+                "Custom/CoastalVegetation"
             };
 
             bool changed = false;
@@ -293,7 +209,7 @@ namespace Novara.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(graphicsSettingsObj);
                 AssetDatabase.SaveAssets();
-                Debug.Log("[NovaraBuilder] Updated m_AlwaysIncludedShaders with URP/UI/Skybox shaders.");
+                Debug.Log("[NovaraBuilder] Updated m_AlwaysIncludedShaders with URP/UI/Skybox/Coastal shaders.");
             }
         }
 
@@ -392,30 +308,34 @@ namespace Novara.EditorTools
         {
             Directory.CreateDirectory(GenMatDir);
             var saved = new HashSet<Material>();
-            var renderers = Object.FindObjectsByType<Renderer>();
             int count = 0;
+
+            void SaveMat(Material mat)
+            {
+                if (mat == null || saved.Contains(mat)) return;
+                string existingPath = AssetDatabase.GetAssetPath(mat);
+                if (!string.IsNullOrEmpty(existingPath))
+                {
+                    saved.Add(mat);
+                    return;
+                }
+                string safeName = SanitizeFileName(string.IsNullOrEmpty(mat.name) ? $"Mat_{count}" : mat.name);
+                string path = AssetDatabase.GenerateUniqueAssetPath($"{GenMatDir}/{safeName}.mat");
+                AssetDatabase.CreateAsset(mat, path);
+                saved.Add(mat);
+                count++;
+            }
+
+            SaveMat(RenderSettings.skybox);
+            var renderers = Object.FindObjectsByType<Renderer>();
             for (int i = 0; i < renderers.Length; i++)
             {
                 var mats = renderers[i].sharedMaterials;
                 for (int m = 0; m < mats.Length; m++)
-                {
-                    var mat = mats[m];
-                    if (mat == null || saved.Contains(mat)) continue;
-                    string existingPath = AssetDatabase.GetAssetPath(mat);
-                    if (!string.IsNullOrEmpty(existingPath))
-                    {
-                        saved.Add(mat);
-                        continue;
-                    }
-                    string safeName = SanitizeFileName(string.IsNullOrEmpty(mat.name) ? $"Mat_{count}" : mat.name);
-                    string path = AssetDatabase.GenerateUniqueAssetPath($"{GenMatDir}/{safeName}.mat");
-                    AssetDatabase.CreateAsset(mat, path);
-                    saved.Add(mat);
-                    count++;
-                }
+                    SaveMat(mats[m]);
             }
             if (count > 0)
-                Debug.Log($"[NovaraBuilder] Persisted {count} generated URP/Lit material asset(s) into {GenMatDir}.");
+                Debug.Log($"[NovaraBuilder] Persisted {count} generated material asset(s) into {GenMatDir}.");
         }
 
         private static string SanitizeFileName(string raw)

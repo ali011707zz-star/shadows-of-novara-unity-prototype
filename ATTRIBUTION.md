@@ -31,5 +31,9 @@ This prototype uses strictly free, openly licensed assets (`CC0 1.0`, `MIT`, `CC
   - Fake-interior window depth / lighting concepts: `Gaxil/Unity-InteriorMapping`, `knowercoder/BasicInteriorMap`, `herohiralal` URP Interior Mapping gist.
   - URP horizon sky/fog blending & mobile Forward/SRP Batcher tuning: `WeaverGames/UnityURPSkyFog`, Unity 6.7 URP Manual, `scenario-labs/skills` rendering notes.
 
+## Port Novara Coastal Adventure Branch (`feat/adventure-coastal-laspeza-botw`)
+- **`postadelmaga/laspeza`** (`https://github.com/postadelmaga/laspeza`) — **Used with author permission (shared directly with project owner)**
+  - Adapted concepts and color direction for: *Breath of the Wild*-style daylight/sunset/atmosphere palette (`CoastalAtmosphereController.cs`, `CoastalSky.shader`), opaque depth-texture-free stylized coastal water (`CoastalWater.shader`), wind-swaying cel-shaded coastal vegetation (`CoastalVegetation.shader`), and warm Mediterranean recessed-window architecture (`StylizedArchitecture.shader`, `CoastalAdventureWorldBuilder.cs`).
+
 ## Engine & Packages
 - **Unity 6.7 LTS (`6000.7.0f1`)** with URP `17.7.0`, Input System `6.7.0`, Cinemachine `6.7.0`, uGUI `2.7.0`, AI Navigation `2.0.17`, Splines `2.9.2`, glTFast `6.21.0`, Test Framework `1.6.0`, Performance Testing `6.7.0`.
