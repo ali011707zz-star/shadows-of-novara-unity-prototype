@@ -53,11 +53,11 @@ namespace Novara.Adventure
 
         public void Initialize(Light mainSun, Material skyMat, Material waterMat, Material archMat, Transform beacon)
         {
-            sunLight = mainSun;
-            skyMaterial = skyMat;
-            waterMaterial = waterMat;
-            archMaterial = archMat;
-            lighthouseBeacon = beacon;
+            if (mainSun != null) sunLight = mainSun;
+            if (skyMat != null) skyMaterial = skyMat;
+            if (waterMat != null) waterMaterial = waterMat;
+            if (archMat != null) archMaterial = archMat;
+            if (beacon != null) lighthouseBeacon = beacon;
             SetPreset(CoastalAtmospherePreset.Day);
         }
 
@@ -116,7 +116,7 @@ namespace Novara.Adventure
             Vector3 sunDir = sunLight != null ? -(sunLight.transform.forward) : new Vector3(0.45f, 0.62f, 0.64f);
             Vector3 moonDir = new Vector3(-sunDir.x, Mathf.Max(0.42f, Mathf.Abs(sunDir.y) * 0.85f), -sunDir.z);
 
-            if (skyMaterial != null)
+            if (skyMaterial != null && skyMaterial.shader != null && skyMaterial.shader.name != "Hidden/InternalErrorShader")
             {
                 RenderSettings.skybox = skyMaterial;
                 SetCol(skyMaterial, "_ZenithColor", f.Zenith);

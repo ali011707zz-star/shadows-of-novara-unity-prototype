@@ -144,14 +144,15 @@ Shader "Custom/CoastalWater"
                 float3 col = lerp(baseCol * lerp(_ShadowTint.rgb * 1.45, float3(1,1,1), 0.28), baseCol * 1.08, toon);
 
                 // Fresnel horizon sky reflection
-                float fresnel = pow(1.0 - saturate(dot(N, V)), 3.2);
+                float fresnel = pow(max(1.0 - saturate(dot(N, V)), 1e-4), 3.2);
                 col = lerp(col, _HorizonColor.rgb, fresnel * 0.58);
 
                 // Sparkling sun glitter path
-                float3 H = normalize(L + V);
-                float spec = pow(saturate(dot(N, H)), _SpecPower);
+                float3 H = normalize(L + V + float3(0.0, 1e-5, 0.0));
+                float ndh = max(saturate(dot(N, H)), 1e-4);
+                float spec = pow(ndh, max(_SpecPower, 1.0));
                 float specSoft = smoothstep(0.28, 0.62, spec);
-                col += mainLight.color.rgb * (specSoft * _SpecStrength + pow(saturate(dot(N, H)), 18.0) * 0.14);
+                col += mainLight.color.rgb * (specSoft * _SpecStrength + pow(ndh, 18.0) * 0.14);
 
                 // Animated double-ring shoreline surf foam + wave crest flecks
                 float ft = _Time.y * 0.9;
@@ -162,7 +163,7 @@ Shader "Custom/CoastalWater"
                 float foamMask = saturate(shoreEdge * 0.92 + waveRing * 0.68 + crestFoam);
                 col = lerp(col, _FoamColor.rgb * lerp(0.76, 1.04, toon), foamMask * 0.82);
 
-                col = MixFog(col, IN.fogCoord);
+                col = MixFog(clamp(col, 0.0, 4.0), IN.fogCoord);
                 return half4(col, 1.0);
             }
             ENDHLSL

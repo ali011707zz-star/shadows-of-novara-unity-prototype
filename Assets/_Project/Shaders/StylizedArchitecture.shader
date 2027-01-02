@@ -91,10 +91,10 @@ Shader "Custom/StylizedArchitecture"
                 // Emissive window panes & harbor lanterns (uv.x > 0.5)
                 if (IN.uv.x > 0.5)
                 {
-                    float fres = pow(1.0 - saturate(dot(N, V)), 2.2);
+                    float fres = pow(max(1.0 - saturate(dot(N, V)), 1e-4), 2.2);
                     float3 dayGlass = lerp(IN.color.rgb, _SkyReflect.rgb, 0.55 + fres * 0.35);
                     float3 colGlass = lerp(dayGlass, _GlowColor.rgb * (0.95 + _NightGlow * 0.65), saturate(_NightGlow * 0.72));
-                    colGlass = MixFog(colGlass, IN.fogCoord);
+                    colGlass = MixFog(clamp(colGlass, 0.0, 4.0), IN.fogCoord);
                     return half4(colGlass, 1.0);
                 }
 
@@ -119,10 +119,10 @@ Shader "Custom/StylizedArchitecture"
                 col *= lerp(float3(0.84, 0.88, 0.98), mainLight.color.rgb * 1.10, toon);
 
                 // Gentle rim highlight on sunlit cornices & roof edges
-                float rim = pow(1.0 - saturate(dot(N, V)), 3.5);
+                float rim = pow(max(1.0 - saturate(dot(N, V)), 1e-4), 3.5);
                 col += mainLight.color.rgb * rim * 0.14 * toon;
 
-                col = MixFog(col, IN.fogCoord);
+                col = MixFog(clamp(col, 0.0, 4.0), IN.fogCoord);
                 return half4(col, 1.0);
             }
             ENDHLSL

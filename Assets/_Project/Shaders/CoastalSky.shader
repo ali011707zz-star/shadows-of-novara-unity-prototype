@@ -103,21 +103,22 @@ Shader "Custom/CoastalSky"
                 float3 sky = lerp(_HorizonColor.rgb, _MidColor.rgb, smoothstep(0.0, 0.28, saturate(h)));
                 sky = lerp(sky, _ZenithColor.rgb, smoothstep(0.20, 0.85, saturate(h)));
                 if (h < 0.0)
-                    sky = lerp(_HorizonColor.rgb, _GroundColor.rgb, smoothstep(0.0, -0.35, h));
+                    sky = lerp(_HorizonColor.rgb, _GroundColor.rgb, smoothstep(0.0, 0.35, -h));
 
-                // Sun glow + crisp disc
-                float3 sunD = normalize(_SunDir.xyz);
+                // Sun glow + crisp disc (guard pow bases >= 1e-4 for Vulkan/Mali SPIR-V safety)
+                float3 sunD = normalize(_SunDir.xyz + float3(0.0, 1e-5, 0.0));
                 float sunDot = saturate(dot(d, sunD));
-                float sunHalo = pow(sunDot, 7.0) * 0.42 + pow(sunDot, 48.0) * 0.55;
+                float sunSafe = max(sunDot, 1e-4);
+                float sunHalo = pow(sunSafe, 7.0) * 0.42 + pow(sunSafe, 48.0) * 0.55;
                 float sunDisc = smoothstep(0.9982, 0.9994, sunDot);
                 float dayVis = 1.0 - _NightFactor;
                 sky += _SunColor.rgb * (sunHalo * (0.45 + 0.55 * dayVis) + sunDisc * 1.65 * dayVis);
 
                 // Moon disc + cool silver halo at dusk/night
-                float3 moonD = normalize(_MoonDir.xyz);
+                float3 moonD = normalize(_MoonDir.xyz + float3(0.0, 1e-5, 0.0));
                 float moonDot = saturate(dot(d, moonD));
                 float moonDisc = smoothstep(0.9986, 0.9995, moonDot);
-                float moonHalo = pow(moonDot, 18.0) * 0.30;
+                float moonHalo = pow(max(moonDot, 1e-4), 18.0) * 0.30;
                 sky += float3(0.76, 0.84, 1.0) * (moonHalo + moonDisc * 1.15) * _NightFactor;
 
                 // Twinkling procedural starfield (visible during dusk & night)
@@ -130,7 +131,7 @@ Shader "Custom/CoastalSky"
                     float2 local = frac(starUV) - 0.5;
                     float dist = length(local);
                     float twinkle = 0.65 + 0.35 * sin(_Time.y * (2.0 + rnd * 4.0) + rnd * 40.0);
-                    float star = smoothstep(0.22, 0.02, dist) * starMask * twinkle;
+                    float star = (1.0 - smoothstep(0.02, 0.22, dist)) * starMask * twinkle;
                     sky += float3(0.92, 0.95, 1.0) * star * _NightFactor * smoothstep(0.04, 0.25, h) * 1.35;
                 }
 
@@ -142,13 +143,13 @@ Shader "Custom/CoastalSky"
                     float nShift = fbm3(cuv + sunD.xz * 0.14);
                     float thresh = lerp(0.72, 0.42, _CloudDensity);
                     float cloud = smoothstep(thresh, thresh + 0.16, n);
-                    float lit = saturate(0.55 + (n - nShift) * 3.8 + pow(sunDot, 3.0) * 0.35);
+                    float lit = saturate(0.55 + (n - nShift) * 3.8 + pow(sunSafe, 3.0) * 0.35);
                     float3 cCol = lerp(_CloudShadow.rgb, _CloudColor.rgb, lit);
                     float fadeHorizon = smoothstep(0.025, 0.22, h);
                     sky = lerp(sky, cCol, cloud * fadeHorizon * 0.88);
                 }
 
-                return half4(sky, 1.0);
+                return half4(clamp(sky, 0.0, 4.0), 1.0);
             }
             ENDHLSL
         }

@@ -132,7 +132,7 @@ Shader "Custom/CoastalTerrain"
                 float3 shaded = col * lerp(_ShadowTint.rgb, float3(1.0, 0.98, 0.93), lightBand);
                 float3 lit = shaded * lerp(float3(0.86, 0.88, 0.96), mainLight.color.rgb * 1.08, lightBand);
 
-                lit = MixFog(lit, IN.fogCoord);
+                lit = MixFog(clamp(lit, 0.0, 4.0), IN.fogCoord);
                 return half4(lit, 1.0);
             }
             ENDHLSL

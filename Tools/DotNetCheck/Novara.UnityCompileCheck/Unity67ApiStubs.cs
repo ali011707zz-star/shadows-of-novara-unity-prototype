@@ -207,6 +207,7 @@ namespace UnityEngine
         public int childCount => 0;
         public void SetParent(Transform p, bool stay = true) { }
         public Transform GetChild(int i) => this;
+        public Transform Find(string n) => null;
         public void LookAt(Vector3 t) { }
         public void SetPositionAndRotation(Vector3 p, Quaternion r) { }
         public Vector3 InverseTransformPoint(Vector3 p) => p;
@@ -272,7 +273,9 @@ namespace UnityEngine
     public class Rigidbody : Component { public float mass { get; set; } public float linearDamping { get; set; } public float angularDamping { get; set; } public Vector3 centerOfMass { get; set; } public Vector3 linearVelocity { get; set; } public Vector3 angularVelocity { get; set; } public bool isKinematic { get; set; } public RigidbodyInterpolation interpolation { get; set; } public void AddForceAtPosition(Vector3 f, Vector3 p) { } }
     public class WheelCollider : Collider { public float mass { get; set; } public float radius { get; set; } public float suspensionDistance { get; set; } public JointSpring suspensionSpring { get; set; } public WheelFrictionCurve forwardFriction { get; set; } public WheelFrictionCurve sidewaysFriction { get; set; } public float steerAngle { get; set; } public float motorTorque { get; set; } public float brakeTorque { get; set; } public bool GetGroundHit(out WheelHit h) { h = default; return true; } public void GetWorldPose(out Vector3 p, out Quaternion r) { p = Vector3.zero; r = Quaternion.identity; } }
     public class Light : Behaviour { public LightType type { get; set; } public Color color { get; set; } public float range { get; set; } public float spotAngle { get; set; } public float intensity { get; set; } public LightShadows shadows { get; set; } }
-    public class Camera : Behaviour { public static Camera main => null; public CameraClearFlags clearFlags { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; } public float fieldOfView { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { } }
+    public class Camera : Behaviour { public static Camera main => null; public CameraClearFlags clearFlags { get; set; } public Color backgroundColor { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; } public float fieldOfView { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { } }
+    public static class Screen { public static int width => 1920; public static int height => 1080; }
+    public static class GUI { public static Color color { get; set; } public static void Box(Rect r, string text) { } }
     public class LODGroup : Component { public void SetLODs(LOD[] l) { } public void RecalculateBounds() { } }
     public class AnimationClip : Object { }
     public class RuntimeAnimatorController : Object { }

@@ -99,15 +99,15 @@ Shader "Custom/CoastalVegetation"
                 float3 col = baseCol * lerp(_ShadowTint.rgb, float3(1.02, 1.0, 0.92), toon);
 
                 // Warm subsurface backlighting when looking through canopy toward the sun
-                float sss = pow(saturate(dot(-V, L)), 2.8) * IN.sway01;
+                float sss = pow(max(saturate(dot(-V, L)), 1e-4), 2.8) * IN.sway01;
                 col += mainLight.color.rgb * baseCol * sss * _SssStrength;
 
                 // Crisp atmospheric rim light
-                float rim = pow(1.0 - saturate(dot(N, V)), 2.8);
+                float rim = pow(max(1.0 - saturate(dot(N, V)), 1e-4), 2.8);
                 col += mainLight.color.rgb * rim * _RimStrength * (0.35 + 0.65 * toon) * 0.45;
 
                 col *= lerp(float3(0.84, 0.90, 0.98), mainLight.color.rgb * 1.06, toon);
-                col = MixFog(col, IN.fogCoord);
+                col = MixFog(clamp(col, 0.0, 4.0), IN.fogCoord);
                 return half4(col, 1.0);
             }
             ENDHLSL

@@ -186,19 +186,88 @@ namespace Novara.Adventure
             }
         }
 
-        private readonly List<Transform> _seagulls = new List<Transform>();
-        private readonly List<Transform> _motes = new List<Transform>();
-        private readonly List<Vector3> _moteBases = new List<Vector3>();
+        [SerializeField] private List<Transform> _seagulls = new List<Transform>();
+        [SerializeField] private List<Transform> _motes = new List<Transform>();
+        [SerializeField] private List<Vector3> _moteBases = new List<Vector3>();
+        [SerializeField] private BoatController heroBoat;
+        [SerializeField] private Transform lighthouseBeacon;
+        [SerializeField] private Material skyMaterial;
+        [SerializeField] private Material waterMaterial;
+        [SerializeField] private Material terrainMaterial;
+        [SerializeField] private Material archMaterial;
+        [SerializeField] private Material vegetationMaterial;
 
         public Vector3 PlayerSpawnWorld => new Vector3(CoastalWorldMath.PlayerSpawnX, CoastalWorldMath.QuayY + 0.14f, CoastalWorldMath.PlayerSpawnZ);
         public float PlayerSpawnYawDeg => CoastalWorldMath.PlayerSpawnYawDeg;
-        public BoatController HeroBoat { get; private set; }
-        public Transform LighthouseBeacon { get; private set; }
-        public Material SkyMaterial { get; private set; }
-        public Material WaterMaterial { get; private set; }
-        public Material TerrainMaterial { get; private set; }
-        public Material ArchMaterial { get; private set; }
-        public Material VegetationMaterial { get; private set; }
+        public BoatController HeroBoat => heroBoat;
+        public Transform LighthouseBeacon => lighthouseBeacon;
+        public Material SkyMaterial => skyMaterial;
+        public Material WaterMaterial => waterMaterial;
+        public Material TerrainMaterial => terrainMaterial;
+        public Material ArchMaterial => archMaterial;
+        public Material VegetationMaterial => vegetationMaterial;
+
+        public bool HasValidBakedWorld()
+        {
+            Transform ter = transform.Find("Coastal_Terrain");
+            Transform oce = transform.Find("Coastal_Ocean");
+            Transform arc = transform.Find("Coastal_Architecture");
+            if (ter == null || oce == null || arc == null) return false;
+            var tm = ter.GetComponent<MeshFilter>();
+            var om = oce.GetComponent<MeshFilter>();
+            var am = arc.GetComponent<MeshFilter>();
+            return tm != null && tm.sharedMesh != null && om != null && om.sharedMesh != null && am != null && am.sharedMesh != null;
+        }
+
+        public void EnsureRuntimeReferences()
+        {
+            if (heroBoat == null)
+            {
+                Transform hb = transform.Find("Sailboat_Hero");
+                if (hb != null) heroBoat = hb.GetComponent<BoatController>();
+                if (heroBoat == null) heroBoat = GetComponentInChildren<BoatController>();
+            }
+            if (lighthouseBeacon == null)
+                lighthouseBeacon = transform.Find("Lighthouse_Beacon");
+            if (waterMaterial == null) waterMaterial = GetChildMat("Coastal_Ocean");
+            if (terrainMaterial == null) terrainMaterial = GetChildMat("Coastal_Terrain");
+            if (archMaterial == null) archMaterial = GetChildMat("Coastal_Architecture");
+            if (vegetationMaterial == null) vegetationMaterial = GetChildMat("Coastal_Vegetation");
+            if (skyMaterial == null && RenderSettings.skybox != null)
+                skyMaterial = RenderSettings.skybox;
+
+            if (_seagulls == null) _seagulls = new List<Transform>();
+            if (_seagulls.Count == 0)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    Transform g = transform.Find($"Seagull_{i}");
+                    if (g != null) _seagulls.Add(g);
+                }
+            }
+            if (_motes == null) _motes = new List<Transform>();
+            if (_moteBases == null) _moteBases = new List<Vector3>();
+            if (_motes.Count == 0)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    Transform m = transform.Find($"AmbientMote_{i}");
+                    if (m != null)
+                    {
+                        _motes.Add(m);
+                        _moteBases.Add(m.position);
+                    }
+                }
+            }
+        }
+
+        private Material GetChildMat(string childName)
+        {
+            Transform c = transform.Find(childName);
+            if (c == null) return null;
+            var mr = c.GetComponent<MeshRenderer>();
+            return mr != null ? mr.sharedMaterial : null;
+        }
 
         public void GenerateWorld()
         {
@@ -219,8 +288,8 @@ namespace Novara.Adventure
             BuildHarborProps(arch);
             BuildVegetation(veg);
 
-            CreateBatchedObject("Coastal_Architecture", arch.ToMesh("Mesh_CoastalArchitecture"), ArchMaterial, castShadows: true);
-            CreateBatchedObject("Coastal_Vegetation", veg.ToMesh("Mesh_CoastalVegetation"), VegetationMaterial, castShadows: true);
+            CreateBatchedObject("Coastal_Architecture", arch.ToMesh("Mesh_CoastalArchitecture"), archMaterial, castShadows: true);
+            CreateBatchedObject("Coastal_Vegetation", veg.ToMesh("Mesh_CoastalVegetation"), vegetationMaterial, castShadows: true);
 
             BuildBoats();
             BuildLivingDetails();
@@ -241,17 +310,29 @@ namespace Novara.Adventure
 
         private void CreateMaterials()
         {
-            SkyMaterial = MakeMat("Custom/CoastalSky", "Mat_CoastalSky");
-            WaterMaterial = MakeMat("Custom/CoastalWater", "Mat_CoastalWater");
-            TerrainMaterial = MakeMat("Custom/CoastalTerrain", "Mat_CoastalTerrain");
-            ArchMaterial = MakeMat("Custom/StylizedArchitecture", "Mat_StylizedArchitecture");
-            VegetationMaterial = MakeMat("Custom/CoastalVegetation", "Mat_CoastalVegetation");
+            skyMaterial = MakeSkyMat("Custom/CoastalSky", "Mat_CoastalSky");
+            waterMaterial = MakeMat("Custom/CoastalWater", "Mat_CoastalWater");
+            terrainMaterial = MakeMat("Custom/CoastalTerrain", "Mat_CoastalTerrain");
+            archMaterial = MakeMat("Custom/StylizedArchitecture", "Mat_StylizedArchitecture");
+            vegetationMaterial = MakeMat("Custom/CoastalVegetation", "Mat_CoastalVegetation");
+        }
+
+        private static Material MakeSkyMat(string shaderName, string matName)
+        {
+            Shader s = Shader.Find(shaderName);
+            if (s == null || s.name == "Hidden/InternalErrorShader")
+                s = Shader.Find("Skybox/Procedural");
+            if (s == null) return null;
+            return new Material(s) { name = matName };
         }
 
         private static Material MakeMat(string shaderName, string matName)
         {
             Shader s = Shader.Find(shaderName);
-            if (s == null) s = Shader.Find("Universal Render Pipeline/Lit");
+            if (s == null || s.name == "Hidden/InternalErrorShader")
+                s = Shader.Find("Universal Render Pipeline/Lit");
+            if (s == null)
+                s = Shader.Find("Standard");
             var m = new Material(s) { name = matName, enableInstancing = true };
             return m;
         }
@@ -337,7 +418,7 @@ namespace Novara.Adventure
             go.transform.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = TerrainMaterial;
+            mr.sharedMaterial = terrainMaterial;
             mr.receiveShadows = true;
             mr.shadowCastingMode = ShadowCastingMode.On;
             var mc = go.AddComponent<MeshCollider>();
@@ -389,7 +470,7 @@ namespace Novara.Adventure
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
 
-            CreateBatchedObject("Coastal_Ocean", mesh, WaterMaterial, castShadows: false);
+            CreateBatchedObject("Coastal_Ocean", mesh, waterMaterial, castShadows: false);
         }
 
         private static void AddBoxCollider(Transform parent, string name, Vector3 pos, Vector3 size, float yawDeg = 0f)
@@ -643,14 +724,27 @@ namespace Novara.Adventure
         private static void AddWindowOnFace(MeshBuilder b, Vector3 houseBase, Quaternion faceRot, Vector3 localCenter,
             float w, float h, Color glassCol, Color sillCol, Color shutterCol)
         {
-            // Emissive glass pane (uv.x = 0.78 -> sky blue by day, warm honey lantern glow at night!)
-            b.AddOrientedBox(houseBase + faceRot * localCenter, new Vector3(w, h, 0.12f), faceRot, glassCol, uvX: 0.78f, aoBot: 0.92f, aoTop: 1.0f);
+            Vector3 nrm = faceRot * Vector3.forward;
+            void AddFaceQuad(Vector3 center, float qw, float qh, Color col, float uvX, float aoB, float aoT)
+            {
+                float hw = qw * 0.5f, hh = qh * 0.5f;
+                Vector3 a = houseBase + faceRot * (center + new Vector3(-hw, -hh, 0f));
+                Vector3 c0 = houseBase + faceRot * (center + new Vector3( hw, -hh, 0f));
+                Vector3 c1 = houseBase + faceRot * (center + new Vector3( hw,  hh, 0f));
+                Vector3 d = houseBase + faceRot * (center + new Vector3(-hw,  hh, 0f));
+                Vector2 ub = new Vector2(uvX, aoB);
+                Vector2 ut = new Vector2(uvX, aoT);
+                b.AddQuad(a, c0, c1, d, nrm, ub, ub, ut, ut, col);
+            }
+
+            // Emissive glass pane (uv.x = 0.78 -> sky blue by day, warm honey glow at night!)
+            AddFaceQuad(localCenter + new Vector3(0f, 0f, 0.04f), w, h, glassCol, 0.78f, 0.92f, 1.0f);
             // Stone sill & lintel
-            b.AddOrientedBox(houseBase + faceRot * (localCenter + new Vector3(0f, -h * 0.52f, 0.10f)), new Vector3(w + 0.28f, 0.16f, 0.24f), faceRot, sillCol);
-            b.AddOrientedBox(houseBase + faceRot * (localCenter + new Vector3(0f, h * 0.52f, 0.06f)), new Vector3(w + 0.22f, 0.14f, 0.18f), faceRot, sillCol);
+            AddFaceQuad(localCenter + new Vector3(0f, -h * 0.53f, 0.09f), w + 0.28f, 0.16f, sillCol, 0.1f, 0.25f, 0.45f);
+            AddFaceQuad(localCenter + new Vector3(0f, h * 0.53f, 0.08f), w + 0.22f, 0.14f, sillCol, 0.1f, 0.65f, 0.85f);
             // Hinged wooden shutters flanking window
-            b.AddOrientedBox(houseBase + faceRot * (localCenter + new Vector3(-(w * 0.5f + 0.24f), 0f, 0.08f)), new Vector3(0.40f, h * 0.96f, 0.08f), faceRot, shutterCol);
-            b.AddOrientedBox(houseBase + faceRot * (localCenter + new Vector3( (w * 0.5f + 0.24f), 0f, 0.08f)), new Vector3(0.40f, h * 0.96f, 0.08f), faceRot, shutterCol);
+            AddFaceQuad(localCenter + new Vector3(-(w * 0.5f + 0.22f), 0f, 0.07f), 0.38f, h * 0.96f, shutterCol, 0.1f, 0.25f, 0.85f);
+            AddFaceQuad(localCenter + new Vector3( (w * 0.5f + 0.22f), 0f, 0.07f), 0.38f, h * 0.96f, shutterCol, 0.1f, 0.25f, 0.85f);
         }
 
         private void BuildLandmarks(MeshBuilder b, Transform cols)
@@ -724,7 +818,7 @@ namespace Novara.Adventure
                 mr.receiveShadows = false;
             }
             beaconGo.SetActive(false);
-            LighthouseBeacon = beaconGo.transform;
+            lighthouseBeacon = beaconGo.transform;
 
             // 3. Western Sea Watchtower (18m medieval stone lookout on West Cliff!)
             Vector3 wp = new Vector3(-132f, CoastalWorldMath.WatchtowerY, -28f);
@@ -950,7 +1044,7 @@ namespace Novara.Adventure
         private void BuildBoats()
         {
             // 1. Drivable Hero Wooden Adventure Sailboat moored beside Main Pier!
-            HeroBoat = SpawnSailboat("Sailboat_Hero",
+            heroBoat = SpawnSailboat("Sailboat_Hero",
                 new Vector3(CoastalWorldMath.HeroBoatX, CoastalWorldMath.SeaLevel, CoastalWorldMath.HeroBoatZ),
                 CoastalWorldMath.HeroBoatYawDeg, isHero: true, hullColor: new Color(0.94f, 0.90f, 0.82f), trimColor: new Color(0.76f, 0.22f, 0.18f));
 

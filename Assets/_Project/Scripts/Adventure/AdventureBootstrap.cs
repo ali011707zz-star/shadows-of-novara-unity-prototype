@@ -54,68 +54,126 @@ namespace Novara.Adventure
         private float _uiTick;
         private bool _showPerf = true;
 
+        private readonly System.Collections.Generic.List<string> _startupErrors = new System.Collections.Generic.List<string>();
+        private bool _hudBuilt;
+
         private void Start()
         {
             if (_initialized) return;
             _initialized = true;
 
-            if (worldBuilder == null) worldBuilder = FindAnyObjectByType<CoastalAdventureWorldBuilder>();
-            if (worldBuilder != null && worldBuilder.transform.childCount == 0)
-                worldBuilder.GenerateWorld();
-
-            if (mainCamera == null) mainCamera = Camera.main;
-            if (mainCamera == null)
+            TryInit("CameraAndSun", () =>
             {
-                var cGo = new GameObject("Main Camera") { tag = "MainCamera" };
-                mainCamera = cGo.AddComponent<Camera>();
-                cGo.AddComponent<AudioListener>();
-            }
-            mainCamera.clearFlags = CameraClearFlags.Skybox;
-            mainCamera.nearClipPlane = 0.25f;
-            mainCamera.farClipPlane = 1350f;
+                if (mainCamera == null) mainCamera = Camera.main;
+                if (mainCamera == null)
+                {
+                    var cGo = new GameObject("Main Camera") { tag = "MainCamera" };
+                    mainCamera = cGo.AddComponent<Camera>();
+                    cGo.AddComponent<AudioListener>();
+                }
+                mainCamera.clearFlags = CameraClearFlags.Skybox;
+                mainCamera.backgroundColor = new Color(0.36f, 0.68f, 0.96f, 1f);
+                mainCamera.nearClipPlane = 0.25f;
+                mainCamera.farClipPlane = 1350f;
 
-            if (sunLight == null)
+                if (sunLight == null)
+                {
+                    var lights = FindObjectsByType<Light>();
+                    for (int i = 0; i < lights.Length; i++)
+                        if (lights[i].type == LightType.Directional) { sunLight = lights[i]; break; }
+                }
+            });
+
+            TryInit("CoastalWorld", () =>
             {
-                var lights = FindObjectsByType<Light>();
-                for (int i = 0; i < lights.Length; i++)
-                    if (lights[i].type == LightType.Directional) { sunLight = lights[i]; break; }
-            }
+                if (worldBuilder == null) worldBuilder = FindAnyObjectByType<CoastalAdventureWorldBuilder>();
+                if (worldBuilder != null)
+                {
+                    if (!worldBuilder.HasValidBakedWorld())
+                        worldBuilder.GenerateWorld();
+                    worldBuilder.EnsureRuntimeReferences();
+                }
+            });
 
-            _input = GetOrAdd<InputController>("System_Input");
-            _audio = GetOrAdd<AudioController>("System_Audio");
-            _perf = GetOrAdd<PerformanceMonitor>("System_PerformanceMonitor");
-            if (atmosphere == null) atmosphere = GetOrAdd<CoastalAtmosphereController>("System_Atmosphere");
-
-            if (worldBuilder != null && atmosphere != null)
+            TryInit("CoreSystems", () =>
             {
-                atmosphere.Initialize(sunLight, worldBuilder.SkyMaterial, worldBuilder.WaterMaterial,
-                    worldBuilder.ArchMaterial, worldBuilder.LighthouseBeacon);
-            }
+                _input = GetOrAdd<InputController>("System_Input");
+                _audio = GetOrAdd<AudioController>("System_Audio");
+                _perf = GetOrAdd<PerformanceMonitor>("System_PerformanceMonitor");
+                if (atmosphere == null) atmosphere = GetOrAdd<CoastalAtmosphereController>("System_Atmosphere");
+            });
 
-            if (player == null) player = FindAnyObjectByType<PlayerController>();
-            if (player != null)
+            TryInit("Atmosphere", () =>
             {
-                player.Initialize(_input, mainCamera.transform, _audio, config);
-                _footCam = mainCamera.GetComponent<ThirdPersonCameraController>() ?? mainCamera.gameObject.AddComponent<ThirdPersonCameraController>();
-                _footCam.Initialize(player.transform, _input);
-                _footCam.SetActive(true);
-            }
+                if (atmosphere != null)
+                {
+                    atmosphere.Initialize(
+                        sunLight,
+                        worldBuilder != null ? worldBuilder.SkyMaterial : null,
+                        worldBuilder != null ? worldBuilder.WaterMaterial : null,
+                        worldBuilder != null ? worldBuilder.ArchMaterial : null,
+                        worldBuilder != null ? worldBuilder.LighthouseBeacon : null);
+                }
+            });
 
-            if (worldBuilder != null && worldBuilder.HeroBoat != null)
+            TryInit("PlayerAndCamera", () =>
             {
-                worldBuilder.HeroBoat.Initialize(_input);
-                _sailCamYaw = worldBuilder.HeroBoat.transform.eulerAngles.y;
+                if (player == null) player = FindAnyObjectByType<PlayerController>();
+                if (player != null && mainCamera != null)
+                {
+                    player.Initialize(_input, mainCamera.transform, _audio, config);
+                    _footCam = mainCamera.GetComponent<ThirdPersonCameraController>();
+                    if (_footCam == null) _footCam = mainCamera.gameObject.AddComponent<ThirdPersonCameraController>();
+                    _footCam.Initialize(player.transform, _input);
+                    _footCam.SetActive(true);
+                }
+            });
+
+            TryInit("HeroBoat", () =>
+            {
+                if (worldBuilder != null && worldBuilder.HeroBoat != null)
+                {
+                    worldBuilder.HeroBoat.Initialize(_input);
+                    _sailCamYaw = worldBuilder.HeroBoat.transform.eulerAngles.y;
+                }
+            });
+
+            TryInit("PlatformConfig", () =>
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = 60;
+                if (config != null)
+                    AudioListener.volume = config.muteAudioOnStart ? 0f : config.masterVolume;
+                if (arabicFont == null)
+                    arabicFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            });
+
+            TryInit("AdventureHUD", () =>
+            {
+                BuildAdventureHud();
+                _hudBuilt = true;
+            });
+        }
+
+        private void TryInit(string label, System.Action step)
+        {
+            try { step?.Invoke(); }
+            catch (System.Exception ex)
+            {
+                string msg = $"{label}: {ex.GetType().Name} - {ex.Message}";
+                _startupErrors.Add(msg);
+                Debug.LogError($"[AdventureBootstrap] Startup step failed ({msg})\n{ex}");
             }
+        }
 
-            QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = 60;
-            if (config != null)
-                AudioListener.volume = config.muteAudioOnStart ? 0f : config.masterVolume;
-
-            if (arabicFont == null)
-                arabicFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-            BuildAdventureHud();
+        private void OnGUI()
+        {
+            if (_startupErrors.Count == 0 && _hudBuilt) return;
+            GUI.color = new Color(0.95f, 0.25f, 0.25f, 1f);
+            string summary = _startupErrors.Count > 0
+                ? string.Join("\n", _startupErrors)
+                : "Port Novara HUD failed to initialize (check logcat).";
+            GUI.Box(new Rect(20, 20, Screen.width - 40, Mathf.Min(280, Screen.height - 40)), "Port Novara Startup Diagnostics\n" + summary);
         }
 
         private void Update()

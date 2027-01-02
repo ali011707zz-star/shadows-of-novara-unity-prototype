@@ -49,6 +49,7 @@ namespace Novara.EditorTools
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.Skybox;
+            cam.backgroundColor = new Color(0.36f, 0.68f, 0.96f, 1f);
             cam.nearClipPlane = 0.25f;
             cam.farClipPlane = 1350f;
             camGo.AddComponent<AudioListener>();
@@ -99,7 +100,21 @@ namespace Novara.EditorTools
             if (arabicFont == null)
                 Debug.LogError("[NovaraBuilder] Missing Arabic font asset: Assets/_Project/Art/Fonts/IBMPlexSansArabic-SemiBold.ttf");
 
-            // Wire AdventureBootstrap serialized references
+            // Persist all generated materials AND procedural meshes as real .mat / .asset files BEFORE saving scene YAML!
+            PersistAllSceneMaterials();
+            PersistAllSceneMeshes();
+
+            // Wire serialized refs on AdventureBootstrap & re-dirty worldBuilder/atmosphere so asset GUIDs persist cleanly
+            var atmoSo = new SerializedObject(atmosphere);
+            atmoSo.FindProperty("sunLight").objectReferenceValue = sun;
+            atmoSo.FindProperty("skyMaterial").objectReferenceValue = worldBuilder.SkyMaterial;
+            atmoSo.FindProperty("waterMaterial").objectReferenceValue = worldBuilder.WaterMaterial;
+            atmoSo.FindProperty("archMaterial").objectReferenceValue = worldBuilder.ArchMaterial;
+            atmoSo.FindProperty("lighthouseBeacon").objectReferenceValue = worldBuilder.LighthouseBeacon;
+            atmoSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(atmosphere);
+            EditorUtility.SetDirty(worldBuilder);
+
             var so = new SerializedObject(adventureBoot);
             so.FindProperty("worldBuilder").objectReferenceValue = worldBuilder;
             so.FindProperty("atmosphere").objectReferenceValue = atmosphere;
@@ -110,10 +125,6 @@ namespace Novara.EditorTools
             so.FindProperty("config").objectReferenceValue = cfg;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(adventureBoot);
-
-            // Persist all generated materials AND procedural meshes as real .mat / .asset files so Android APK keeps every surface!
-            PersistAllSceneMaterials();
-            PersistAllSceneMeshes();
 
             if (animCtrl != null)
                 Debug.Log($"[NovaraBuilder] PlayerAnimator ready at {AnimControllerPath}");
